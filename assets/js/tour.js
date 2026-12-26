@@ -11,6 +11,9 @@
   const pause = get('.tour-stop');
   const tip = get('.tour-turn');
   const role = document.getElementById('formRole');
+  const cabin = document.getElementById('cabinDialog');
+  const berth = document.getElementById('formCabin');
+  const openCabin = get('#openCabin');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const lite = navigator.connection?.saveData || navigator.deviceMemory <= 2;
   const ns = 'http://www.w3.org/2000/svg';
@@ -99,7 +102,7 @@
   }
   function frame(now) {
     raf=0;
-    if(!live() || !visible || document.hidden || paused) return;
+    if(!live() || !visible || document.hidden || paused || cabin.open) return;
     const period=last ? now-last : 34;
     if(period>=31) {
       // Preserve direct manipulation on slow GPUs, drop background movement.
@@ -157,6 +160,45 @@
       present();
     } finally { loading=false; }
   }
+
+  // Previewing a layout never changes the application until it is saved.
+  const layouts = cabin.querySelectorAll('.cabin-tabs button');
+  function previewCabin(value) {
+    cabin.dataset.beds=value;
+    for(const tab of layouts) tab.setAttribute('aria-pressed',String(tab.dataset.beds===value));
+  }
+  function syncCabin() {
+    const saved=berth.value;
+    berth.parentElement.hidden=!saved;
+    openCabin.classList.toggle('has-choice',!!saved);
+    openCabin.querySelector('span').textContent=saved ? 'Каюта · '+saved+' места' : 'Каюты';
+  }
+  function saveCabin(value) {
+    berth.value=value;
+    berth.dispatchEvent(new Event('change',{bubbles:true}));
+    cabin.close();
+  }
+  for(const tab of layouts) tab.addEventListener('click',()=>previewCabin(tab.dataset.beds));
+  openCabin.addEventListener('click',()=>{
+    previewCabin(berth.value || '2');
+    cabin.querySelector('#clearCabin').hidden=!berth.value;
+    cabin.querySelector('#saveCabin').textContent=berth.value?'Сохранить пожелание':'Добавить пожелание к заявке';
+    cabin.showModal();
+    if(!constrained() && cabin.animate) {
+      const area=lines[4].dot.getBoundingClientRect();
+      const rect=cabin.getBoundingClientRect();
+      cabin.style.transformOrigin=(area.left-rect.left)+'px '+(area.top-rect.top)+'px';
+      cabin.animate([{opacity:0,transform:'scale(.64)'},{opacity:1,transform:'scale(1)'}],
+        {duration:330,easing:'cubic-bezier(.18,.79,.25,1)'});
+    }
+  });
+  cabin.querySelector('[data-dismiss]').addEventListener('click',()=>cabin.close());
+  cabin.querySelector('#saveCabin').addEventListener('click',()=>saveCabin(cabin.dataset.beds));
+  cabin.querySelector('#clearCabin').addEventListener('click',()=>saveCabin(''));
+  cabin.addEventListener('close',play);
+  berth.addEventListener('change',syncCabin);
+  window.addEventListener('pageshow',syncCabin);
+  syncCabin();
 
   function select(key,first=false) {
     chosen=key;

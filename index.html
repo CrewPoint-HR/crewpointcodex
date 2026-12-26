@@ -134,6 +134,7 @@
             <button type="button" aria-pressed="true" data-night="false"><svg class="symbol" aria-hidden="true"><use href="#sun"/></svg>День</button>
             <button type="button" aria-pressed="false" data-night="true"><svg class="symbol" aria-hidden="true"><use href="#moon"/></svg>Ночь</button>
           </div>
+          <button type="button" id="openCabin" aria-haspopup="dialog" aria-controls="cabinDialog"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m0-4h18v4M3 9h5a3 3 0 0 1 3 3v1H3m8-3h7a3 3 0 0 1 3 3v3H3v-3h18"/></svg><span>Каюты</span></button>
           <span class="tour-turn" hidden><svg class="symbol" aria-hidden="true"><use href="#rotate"/></svg>Потяните, чтобы повернуть</span>
           <button type="button" class="tour-stop" aria-label="Остановить движение судна" hidden><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg></button>
         </div>
@@ -234,6 +235,70 @@
     <p class="tour-disclaimer">На схеме показан пример расположения рабочих мест. Доход указан ориентировочно. Вакансии, оплату и требования к документам подтверждает судовладелец.</p>
   </div>
 </section>
+
+<dialog id="cabinDialog" aria-labelledby="cabinTitle" aria-describedby="cabinNote" data-beds="2">
+  <button type="button" class="cabin-dismiss" aria-label="Закрыть без изменений" data-dismiss><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  <span class="label">Жизнь на борту</span>
+  <h2 id="cabinTitle">Каюты на траулере</h2>
+  <div class="cabin-tabs" role="group" aria-label="Вместимость каюты">
+    <button type="button" data-beds="2" aria-pressed="true">2 места</button>
+    <button type="button" data-beds="4" aria-pressed="false">4 места</button>
+  </div>
+  <figure>
+    <svg viewBox="0 0 480 214" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <defs>
+        <linearGradient id="berthWall" x2="0" y2="1"><stop stop-color="#1b364c"/><stop offset="1" stop-color="#091d30"/></linearGradient>
+        <g id="berth">
+          <rect x="28" y="146" width="142" height="16" rx="6" fill="#e1e9ed"/>
+          <rect x="34" y="137" width="39" height="10" rx="5" fill="#fcf6e8" transform="rotate(-4 54 142)"/>
+          <path d="M79 142h86q5 0 5 6v14H79z" fill="#4981a3"/>
+          <path d="M79 143v18" stroke="#90c7dc" stroke-width="8"/>
+          <path d="M24 126h5v36h140v-17h5v26H24z" fill="#b68e59" stroke="#edcd93"/>
+          <path d="M35 165h128" stroke="#f4d396"/>
+        </g>
+        <g id="berthSide">
+          <path d="M24 20v174h156M91 20v69" stroke="#33536a"/>
+          <rect x="29" y="171" width="141" height="23" fill="#142d40" stroke="#587589"/>
+          <path d="M100 171v22M59 177h12m57 0h12" stroke="#a9becd" stroke-width="2"/>
+          <use href="#berth"/>
+          <path d="M38 104h15l4 7H35z" fill="#ffda87"/>
+          <path d="M35 112h22l12 24H30z" fill="#ffdc8d" opacity=".10"/>
+        </g>
+        <g id="berthShelf">
+          <path d="M25 92h95v5H25z" fill="#c19d65"/>
+          <path d="M47 89V70m7 19V73m8 16V67" stroke="#86a8b8" stroke-width="4"/>
+          <path d="M73 89l-4-17" stroke="#eabd78" stroke-width="5"/>
+          <rect x="89" y="78" width="19" height="13" rx="2" fill="#567d8f"/>
+        </g>
+        <g id="berthUpper">
+          <use href="#berth" y="-75"/>
+          <path d="M25 97v63m147-65v62M76 85V69h55v16" stroke="#e3c18d" stroke-width="3"/>
+          <path d="M140 75v112m22-112v112m-22-81h22m-22 18h22m-22 18h22m-22 18h22m-22 18h22" stroke="#cddee4" stroke-width="3"/>
+        </g>
+      </defs>
+      <rect x="12" y="16" width="456" height="182" rx="9" fill="url(#berthWall)" stroke="#668096" stroke-width="2"/>
+      <path d="M174 18v103m132-103v103M18 194h444" stroke="#3a5265"/>
+      <circle cx="240" cy="73" r="36" fill="#0b1c2b" stroke="#a1b5b9" stroke-width="3"/>
+      <circle cx="240" cy="73" r="28" fill="#81b3d2" stroke="#f3d09a" stroke-width="2"/>
+      <path d="M213 75q13-5 27 0t27 0a27 27 0 0 1-54 0" fill="#255978"/>
+      <path d="M220 84q9-4 18 0t21 0" stroke="#8ac4d6" stroke-width="2"/>
+      <path d="M228 60h10m-5-4v7" stroke="#e4f2f6" stroke-width="2"/>
+      <use href="#berthSide"/>
+      <use href="#berthSide" transform="translate(480 0) scale(-1 1)"/>
+      <g class="cabin-twin"><use href="#berthShelf"/><use href="#berthShelf" transform="translate(480 0) scale(-1 1)"/></g>
+      <g class="cabin-four"><use href="#berthUpper"/><use href="#berthUpper" transform="translate(480 0) scale(-1 1)"/></g>
+      <path d="M195 194v-57h90v57m-63-45h-22" stroke="#728da0" stroke-width="4"/>
+      <rect x="188" y="131" width="104" height="7" rx="2" fill="#e2bb80"/>
+      <path d="M226 169v24m28-24v24" stroke="#91a8b8" stroke-width="4"/>
+      <rect x="222" y="146" width="36" height="25" rx="5" fill="#365e77" stroke="#89a5bb"/>
+      <path d="M264 119h10v12h-10zm10 2h3q5 4 0 7h-3" stroke="#f0d3a0" stroke-width="2"/>
+    </svg>
+    <figcaption aria-live="polite"><span class="cabin-twin">Две отдельные койки</span><span class="cabin-four">Две двухъярусные койки</span>, общий стол и ящики для вещей.</figcaption>
+  </figure>
+  <p id="cabinNote">Это пример планировки. Мы передадим ваше пожелание. Наличие места подтверждает судовладелец.</p>
+  <button type="button" class="btn btn--gold" id="saveCabin">Добавить пожелание к заявке</button>
+  <button type="button" id="clearCabin" hidden>Убрать пожелание</button>
+</dialog>
 
 <section class="section journey" id="how">
   <div class="container">
@@ -462,6 +527,7 @@
 <div class="form-group"><input type="text" id="formName" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" required></div>
 <div class="form-group"><input type="tel" id="formPhone" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" required></div>
 <div class="form-group"><select id="formRole" aria-label="Должность или практика"><option value="" selected>Должность или практика</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
+<div class="form-group" hidden><select id="formCabin" aria-label="Пожелание по размещению"><option value="">Без пожеланий по каюте</option><option value="2">Пожелание — двухместная каюта</option><option value="4">Пожелание — четырёхместная каюта</option></select></div>
 <div class="form-group"><select id="formPackage" aria-label="Интересующий пакет"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
 <div class="form-group"><input type="text" id="formCity" placeholder="Ваш город" aria-label="Ваш город" autocomplete="address-level2"></div>
 <button type="submit" class="btn btn--gold btn--lg form-submit" id="formSubmitBtn">Получить консультацию &rarr;</button>
