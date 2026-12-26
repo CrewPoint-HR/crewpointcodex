@@ -12,7 +12,7 @@ var PAGE_LOAD_TIME      = Date.now();     // таймер загрузки
 
 // ── Helpers ──
 
-var $=function(sel,ctx){return(ctx||document).querySelector(sel);},$$=function(sel,ctx){return(ctx||document).querySelectorAll(sel);},getChipValue=function(id){var a=$('#'+id+' .chip.active');return a?parseInt(a.dataset.value):0;},formatRub=function(n){return n.toLocaleString('ru-RU')+' ₽';},setText=function(id,text){var el=$('#'+id);if(el)el.textContent=text;};
+var $=function(sel,ctx){return(ctx||document).querySelector(sel);},$$=function(sel,ctx){return(ctx||document).querySelectorAll(sel);},setText=function(id,text){var el=$('#'+id);if(el)el.textContent=text;};
 
 // ── Cached DOM ──
 
@@ -36,6 +36,14 @@ function unlockScroll(){scrollLocks--;if(scrollLocks<=0){scrollLocks=0;document.
 // ══════════════════════════════════════
 
 const mapFrame = $('.chart-frame');
+const breakdown = $('#breakdown');
+const calculatorInputs = $('.estimate-inputs');
+function updateMobileTotal(){
+    if (!breakdown || !stickyBar || innerWidth>768) return;
+    const editing = calculatorInputs.getBoundingClientRect().top < innerHeight-190
+        && breakdown.getBoundingClientRect().top > innerHeight-205;
+    stickyBar.classList.toggle('show-estimate',editing && !$('#figures').hidden);
+}
 function updateControls() {
     const y = window.scrollY;
     if(header) header.classList.toggle('scrolled',y>80);
@@ -51,6 +59,7 @@ function updateControls() {
             if(rect.top<window.innerHeight && rect.bottom>0) show=false;
         }
         stickyBar.classList.toggle('visible',show);
+        updateMobileTotal();
     }
     ticking=false;
 }
@@ -139,68 +148,149 @@ if (pricingTabs) {
 }
 $$('[data-choice]').forEach(link=>link.addEventListener('click',()=>{
     const field = $('#formPackage');
-    if (field) field.value = link.dataset.choice;
+    if (field) {
+        field.value = link.dataset.choice;
+        field.dispatchEvent(new Event('change', {bubbles:true}));
+    }
 }));
 
-// One contract. Travel is an expense for this trip, not a yearly saving.
+// The contract length is measured in paid months. Charge each expense once.
 const estimate = $('#calc');
 if (estimate) {
-    const plans = {
-        65000:  {key:'docs'},
-        120000: {key:'start', salary:[100000,150000]},
-        240000: {key:'pro', salary:[100000,150000,200000]},
-        270000: {key:'start-crab', salary:[300000,500000]}
+    const rate = $('#incomeRate');
+    const term = $('#incomeTerm');
+    const fare = $('#incomeTravel');
+    const presets = {
+        rate: [100000,150000,200000],
+        term: [3,4,6,9],
+        crabRate: [300000,400000,500000],
+        crabTerm: [2,3],
+        fare: [0,30000,60000,100000]
     };
+    const fields = [
+        {input:rate, group:$('#chipSalary'), error:'rateError', min:1, digits:8, unit:'₽'},
+        {input:term, group:$('#chipMonths'), error:'termError', min:1, digits:2, unit:'мес.'},
+        {input:fare, group:$('#chipFlights'), error:'travelError', min:0, digits:8, unit:'₽'}
+    ];
+    const format = n => n.toLocaleString('ru-RU');
+    const rub = n => format(n) + ' ₽';
+    const dayForm = new Intl.PluralRules('ru');
+    function duration(days) {
+        const months = Math.floor(days/30);
+        const part = days % 30;
+        const word = {one:'день',few:'дня',many:'дней'}[dayForm.select(part)];
+        return [months && format(months)+' мес.',part && part+' '+word].filter(Boolean).join(' ');
+    }
+    function read(field) {
+        const raw = field.input.value.replace(/\s/g,'');
+        const ok = /^\d+$/.test(raw) && raw.length<=field.digits && Number(raw)>=field.min;
+        field.input.setAttribute('aria-invalid',String(!ok));
+        const message = field.input===term ? 'Укажите от 1 до 99 полных месяцев.' :
+            'Введите целую сумму от '+field.min+' до 99 999 999 ₽.';
+        setText(field.error,ok?'':message);
+        const n = ok ? Number(raw) : NaN;
+        $$('.chip',field.group).forEach(button=>{
+            const active = Number(button.dataset.value)===n;
+            button.classList.toggle('active',active);
+            button.setAttribute('aria-pressed',String(active));
+        });
+        return n;
+    }
     function calculate() {
-        const cost = getChipValue('chipPackage');
-        const plan = plans[cost];
-        const docsOnly = !plan.salary;
-        $('#calcPlan').dataset.choice = plan.key;
-        $('#calcNoResult').hidden = !docsOnly;
-        $('#figures').hidden = docsOnly;
-        $$('.estimate-inputs fieldset:not(:first-child)').forEach(group=>group.hidden = docsOnly);
-        $$('#chipPackage .chip').forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('active'))));
-        if (docsOnly) return;
-        function restrict(id, values, fallback) {
-            if (!values.includes(getChipValue(id))) {
-                $$('#'+id+' .chip').forEach(el=>el.classList.toggle('active',Number(el.dataset.value)===fallback));
-            }
-            $$('#'+id+' .chip').forEach(el=>el.hidden = !values.includes(Number(el.dataset.value)));
+        const plan = $('#chipPackage .active');
+        const cost = Number(plan.dataset.value);
+        const [salary,months,travel] = fields.map(read);
+        const invalid = [salary,months,travel].some(Number.isNaN);
+        $('#figures').hidden = invalid;
+        $('#calcNoResult').hidden = !invalid;
+        updateMobileTotal();
+        if (invalid) {
+            setText('calcNoResult','Проверьте выделенные поля, чтобы увидеть расчёт.');
+            return;
         }
-        const crab = plan.key==='start-crab';
-        restrict('chipSalary',plan.salary, crab ? 300000 : 150000);
-        restrict('chipMonths',crab?[2,3]:[3,4,6,9],crab?3:6);
-        $$('.chip',estimate).forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('active'))));
-        const salary = getChipValue('chipSalary');
-        const months = getChipValue('chipMonths');
-        const flights = getChipValue('chipFlights');
         const gross = salary*months;
-        const expense = cost + flights;
-        const net = gross - expense;
-        setText('calcInvestment',formatRub(cost));
-        setText('travelCost',formatRub(flights));
-        setText('calcEarnings',formatRub(gross));
-        setText('calcProfit',formatRub(net));
-        setText('payback', (expense/salary).toLocaleString('ru-RU',{maximumFractionDigits:2})+' мес.');
-        // Show the cumulative balance in roubles, including a zero line.
-        const scale = 120 / Math.max(gross, expense);
-        const zero = 138-expense*scale;
-        const end = 138-gross*scale;
-        $('#zeroLine').setAttribute('d','M12 '+zero+' H372');
-        $('#incomeLine').setAttribute('d','M12 138 L372 '+end);
-        $('#incomeArea').setAttribute('d','M12 138 L372 '+end+' V138 Z');
-        $('#endPoint').setAttribute('cy',end);
-        $('#axis').replaceChildren(...Array.from({length:months+1},(_,i)=>{
-            const tick = document.createElement('span');
-            tick.textContent=i;
-            return tick;
+        const expense = cost+travel;
+        const net = gross-expense;
+        const days = Math.ceil(expense*30/salary);
+        const loss = net < 0;
+        const share = Math.min(99.9, Math.round(net*1000/gross)/10).toLocaleString('ru-RU');
+        $('#figures').classList.toggle('shortfall',loss);
+        setText('netLabel',loss?'Не хватит до окупаемости':'Останется за контракт');
+        setText('calcProfit',rub(Math.abs(net)));
+        $('#netShare').hidden = net<=0;
+        setText('netShare',(share==='0'?'менее 0,1':share)+'% зарплаты');
+        setText('quickLabel',loss?'Не хватит':'Останется за рейс');
+        setText('quickValue',rub(Math.abs(net)));
+        $('#calcProfit').classList.toggle('long-amount',Math.abs(net)>=100000000);
+        setText('netNote',loss?'Расходы превысят зарплату за рейс.':net===0?
+            'Вся зарплата уйдёт на пакет и дорогу.':
+            'В среднем '+rub(Math.round(net/months))+' в месяц после расходов');
+        setText('grossFormula',rub(salary)+' × '+months+' мес.');
+        setText('calcEarnings',rub(gross));
+        setText('planCost','Пакет «'+plan.firstChild.textContent.trim()+'»');
+        setText('calcInvestment','−'+rub(cost));
+        setText('travelCost',(travel?'−':'')+rub(travel));
+        setText('payback',loss?'Расходы не окупятся за рейс':'Окупаемость за '+duration(days));
+        setText('paybackText',loss?
+            'При той же ставке понадобится ещё '+duration(days-months*30)+' оплачиваемой работы.':
+            'За это время зарплата покроет '+rub(expense)+(travel?' за пакет и дорогу.':' за пакет услуг.'));
+        // Segment widths reflect the share of total earnings.
+        $('#shareBalance').style.flexGrow = Math.max(0,net);
+        $('#sharePackage').style.flexGrow = cost;
+        $('#shareTrip').style.flexGrow = travel;
+    }
+    function setPresets(field,values) {
+        field.group.replaceChildren(...values.map(n=>{
+            const el = document.createElement('button');
+            el.type='button';
+            el.className='chip';
+            el.dataset.value=n;
+            el.textContent=format(n)+' '+field.unit;
+            el.addEventListener('click',()=>{
+                field.edited=true;
+                field.input.value=format(n);
+                calculate();
+            });
+            return el;
         }));
     }
-    $$('.chip',estimate).forEach(chip=>chip.addEventListener('click',()=>{
-        $$('.chip',chip.parentElement).forEach(el=>el.classList.toggle('active',el===chip));
+    function choosePlan(selected) {
+        $$('#chipPackage .chip').forEach(button=>{
+            button.classList.toggle('active',button===selected);
+            button.setAttribute('aria-pressed',String(button===selected));
+        });
+        const plan = selected.dataset.plan;
+        const crab = plan==='start-crab';
+        $('#calcPlan').dataset.choice=plan;
+        const note = {
+            docs:'Для тех, кто сам нашёл работу. Введите ставку из своей вакансии.',
+            'start-crab':'120 000 ₽ за старт и 150 000 ₽ за сопровождение. В доходе учитываем только одну путину.'
+        }[plan];
+        $('#planInfo').hidden = !note;
+        setText('planInfo',note || '');
+        // Set an example for each fleet, retaining any values set by the visitor.
+        if (!fields[0].edited) rate.value = format(crab?300000:150000);
+        if (!fields[1].edited) term.value = crab?'3':'6';
+        setPresets(fields[0],crab?presets.crabRate:presets.rate);
+        setPresets(fields[1],crab?presets.crabTerm:presets.term);
         calculate();
-    }));
-    calculate();
+    }
+    fields.forEach(field=>{
+        const {input} = field;
+        input.addEventListener('focus',()=>input.select());
+        input.addEventListener('input',()=>{
+            field.edited=true;
+            calculate();
+        });
+        input.addEventListener('blur',()=>{
+            if(input.getAttribute('aria-invalid')==='false') {
+                input.value=format(Number(input.value.replace(/\s/g,'')));
+            }
+        });
+    });
+    $$('#chipPackage .chip').forEach(button=>button.addEventListener('click',()=>choosePlan(button)));
+    setPresets(fields[2],presets.fare);
+    choosePlan($('#chipPackage .active'));
 }
 
 // FORM → TELEGRAM (через Cloudflare Worker)

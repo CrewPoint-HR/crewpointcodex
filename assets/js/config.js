@@ -13,18 +13,21 @@ window.CREWPOINT = {
     waOwner:           'https://wa.me/79522228327',
     tgOwner:           'https://t.me/DXLR24',
 
-    // ── Юридическое лицо ──
-    brandName:           'CrewPoint',
-    legalName:           'ООО «АГАТ»',
-    legalNameFull:       'Общество с ограниченной ответственностью «АГАТ»',
-    inn:                 '5022072992',
-    ogrn:                '1225000105967',
-    kpp:                 '502201001',
-    legalAddress:        '140415, Московская область, г.о. Коломна, г. Коломна, ул. Островского, д. 15',
-    checkingAccount:     '40702810601500151721',
-    bankName:            'Банк Точка',
-    bik:                 '044525104',
-    correspondentAccount:'30101810745374525104',
+    brandName: 'CrewPoint',
 
-    companyName: 'ООО «АГАТ»',
+    // Заполните данные ИП здесь. ФИО указывается без префикса «ИП».
+    entrepreneur: {
+        fullName: '',
+        inn: '',
+        ogrnip: '',
+        address: ''
+    }
 };
+
+// Выводим реквизиты в блоке гарантий, политике и подвалах из одного источника.
+(() => {
+    const {fullName, inn, ogrnip, address} = window.CREWPOINT.entrepreneur;
+    if (!fullName.trim() || !inn || !ogrnip) return;
+    const line = ['ИП ' + fullName, 'ИНН ' + inn, 'ОГРНИП ' + ogrnip, address].filter(Boolean).join(' · ');
+    document.querySelectorAll('[data-entrepreneur]').forEach(el => { el.textContent = line; });
+})();

@@ -19,12 +19,12 @@
            media-src 'self'">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 
-<link rel="preload" href="assets/fonts/playfair.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","legalName":"ООО «АГАТ»","description":"Подбор морских специалистов рядового состава для судовладельцев и судоходных компаний. Закрываем вакансии за 10–14 дней.","url":"https://crewpoint-hr.github.io/for-owners.html","telephone":"+79522228327","email":"crewpoint_job@mail.ru","serviceType":["Подбор морского персонала","Оформление морских документов","Рекрутинг моряков"],"areaServed":{"@type":"Country","name":"Russia"},"priceRange":"от 20000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79522228327"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Подбор морских специалистов рядового состава для судовладельцев и судоходных компаний. Закрываем вакансии за 10–14 дней.","url":"https://crewpoint-hr.github.io/for-owners.html","telephone":"+79522228327","email":"crewpoint_job@mail.ru","serviceType":["Подбор морского персонала","Оформление морских документов","Рекрутинг моряков"],"areaServed":{"@type":"Country","name":"Russia"},"priceRange":"от 20000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79522228327"]}</script>
 </head>
 <body class="for-owners">
 <svg class="marks" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -88,7 +88,7 @@
 <div class="calc-wrap reveal">
 <div class="calc-header"><div class="calc-title">Калькулятор стоимости простоя</div><div class="calc-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Интерактивный расчёт</div></div>
 <div class="calc-fields">
-<div class="calc-field"><label>Тип флота / суточные потери</label><select id="calcFleet"><option value="100000">Рыбопромысловый (~100 000 ₽/день)</option><option value="200000" selected>Краболовный (~200 000 ₽/день)</option><option value="150000">Танкерный (~150 000 ₽/день)</option><option value="300000">Международный (~300 000 ₽/день)</option></select></div>
+<div class="calc-field"><label for="calcFleet">Тип флота и потери за день</label><select id="calcFleet" aria-label="Тип флота и потери за день"><option value="100000">Рыбопромысловый (~100 000 ₽/день)</option><option value="200000" selected>Краболовный (~200 000 ₽/день)</option><option value="150000">Танкерный (~150 000 ₽/день)</option><option value="300000">Международный (~300 000 ₽/день)</option></select></div>
 <div class="calc-field"><label>Дней простоя / поиска: <span class="calc-days-display" id="calcDaysDisplay">30 дней</span></label><input type="range" id="calcDays" min="7" max="90" value="30" step="1"></div>
 </div>
 <div class="calc-result-grid" id="calcResults">
@@ -242,18 +242,13 @@
     </ul>
   </div>
 
-  <!-- Документы — вставьте свои ссылки -->
   <div>
     <h4>Документы</h4>
     <ul>
-      <!--
-        ВСТАВЬТЕ ВАШИ ССЫЛКИ:
-        href="ВАШ_ФАЙЛ.pdf" или href="ВАШ_ФАЙЛ.docx"
-      -->
-      <li><a href="#" data-doc="contract">Договор на подбор экипажа</a></li>
-      <li><a href="#" data-doc="tariff">Тарифный лист</a></li>
+
+      <li><a href="https://t.me/DXLR24" target="_blank" rel="noopener">Запросить договор на подбор</a></li>
+      <li><a href="#tariffs">Тарифы</a></li>
       <li><a href="privacy.html">Политика конфиденциальности</a></li>
-      <li><a href="offer.pdf">Договор оферты (физлица)</a></li>
     </ul>
   </div>
 
@@ -271,17 +266,13 @@
 
 <div class="footer-bottom">
   <div>
-    &copy; 2024–2026 CrewPoint. ООО «АГАТ» · ИНН&nbsp;5022072992 · ОГРН&nbsp;1225000105967 · КПП&nbsp;502201001<br>
-    <span style="font-size:.75em;opacity:.55">140415, Московская обл., г. Коломна, ул. Островского, д. 15</span><br>
+    &copy; 2024–2026 CrewPoint<br><span class="legal-line" data-entrepreneur>Реквизиты ИП по запросу</span>
   <a href="https://yandex.ru/maps/org/kryupoint/147813685708/?ll=30.309841%2C59.987763&mode=search&sctx=ZAAAAAgBEAAaKAoSCQbYR6euVD5AEcl1U8pr%2BU1AEhIJD9O%2Bub964D8REaeTbHU52z8iBgABAgMEBSgKOABA2a4HSAFqAnJ1nQHNzMw9oAEAqAEAvQG8zELDggIQ0LrRgNGO0L%2FQvtC40L3RgooCAJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=30.309841%2C59.987763&sspn=0.007192%2C0.002190&text=%D0%BA%D1%80%D1%8E%D0%BF%D0%BE%D0%B8%D0%BD%D1%82&z=18.6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.72em;color:var(--text-muted);text-decoration:none;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 10px;transition:color .3s,border-color .3s">📍 Найти на Яндекс Картах</a>
 </div>
   <div class="footer-legal">
     <a href="privacy.html">Политика конфиденциальности</a>
-    <!--
-      ВСТАВЬТЕ ССЫЛКУ НА ВАШ ДОГОВОР ОФЕРТЫ:
-      <a href="ВАШ_ФАЙЛ.pdf">Договор оферты</a>
-    -->
-    <a href="dogovor4owners.pdf">Договор оферты</a>
+
+    <a href="https://t.me/DXLR24" target="_blank" rel="noopener">Запросить договор</a>
   </div>
 </div>
 
@@ -322,6 +313,7 @@
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
 </body>
 </html>

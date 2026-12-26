@@ -19,8 +19,8 @@
            media-src 'self'">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 
-<link rel="preload" href="assets/fonts/playfair.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
@@ -222,64 +222,68 @@
   <div class="container">
     <div class="reveal atlas-intro">
       <div><span class="label">Калькулятор</span><h2 class="title">Доход <span class="sunlit">за контракт</span></h2></div>
-      <p>Выберите пакет и подставьте условия вакансии. Расчёт покажет, за сколько месяцев зарплата покроет подготовку и дорогу.</p>
+      <p>Выберите пакет. Укажите зарплату, срок рейса и стоимость билетов. Нажмите на готовое значение или введите своё.</p>
     </div>
     <div class="estimate reveal">
       <div class="estimate-inputs">
-        <fieldset><legend>Пакет</legend><div class="chip-group" id="chipPackage">
-          <button class="chip" data-value="65000">Документы<span class="chip-sub">65 000 ₽</span></button>
-          <button class="chip" data-value="120000">Старт карьеры<span class="chip-sub">120 000 ₽</span></button>
-          <button class="chip active" data-value="240000">Карьера PRO<span class="chip-sub">240 000 ₽</span></button>
-          <button class="chip" data-value="270000">Старт + краболов<span class="chip-sub">270 000 ₽</span></button>
-        </div></fieldset>
-        <fieldset><legend>Зарплата в месяц</legend><div class="chip-group" id="chipSalary">
-          <button class="chip" data-value="100000">100 000 ₽</button>
-          <button class="chip active" data-value="150000">150 000 ₽</button>
-          <button class="chip" data-value="200000">200 000 ₽</button>
-          <button class="chip" data-value="300000">300 000 ₽</button>
-          <button class="chip" data-value="500000">500 000 ₽</button>
-        </div></fieldset>
-        <fieldset><legend>Срок контракта</legend><div class="chip-group" id="chipMonths">
-          <button class="chip" data-value="2">2 мес.</button>
-          <button class="chip" data-value="3">3 мес.</button>
-          <button class="chip" data-value="4">4 мес.</button>
-          <button class="chip active" data-value="6">6 мес.</button>
-          <button class="chip" data-value="9">9 мес.</button>
-        </div></fieldset>
-        <fieldset><legend>Ваши расходы на дорогу за рейс</legend><div class="chip-group" id="chipFlights">
-          <button class="chip active" data-value="0">0 ₽</button>
-          <button class="chip" data-value="30000">30 000 ₽</button>
-          <button class="chip" data-value="60000">60 000 ₽</button>
-          <button class="chip" data-value="100000">100 000 ₽</button>
-        </div></fieldset>
+        <fieldset><legend>Пакет услуг</legend>
+          <div class="chip-group" id="chipPackage">
+            <button type="button" class="chip" data-value="65000" data-plan="docs">Документы<span class="chip-sub">65 000 ₽</span></button>
+            <button type="button" class="chip" data-value="120000" data-plan="start">Старт карьеры<span class="chip-sub">120 000 ₽</span></button>
+            <button type="button" class="chip active" data-value="240000" data-plan="pro">Карьера PRO<span class="chip-sub">240 000 ₽</span></button>
+            <button type="button" class="chip" data-value="270000" data-plan="start-crab">Старт + краболов<span class="chip-sub">270 000 ₽</span></button>
+          </div>
+        </fieldset>
+        <p id="planInfo" hidden></p>
+        <div class="amount-group">
+          <div class="amount-heading">
+            <label for="incomeRate">Зарплата за месяц</label>
+            <div class="amount-box"><input id="incomeRate" type="text" inputmode="numeric" autocomplete="off" value="150 000" aria-describedby="rateError"><span>₽</span></div>
+          </div>
+          <div class="chip-group" id="chipSalary" role="group" aria-label="Примеры зарплаты"></div>
+          <p id="rateError" class="input-error"></p>
+        </div>
+        <div class="amount-group">
+          <div class="amount-heading">
+            <label for="incomeTerm">Срок контракта</label>
+            <div class="amount-box"><input id="incomeTerm" type="text" inputmode="numeric" autocomplete="off" value="6" aria-describedby="termError"><span>мес.</span></div>
+          </div>
+          <div class="chip-group" id="chipMonths" role="group" aria-label="Варианты срока"></div>
+          <p id="termError" class="input-error"></p>
+        </div>
+        <div class="amount-group">
+          <div class="amount-heading">
+            <label for="incomeTravel">Дорога туда и обратно</label>
+            <div class="amount-box"><input id="incomeTravel" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="travelError"><span>₽</span></div>
+          </div>
+          <div class="chip-group" id="chipFlights" role="group" aria-label="Расходы на дорогу"></div>
+          <p id="travelError" class="input-error"></p>
+        </div>
+        <p class="travel-hint">Укажите 0 ₽, если билеты оплачивает работодатель.</p>
       </div>
-      <div class="ledger">
-        <div aria-live="polite">
-          <div id="calcNoResult" hidden><h3>Только документы</h3><p>Пакет за 65 000 ₽ не включает подбор контракта. Чтобы посчитать доход с учётом подготовки к собеседованию, выберите «Старт карьеры».</p></div>
-          <div id="figures">
-            <h3>После оплаты пакета и дороги</h3><strong id="calcProfit">660 000 ₽</strong>
-            <div class="graph" aria-hidden="true">
-              <svg viewBox="0 0 384 150">
-                <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f6ca7a" stop-opacity=".36"/><stop offset="1" stop-color="#f6ca7a" stop-opacity="0"/></linearGradient></defs>
-                <path id="incomeArea" fill="url(#tint)"/>
-                <path id="incomeLine" stroke="#fdd68a" stroke-width="2.5"/>
-                <path id="zeroLine" stroke="#c3d6e8" stroke-dasharray="4 5"/>
-                <circle id="endPoint" cx="372" r="5" fill="#ffdd99"/>
-              </svg>
-              <div id="axis"></div><p>Месяцы в море · Пунктир показывает нулевой баланс</p>
-            </div>
-            <dl>
-              <div><dt>Зарплата за контракт</dt><dd id="calcEarnings"></dd></div>
-              <div><dt>Стоимость пакета</dt><dd id="calcInvestment"></dd></div>
-              <div><dt>Дорога</dt><dd id="travelCost"></dd></div>
-              <div><dt>Срок окупаемости</dt><dd id="payback"></dd></div>
-            </dl>
+      <div class="ledger" id="breakdown">
+        <div id="figures" aria-live="polite" aria-atomic="true">
+          <div class="ledger-caption"><h3 id="netLabel">Останется за контракт</h3><span id="netShare"></span></div>
+          <strong id="calcProfit"></strong>
+          <p id="netNote"></p>
+          <div class="pay-split" aria-hidden="true">
+            <i id="shareBalance"></i><i id="sharePackage"></i><i id="shareTrip"></i>
+          </div>
+          <dl>
+            <div><dt>Зарплата за контракт<small id="grossFormula"></small></dt><dd id="calcEarnings"></dd></div>
+            <div><dt id="planCost"></dt><dd id="calcInvestment"></dd></div>
+            <div><dt>Дорога</dt><dd id="travelCost"></dd></div>
+          </dl>
+          <div class="payback-row">
+            <svg class="symbol" aria-hidden="true"><use href="#calendar"/></svg>
+            <div><h4 id="payback"></h4><p id="paybackText"></p></div>
           </div>
         </div>
+        <p id="calcNoResult" role="status" hidden></p>
         <a href="#form" id="calcPlan" class="btn btn--gold" data-choice="pro">Обсудить пакет <svg class="symbol"><use href="#arrow"/></svg></a>
       </div>
     </div>
-    <p class="fineprint">Примерный расчёт до вычета налогов и личных расходов. Учтены только оплачиваемые месяцы в море. Фактическая зарплата зависит от договора с судовладельцем.</p>
+    <p class="fineprint">Расчёт до вычета налогов и личных расходов. Пакет и дорогу вычитаем один раз. Для оценки срока окупаемости считаем, что в оплачиваемом месяце 30 дней.</p>
   </div>
 </section>
 
@@ -381,10 +385,9 @@
 <li><a href="https://wa.me/79930728324" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
 </div>
 <div class="footer-bottom"><div>
-  &copy; 2024–2026 CrewPoint. ООО «АГАТ» · ИНН&nbsp;5022072992 · ОГРН&nbsp;1225000105967 · КПП&nbsp;502201001<br>
-  <span style="font-size:.75em;opacity:.55">140415, Московская обл., г. Коломна, ул. Островского, д. 15</span><br>
+  &copy; 2024–2026 CrewPoint<br><span class="legal-line" data-entrepreneur>Реквизиты ИП по запросу</span>
   <a href="https://yandex.ru/maps/org/kryupoint/147813685708/?ll=30.309841%2C59.987763&mode=search&sctx=ZAAAAAgBEAAaKAoSCQbYR6euVD5AEcl1U8pr%2BU1AEhIJD9O%2Bub964D8REaeTbHU52z8iBgABAgMEBSgKOABA2a4HSAFqAnJ1nQHNzMw9oAEAqAEAvQG8zELDggIQ0LrRgNGO0L%2FQvtC40L3RgooCAJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=30.309841%2C59.987763&sspn=0.007192%2C0.002190&text=%D0%BA%D1%80%D1%8E%D0%BF%D0%BE%D0%B8%D0%BD%D1%82&z=18.6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.72em;color:var(--text-muted);text-decoration:none;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 10px;transition:color .3s,border-color .3s">📍 Найти на Яндекс Картах</a>
-</div><div class="footer-legal"><a href="privacy.html">Политика конфиденциальности</a><a href="offer.pdf">Договор оферты</a></div></div>
+</div><div class="footer-legal"><a href="privacy.html">Политика конфиденциальности</a><a href="https://t.me/CrewPoint_HR" target="_blank" rel="noopener">Запросить договор</a></div></div>
 </div>
 </footer>
 
@@ -420,7 +423,9 @@
      MOBILE STICKY BAR
      ═══════════════════════════════════ -->
 
-<div class="sticky-bar" id="stickyBar"><button class="btn btn--outline" id="stickyContact">Связаться</button><a href="#form" class="btn btn--gold">Оставить заявку</a></div>
+<div class="sticky-bar" id="stickyBar">
+  <a class="quick-total" href="#breakdown"><span><small id="quickLabel">Останется за рейс</small><strong id="quickValue"></strong></span>К расчёту <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+  <button class="btn btn--outline" id="stickyContact">Связаться</button><a href="#form" class="btn btn--gold">Оставить заявку</a></div>
 <style>
   /* Фикс для устройств с отключенной анимацией в ОС */
   @media (prefers-reduced-motion: reduce) {
@@ -435,6 +440,7 @@
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
 </body>
 </html>
