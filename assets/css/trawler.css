@@ -1,0 +1,121 @@
+/* Only the fishing fleet replaces the original photographic hero. */
+.bridge.with-trawler .bridge-scene {
+  background:linear-gradient(180deg,#07172a 7%,#0d2136c4 31%,transparent 56%),
+    url(../images/trawler-sea.webp) no-repeat 65% bottom/115% 72%;
+}
+.with-trawler .bridge-scene img {opacity:0;}
+.with-trawler .bridge-scene:after {
+  background:linear-gradient(180deg,#06142555,transparent 71%,#081725),
+    linear-gradient(104deg,#041120be 0%,#091d3044 55%,#07152563);
+}
+.with-trawler .bridge-intro {padding-top:0;min-width:0;}
+.with-trawler .bridge-intro .label {margin-bottom:13px;}
+.for-owners .with-trawler h1 {font-size:clamp(46px,4.64vw,72px);}
+.with-trawler .bridge-intro p {max-width:29em;margin:15px 0 0;line-height:1.55;font-size:clamp(16px,1.22vw,19px);}
+.with-trawler .film-link {
+  position:absolute;right:2%;top:-9px;gap:9px;font-size:13px;z-index:1;min-height:40px;
+}
+.with-trawler .film-link span {width:34px;height:34px;}
+.with-trawler .film-link small {display:none;}
+.with-trawler .film-link .symbol {width:14px;height:14px;}
+.with-trawler .bridge-grid {padding-top:calc(var(--bar) + clamp(38px,3.55vw,56px));}
+.with-trawler #form {align-self:center;}
+.trawl {
+  margin:2px 0 -29px;
+  position:relative;
+  --halo:#ffb848;
+  --tag-x:70%;
+  --tag-y:9%;
+}
+.trawl-view {
+  width:100%;aspect-ratio:8.1/3.98;position:relative;
+  user-select:none;-webkit-user-select:none;isolation:isolate;
+}
+.trawl-live .trawl-view {touch-action:pan-y;cursor:grab;}
+.trawl-live .trawl-view:active {cursor:grabbing;}
+.trawl-view canvas,.trawl-still {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.trawl-view canvas,.trawl-live .trawl-still {opacity:0;}
+.trawl-live canvas {opacity:1;}
+.trawl-pin,.trawl-tag {position:absolute;pointer-events:none;}
+.trawl-pin {
+  left:0;top:0;width:0;height:0;
+  transform:translate(69.34%,57.54%);
+}
+.trawl-crew {
+  position:absolute;top:0;left:0;transform:translate(-50%,-50%);display:flex;align-items:center;
+  gap:4px;filter:drop-shadow(0 1px 3px #001220bc);
+}
+.trawl-crew i {
+  display:block;width:11px;height:11px;flex-shrink:0;
+  background:var(--halo);border:1.5px solid #fff6cf;border-radius:100%;
+  box-shadow:0 0 0 3px #59300c88,0 0 0 6px #ffc26850,0 0 15px #fdad3e;
+}
+.trawl-crew i+ i {width:9px;height:9px;}
+.trawl-tag {
+  left:var(--tag-x);top:var(--tag-y);transform:translate(-50%,-50%);
+  display:flex;gap:10px;align-items:center;padding:8px 14px;white-space:nowrap;
+  font-size:clamp(12px,.99vw,15px);font-weight:550;line-height:1.3;
+  color:#fff9e9;background:#071929e8;border:1px solid #f3cb8380;border-radius:8px;
+  box-shadow:0 6px 20px #000b1b2b;
+}
+.trawl-tag b {border-left:1px solid #e8c27847;padding-left:10px;color:#ffda8b;font-weight:550;}
+.trawl-tag b:empty {display:none;}
+.trawl-line {
+  pointer-events:none;position:absolute;inset:0;width:100%;height:100%;
+  filter:drop-shadow(0 1px 1px #04122194);
+}
+.trawl-line path {stroke:#ffdd97;stroke-width:1.25;fill:none;stroke-linejoin:round;}
+.trawl-controls {display:flex;align-items:center;gap:14px;min-height:42px;padding:0 4%;}
+.trawl-controls strong {font-weight:550;font-size:15px;color:#edf4fc;letter-spacing:-.01em;}
+.trawl-drag {margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:#c3d2e0;font-size:13px;}
+.trawl-drag .symbol {color:var(--gold);width:22px;}
+.trawl-pause {
+  display:grid;place-items:center;background:#071b2a94;color:#ffde9e;border:var(--fine);
+  width:38px;height:38px;border-radius:50%;
+}
+.trawl-pause .symbol {width:16px;height:16px;}
+.trawl-pause:hover {border-color:var(--gold);}
+.trawl-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+@media(min-width:769px) and (max-width:1080px) {
+  .for-owners .with-trawler h1 {font-size:4.7vw;}
+  .with-trawler .bridge-intro p {font-size:15px;}
+  .trawl {margin-top:20px;}
+  .trawl-controls {gap:8px;padding:0;}
+  .trawl-tag {padding:6px 10px;}
+  .trawl-drag {font-size:12px;}
+  .trawl-controls strong {font-size:14px;}
+}
+@media(min-width:769px) and (max-width:920px) {
+  .trawl {width:106%;margin-left:-4%;margin-top:30px;}
+  .trawl-controls {padding-left:4%;}
+  .trawl-controls .trawl-drag {display:none;}
+  .trawl-pause {margin-left:auto;}
+}
+@media(max-width:768px) {
+  .with-trawler .bridge-grid {padding-top:0;}
+  .with-trawler .bridge-intro {min-height:0;padding:calc(var(--bar) + 32px) 0 15px;}
+  .with-trawler .film-link {top:calc(var(--bar) + 23px);right:0;}
+  .for-owners .with-trawler h1 {font-size:clamp(32px,9.7vw,54px);}
+  .with-trawler .bridge-intro p {margin-top:13px;font-size:15px;}
+  .with-trawler .bridge-scene {height:calc(355px + 55vw);background-size:100% 100%,auto 68%;background-position:center,56% bottom;}
+  .with-trawler .bridge-scene:after {background:linear-gradient(#09192999,transparent 53%,#091929 100%);}
+  .trawl {width:110%;margin:12px -5% 0;}
+  .trawl-controls {padding:0 5%;}
+}
+@media(max-width:620px), (min-width:769px) and (max-width:920px) {
+  .with-trawler .film-link {font-size:12px;}
+  .trawl {margin-top:16px;}
+  .trawl-controls strong {font-size:13px;}
+  .trawl-controls {gap:8px;}
+  .trawl-drag {font-size:0;gap:0;}
+  .trawl-tag {font-size:11px;gap:7px;padding:6px 9px;border-radius:7px;}
+  .trawl-tag b {padding-left:7px;}
+  .trawl-crew i {width:9px;height:9px;}
+  .trawl-crew i+i {width:7px;height:7px;}
+}
+@media(max-width:370px) {
+  .with-trawler .film-link {font-size:0;gap:0;}
+  .trawl-tag {font-size:10px;}
+}

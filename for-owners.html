@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css">
 <link rel="stylesheet" href="assets/css/owners.css">
+<link rel="stylesheet" href="assets/css/trawler.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Подбор морских специалистов рядового состава для судовладельцев и судоходных компаний. Закрываем вакансии за 10–14 дней.","url":"https://crewpoint-hr.github.io/for-owners.html","telephone":"+79522228327","email":"crewpoint_job@mail.ru","serviceType":["Подбор морского персонала","Оформление морских документов","Рекрутинг моряков"],"areaServed":{"@type":"Country","name":"Russia"},"priceRange":"от 20000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79522228327"]}</script>
 </head>
@@ -68,7 +69,23 @@
       <span class="label">Судовладельцам</span>
       <h1 id="crew-head">Подбор экипажа<br><span class="sunlit">за 10–14 дней</span></h1>
       <p>Подберём моряков рядового состава, проверим документы и согласуем посадку на ваше судно.</p>
-      <button class="film-link" type="button" aria-haspopup="dialog" id="watchFilm"><span><svg class="symbol" aria-hidden="true"><use href="#play"/></svg></span>Смотреть видео <small>00:16</small></button>
+      <button class="film-link" type="button" aria-haspopup="dialog" id="watchFilm" aria-label="Смотреть видео о судне"><span><svg class="symbol" aria-hidden="true"><use href="#play"/></svg></span>Смотреть видео <small>00:16</small></button>
+      <div class="trawl" hidden>
+        <div class="trawl-view" role="group" aria-label="Рыболовный траулер. Стрелки влево и вправо поворачивают модель, Home возвращает исходный ракурс." aria-hidden="true">
+          <img alt="" class="trawl-still" width="1250" height="614">
+          <canvas class="trawl-canvas"></canvas>
+          <div class="trawl-pin">
+            <span class="trawl-crew"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="trawl-tag"><span></span><b></b></div>
+        </div>
+        <div class="trawl-controls">
+          <strong>Рыболовный траулер</strong>
+          <span class="trawl-drag" hidden><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8C1 9 1 14 6 16c5 2 15 1 16-4 0-3-4-5-10-5H8m3-3L8 7l3 3"/></svg>Потяните, чтобы повернуть</span>
+          <button type="button" class="trawl-pause" aria-label="Остановить движение траулера" title="Остановить движение траулера" hidden><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg></button>
+        </div>
+        <span class="trawl-status" role="status"></span>
+      </div>
     </div>
     <div id="form">
       <form class="brief" id="request">
@@ -460,6 +477,7 @@
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/owners.js" defer></script>
+<script src="assets/js/trawler.js" defer></script>
 <script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
 </body>
