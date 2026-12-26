@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CrewPoint — Карьерные пути, калькулятор и FAQ | Подробный разбор</title>
 <meta name="description" content="Подробный разбор карьерных путей в море: вахтенный матрос, краболовный флот Камчатки, международные суда. Калькулятор окупаемости, FAQ, честные цены.">
@@ -13,14 +14,16 @@
   content="default-src 'self';
            script-src 'self';
            style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-           font-src https://fonts.gstatic.com;
+           font-src 'self';
            img-src 'self' data:;
            connect-src https://crewpoint-form.pubgdix.workers.dev;
            media-src 'self'">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css">
+
+<link rel="stylesheet" href="assets/css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Это легально? Документы настоящие?","acceptedAnswer":{"@type":"Answer","text":"Да, полностью легально. Мы организуем экспресс-обучение в аккредитованных учебных центрах. Каждый сертификат регистрируется в государственных реестрах."}},{"@type":"Question","name":"Почему через вас дешевле, чем напрямую в учебных центрах?","acceptedAnswer":{"@type":"Answer","text":"Мы направляем в учебные центры большой поток клиентов ежемесячно и работаем на партнёрских условиях с оптовыми ценами."}},{"@type":"Question","name":"Вы даёте 100% гарантию, что я уйду в рейс?","acceptedAnswer":{"@type":"Answer","text":"Мы подготовим вас к собеседованиям, составим профессиональное CV и порекомендуем проверенным компаниям-партнёрам. Помощь в поиске вакансий бесплатна для наших клиентов."}},{"@type":"Question","name":"Какой карьерный путь выбрать?","acceptedAnswer":{"@type":"Answer","text":"Зависит от приоритетов. Комфорт — вахтенный матрос (150-200K). Максимальный заработок — краболовный флот Камчатки (300-500K). Международная карьера — суда под иностранным флагом ($2000-5000)."}},{"@type":"Question","name":"Нужно ли платить всё сразу?","acceptedAnswer":{"@type":"Answer","text":"Нет. Мы работаем с поэтапной оплатой. Вы платите за документы и карьерный консалтинг по мере получения конкретного результата. Помощь в поиске вакансий — бесплатно."}}]}</script>
+<link rel="stylesheet" href="assets/css/coast.css">
+<script src="assets/js/coast.js" defer></script>
 </head>
 <body>
 
@@ -30,7 +33,7 @@
 
 <header class="header" id="header">
 <div class="container">
-<a href="index.html" class="logo"><img src="assets/images/logo-anchor.png" alt="CrewPoint" class="logo-icon" width="54" height="54"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a>
+<a class="brand" href="index.html"><img src="assets/images/logo-anchor.png" width="60" height="46" alt="">CrewPoint</a>
 <nav class="nav"><a href="#transparency">Цены</a><a href="#career-paths">Карьера</a><a href="#calc">Калькулятор</a><a href="#faq">FAQ</a><a href="index.html">Главная</a><a href="for-owners.html">Для бизнеса</a><a href="#form" class="btn btn--gold btn--sm">Оставить заявку</a></nav>
 <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
 </div>
@@ -117,7 +120,7 @@
 <li><span class="bdot bdot-purple"></span><div><strong>Лучшие суда.</strong> Перегрузчики и танкеры — это современные суда с хорошими условиями: каюты, питание, отдых.</div></li>
 <li><span class="bdot bdot-green"></span><div><strong>Экономия до 100 000 ₽ в год на билетах.</strong> Перелёт Москва → Владивосток: 30 000–50 000 ₽. Поезд до Новороссийска: 3 000–5 000 ₽. За 2 контракта экономия = целая зарплата.</div></li>
 <li><span class="bdot bdot-gold"></span><div><strong>Следующая ступень — боцман.</strong> Вахтенный матрос → старший матрос → боцман. Зарплата боцмана: 200 000–350 000 ₽. Мы поможем и с этим.</div></li>
-<li><span class="bdot bdot-blue"></span><div><strong>В рейсе — вне досягаемости военкомата.</strong> Повестку на борту судна вручить невозможно — это факт. Пока вы работаете в море, вы физически недоступны для призыва. По вопросам брони от мобилизации — уточняйте актуальный статус на консультации.</div></li>
+
 </ul>
 </div>
 <div class="path-sidebar">
@@ -216,7 +219,7 @@
 
 <section class="section bg-navy" id="calc">
 <div class="container">
-<div class="reveal text-center"><span class="label">Калькулятор</span><h2 class="title">Посчитайте окупаемость</h2><p class="subtitle">Карьера в море — инвестиция с возвратом от 300%</p></div>
+<div class="reveal text-center"><span class="label">Калькулятор</span><h2 class="title">Посчитайте окупаемость</h2><p class="subtitle">Сравните затраты на подготовку и возможный заработок. Цифры зависят от условий контракта.</p></div>
 <div class="calc-box reveal">
 <div class="calc-outer">
 <div>
@@ -235,7 +238,7 @@
 <div class="calc-item calc-item--loss" id="calcLossRow" style="display:none"><div class="calc-label">Расходы на перелёты (в год)</div><div class="calc-val calc-val--red" id="calcLoss">-80 000 ₽</div></div>
 <div class="calc-item"><div class="calc-label">Чистая выгода</div><div class="calc-val calc-val--green" id="calcProfit">660 000 ₽</div></div>
 </div>
-<div id="calcNoResult" class="calc-no-result" style="display:none"><div class="calc-no-icon">&#9888;</div><h4>Расчёт недоступен</h4><p>Пакет «Документы» не включает карьерный консалтинг и подготовку к собеседованиям. Вы получите документы, но искать работу придётся самостоятельно. Рассчитать окупаемость невозможно — результат зависит только от вас.</p><p class="calc-no-cta" id="selectProCta">Выбрать «Старт карьеры» для гарантированного результата &rarr;</p></div>
+<div id="calcNoResult" class="calc-no-result" style="display:none"><div class="calc-no-icon">&#9888;</div><h4>Расчёт недоступен</h4><p>Пакет «Документы» не включает карьерный консалтинг и подготовку к собеседованиям. Вы получите документы, но искать работу придётся самостоятельно. Рассчитать окупаемость невозможно — результат зависит только от вас.</p><p class="calc-no-cta" id="selectProCta">Выбрать «Старт карьеры» &rarr;</p></div>
 </div>
 </div>
 </div>
@@ -330,7 +333,7 @@
      ═══════════════════════════════════ -->
 
 <section class="section cta bg-navy" id="form">
-<div class="cta-video-bg"><video autoplay loop muted playsinline preload="metadata" aria-hidden="true" role="presentation"><source src="assets/video/sunset-ship.webm" type="video/webm"><source src="assets/video/sunset-ship.webm.mp4" type="video/mp4"></video><div class="cta-video-overlay"></div></div>
+<div class="cta-video-bg"><video muted playsinline preload="none" aria-hidden="true" poster="assets/images/video-poster.jpg" data-src="assets/video/sea-loop12.webm"></video><div class="cta-video-overlay"></div></div>
 <div class="container">
 <div class="reveal reveal-d2 text-center"><span class="label">Начните сейчас</span><h2 class="title">Оставьте заявку — перезвоним за 15 минут</h2><p class="cta-subtitle">Бесплатная консультация. Расскажем про процесс, ответим на вопросы, посчитаем стоимость. Без давления.</p></div>
 <div class="cta-form reveal reveal-d5" id="ctaForm">
@@ -340,14 +343,14 @@
 </div>
 <div class="form-group"><input type="text" id="formName" placeholder="Ваше имя" aria-label="Ваше имя" required></div>
 <div class="form-group"><input type="tel" id="formPhone" placeholder="Телефон" aria-label="Телефон" required></div>
-<div class="form-group"><select id="formPackage"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
+<div class="form-group"><select id="formPackage" aria-label="Услуга"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="unsure">Пока не определился</option></select></div>
 <div class="form-group"><input type="text" id="formCity" placeholder="Ваш город"></div>
 <button type="button" class="btn btn--gold btn--lg form-submit" id="formSubmitBtn">Получить консультацию &rarr;</button>
-<p class="form-note">Ваши данные защищены. Перезвоним в течение 15 минут в рабочее время.</p>
+<p class="form-note">В режиме просмотра данные не отправляются. <a href="privacy.html">Политика конфиденциальности</a></p>
 </div>
 <div class="form-success" id="formSuccess">
 <div class="s-icon">&#10003;</div><h3>Заявка отправлена!</h3><p>Перезвоним в течение 15 минут в рабочее время.</p>
-<div style="margin-top:28px;padding:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;text-align:left"><p style="font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">Что будет дальше</p><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">1.</span>Менеджер перезвонит и ответит на все вопросы</div><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">2.</span>Составим персональный план и пришлём договор</div><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">3.</span>Через 14 дней у вас будут готовые документы</div></div></div>
+<div style="margin-top:28px;padding:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;text-align:left"><p style="font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">Что будет дальше</p><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">1.</span>Менеджер перезвонит и ответит на все вопросы</div><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">2.</span>Составим персональный план и пришлём договор</div><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">3.</span>Согласуем дату начала подготовки документов</div></div></div>
 <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><a href="details.html" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:600;transition:background .3s">Пока ждёте — изучите карьерные пути →</a><a href="https://t.me/crewpoint" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;background:rgba(42,171,238,0.08);border:1px solid rgba(42,171,238,0.2);border-radius:8px;color:#2AABEE;text-decoration:none;font-size:.85rem;font-weight:600">Написать в Telegram если срочно</a><a href="crewpoint-brochure-2026.pdf" download="CrewPoint-чеклист-10-вопросов.pdf" style="display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:8px;color:#C9A84C;text-decoration:none;font-size:.85rem;font-weight:600;transition:background .3s">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>  Скачать чек-лист — 10 вопросов перед рейсом</a></div>
 </div>
@@ -361,7 +364,7 @@
 <footer class="footer">
 <div class="container">
 <div class="footer-grid">
-<div class="footer-brand"><a href="index.html" class="logo"><img src="assets/images/logo-anchor.png" alt="CrewPoint" class="logo-icon" width="52" height="52"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a><p>Карьерная платформа для морских специалистов. Документы, консалтинг, карьерный рост. Три пути развития: вахтенный матрос, краболовный флот, международные суда. 500+ моряков прошли через нас.</p></div>
+<div class="footer-brand"><a class="brand" href="index.html"><img src="assets/images/logo-anchor.png" width="60" height="46" alt="">CrewPoint</a><p>Карьерная платформа для морских специалистов. Документы, консалтинг, карьерный рост. Три пути развития: вахтенный матрос, краболовный флот, международные суда. 500+ моряков прошли через нас.</p></div>
 <div><h4>Главная</h4><ul><li><a href="index.html#how">Как это работает</a></li><li><a href="index.html#pricing">Стоимость</a></li><li><a href="index.html#trust">Гарантии</a></li><li><a href="index.html#reviews">Отзывы</a></li><li><a href="for-owners.html">Для судовладельцев</a></li></ul></div>
 <div><h4>Карьерные пути</h4><ul><li><a href="#path-comfort">Вахтенный матрос</a></li><li><a href="#path-capital">Краболовный флот</a></li><li><a href="#path-global">Международный флот</a></li><li><a href="#calc">Калькулятор</a></li></ul></div>
 <div><h4>Контакты</h4><ul><li><a href="tel:+79952337540">+7 (995) 233-75-40</a></li><li><a href="mailto:crewpoint_job@mail.ru">crewpoint_job@mail.ru</a></li><li><a href="https://t.me/crewpoint_HR" target="_blank" rel="noopener noreferrer">Telegram — @crewpoint_HR</a></li>
@@ -370,7 +373,7 @@
 <div class="footer-bottom"><div>
   &copy; 2024–2026 CrewPoint. ООО «АГАТ» · ИНН&nbsp;5022072992 · ОГРН&nbsp;1225000105967 · КПП&nbsp;502201001<br>
   <span style="font-size:.75em;opacity:.55">140415, Московская обл., г. Коломна, ул. Островского, д. 15</span><br>
-  <a href="https://yandex.ru/maps/org/kryupoint/147813685708/?ll=30.309841%2C59.987763&mode=search&sctx=ZAAAAAgBEAAaKAoSCQbYR6euVD5AEcl1U8pr%2BU1AEhIJD9O%2Bub964D8REaeTbHU52z8iBgABAgMEBSgKOABA2a4HSAFqAnJ1nQHNzMw9oAEAqAEAvQG8zELDggIQ0LrRgNGO0L%2FQvtC40L3RgooCAJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=30.309841%2C59.987763&sspn=0.007192%2C0.002190&text=%D0%BA%D1%80%D1%8E%D0%BF%D0%BE%D0%B8%D0%BD%D1%82&z=18.6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.72em;color:var(--text-muted);text-decoration:none;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 10px;transition:color .3s,border-color .3s" onmouseover="this.style.color='var(--gold)';this.style.borderColor='rgba(201,168,76,0.3)'" onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='rgba(255,255,255,0.1)'">📍 Найти на Яндекс Картах</a>
+  <a href="https://yandex.ru/maps/org/kryupoint/147813685708/?ll=30.309841%2C59.987763&mode=search&sctx=ZAAAAAgBEAAaKAoSCQbYR6euVD5AEcl1U8pr%2BU1AEhIJD9O%2Bub964D8REaeTbHU52z8iBgABAgMEBSgKOABA2a4HSAFqAnJ1nQHNzMw9oAEAqAEAvQG8zELDggIQ0LrRgNGO0L%2FQvtC40L3RgooCAJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=30.309841%2C59.987763&sspn=0.007192%2C0.002190&text=%D0%BA%D1%80%D1%8E%D0%BF%D0%BE%D0%B8%D0%BD%D1%82&z=18.6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.72em;color:var(--text-muted);text-decoration:none;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 10px;transition:color .3s,border-color .3s">📍 Найти на Яндекс Картах</a>
 </div><div class="footer-legal"><a href="privacy.html">Политика конфиденциальности</a><a href="offer.pdf">Договор оферты</a></div></div>
 </div>
 </footer>

@@ -73,14 +73,15 @@ if(pricingTabs)pricingTabs.addEventListener('click',function(e){var tab=e.target
 function activatePackageChip(value){var chip=$('#chipPackage [data-value="'+value+'"]');if(!chip)return;$$('.chip',chip.parentElement).forEach(function(c){c.classList.remove('active');});chip.classList.add('active');updateSalaryAccess();updateMonthsAccess();updateFlightAccess();calculateFromChips();}
 $$('.chip-group').forEach(function(group){group.addEventListener('click',function(e){var chip=e.target.closest('.chip');if(!chip||chip.classList.contains('locked-chip')||chip.classList.contains('disabled'))return;$$('.chip',group).forEach(function(c){c.classList.remove('active');});chip.classList.add('active');if(group.id==='chipPackage'){updateSalaryAccess();updateMonthsAccess();updateFlightAccess();}calculateFromChips();});});
 var selectProCta=$('#selectProCta');if(selectProCta)selectProCta.addEventListener('click',function(){activatePackageChip(120000);});
-var flightWarningEl=$('#flightWarning');if(flightWarningEl)flightWarningEl.addEventListener('click',function(e){if(e.target.classList.contains('warn-cta'))activatePackageChip(120000);});
+var flightWarningEl=$('#flightWarning');if(flightWarningEl)flightWarningEl.addEventListener('click',function(e){if(e.target.classList.contains('warn-cta'))activatePackageChip(240000);});
 function lockChips(groupId,allowed){var group=$('#'+groupId);if(!group)return false;var activeChip=$('.chip.active',group),activeVal=activeChip?parseInt(activeChip.dataset.value):0,needReset=false;$$('.chip',group).forEach(function(c){var val=parseInt(c.dataset.value);if(!allowed.length||allowed.indexOf(val)===-1){c.classList.add('locked-chip');if(val===activeVal){needReset=true;c.classList.remove('active');}}else c.classList.remove('locked-chip');});return needReset;}
-function updateSalaryAccess(){var pkg=getChipValue('chipPackage'),map={55000:[],120000:[100000,150000],240000:[100000,150000,200000],270000:[100000,150000,300000,500000]},allowed=map[pkg]||[100000,150000];if(lockChips('chipSalary',allowed)&&allowed.length){var fb=$('#chipSalary [data-value="150000"]');if(fb)fb.classList.add('active');}}
-function updateMonthsAccess(){var pkg=getChipValue('chipPackage'),map={55000:[],270000:[3,4,6]},allowed=map[pkg]||[3,4,6,9];if(lockChips('chipMonths',allowed)&&allowed.length){var fb=$('#chipMonths [data-value="6"]');if(fb)fb.classList.add('active');}}
-function updateFlightAccess(){var flightGroup=$('#chipFlights'),warning=$('#flightWarning');if(!flightGroup||!warning)return;var pkg=getChipValue('chipPackage');if(pkg===240000){flightGroup.classList.remove('locked');warning.classList.remove('show');warning.innerHTML='';return;}flightGroup.classList.add('locked');$$('.chip',flightGroup).forEach(function(c){c.classList.remove('active');});var zero=$('[data-value="0"]',flightGroup);if(zero)zero.classList.add('active');if(pkg===55000){warning.classList.remove('show');warning.innerHTML='';}else{var isCrab=pkg===270000,flightCost=isCrab?'-60 000':'-80 000',reason=isCrab?'перелёт Камчатка':'перелёт Владивосток';warning.classList.add('show');warning.innerHTML='<p>Без повышения квалификации вы тратите <span class="warn-highlight">'+flightCost+' \u20BD/год</span> на '+reason+'. Это расходы которые другие компании вам не озвучат заранее. <span class="warn-cta">Выбрать Карьера PRO и забыть про Владивосток \u2192</span></p>';}}
+function updateSalaryAccess(){var pkg=getChipValue('chipPackage'),map={65000:[],120000:[100000,150000],240000:[100000,150000,200000],270000:[100000,150000,300000,500000]},allowed=map[pkg]||[100000,150000];if(lockChips('chipSalary',allowed)&&allowed.length){var fb=$('#chipSalary [data-value="150000"]');if(fb)fb.classList.add('active');}}
+function updateMonthsAccess(){var pkg=getChipValue('chipPackage'),map={65000:[],270000:[3,4,6]},allowed=map[pkg]||[3,4,6,9];if(lockChips('chipMonths',allowed)&&allowed.length){var fb=$('#chipMonths [data-value="6"]');if(fb)fb.classList.add('active');}}
+function updateFlightAccess(){var flightGroup=$('#chipFlights'),warning=$('#flightWarning');if(!flightGroup||!warning)return;var pkg=getChipValue('chipPackage');if(pkg===240000){flightGroup.classList.remove('locked');warning.classList.remove('show');warning.innerHTML='';return;}flightGroup.classList.add('locked');$$('.chip',flightGroup).forEach(function(c){c.classList.remove('active');});var zero=$('[data-value="0"]',flightGroup);if(zero)zero.classList.add('active');if(pkg===65000){warning.classList.remove('show');warning.innerHTML='';}else{var isCrab=pkg===270000,flightCost=isCrab?'-60 000':'-80 000',reason=isCrab?'перелёт Камчатка':'перелёт Владивосток';warning.classList.add('show');warning.innerHTML='<p>Без повышения квалификации вы тратите <span class="warn-highlight">'+flightCost+' \u20BD/год</span> на '+reason+'. Это расходы которые другие компании вам не озвучат заранее. <span class="warn-cta">Выбрать Карьера PRO и забыть про Владивосток \u2192</span></p>';}}
 function calculateFromChips(){
     var pkg=getChipValue('chipPackage'),resultEl=$('.calc-result'),noCalcMsg=$('#calcNoResult');if(!resultEl&&!noCalcMsg)return;
-    if(pkg===55000){if(resultEl)resultEl.style.display='none';if(noCalcMsg)noCalcMsg.style.display='block';return;}
+    var gauge=$('.roi-gauge-sticky');if(gauge)gauge.hidden=pkg===65000;
+    if(pkg===65000){if(resultEl)resultEl.style.display='none';if(noCalcMsg)noCalcMsg.style.display='block';return;}
     if(resultEl)resultEl.style.display='';if(noCalcMsg)noCalcMsg.style.display='none';
     var salary=getChipValue('chipSalary'),months=getChipValue('chipMonths'),flights=getChipValue('chipFlights'),hasEconomy=pkg===240000,flightLoss=0;
     if(!hasEconomy){flightLoss=pkg===270000?60000:80000;flights=0;}
@@ -164,12 +165,18 @@ if(formSubmitBtn){
         var cleanPhone=phone.value.replace(/\D/g,'');
         if(cleanPhone.length!==11){phone.style.borderColor='var(--red)';phone.focus();return;}
 
+        if (window.CREWPOINT.preview) {
+            var note = $('#ctaForm .form-note');
+            note.setAttribute('role','status');
+            note.textContent='Проверка пройдена. В режиме просмотра заявка не отправляется.';
+            return;
+        }
         formSubmitBtn.disabled=true;formSubmitBtn.textContent='Отправка...';
 
-        var packageNames={'docs':'Сопровождение (Документы) — 55 000 ₽','start':'Старт карьеры — 120 000 ₽','pro':'Карьера PRO — 240 000 ₽','upgrade':'Повышение до вахтенного — 120 000 ₽','crab':'Краболовный флот — 150 000 ₽','global':'Международный флот (под флагом)','unsure':'Пока не определился'};
+        var packageName = pkg.value ? pkg.selectedOptions[0].textContent : "Не выбран";
         var now=new Date(),time=now.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),page=window.location.pathname.includes('details')?'details.html':'index.html';
 
-        fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:packageNames[pkg.value]||'Не выбран',city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
+        fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:packageName,city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
         .then(function(response){
             if(response.ok){
                 // Сохраняем время успешной отправки
@@ -406,7 +413,8 @@ var calcCtaSheet=$('#calcCtaSheet');if(calcCtaSheet)calcCtaSheet.addEventListene
 // INIT
 // ══════════════════════════════════════
 
-function init(){applyConfig();initReveal();initOnlineStatus();renderCohorts();renderSeasonTimer();calculateFromChips();initGlow();initCounters();initAmbientBlobs();initTilt();initNavHighlight();initRipple();setInterval(function(){var box=$('#seasonBox');if(!box)return;renderSeasonTimer();},60000);}
+function init(){applyConfig();initReveal();initOnlineStatus();renderCohorts();renderSeasonTimer();if ($('#chipPackage')) {updateSalaryAccess();updateMonthsAccess();updateFlightAccess();calculateFromChips();}
+    initNavHighlight();setInterval(function(){var box=$('#seasonBox');if(!box)return;renderSeasonTimer();},60000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.addEventListener('load',revealVisibleFallback);
 
@@ -425,7 +433,8 @@ function applyConfig(){
     // Телефоны — ссылки href
     $$('a[href^="tel:"]').forEach(function(el){
         el.href='tel:'+phone;
-        if(el.textContent.trim().startsWith('+'))el.textContent=phoneDisplay;
+        if (el.classList.contains('phone')) el.querySelector('span').textContent=phoneDisplay;
+        else if(el.textContent.trim().startsWith('+'))el.textContent=phoneDisplay;
     });
 
     // Email — защита от скрейперов

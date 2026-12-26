@@ -1,4 +1,5 @@
 window.CREWPOINT = {
+    preview: true, // Do not send test leads to the live service.
     // ── B2C (Моряки) ──
     phone:        '+79930728324',
     phoneDisplay: '+7 (993) 072-83-24',
