@@ -10,6 +10,7 @@
   const jobs = all('.tour-jobs button');
   const pause = get('.tour-stop');
   const tip = get('.tour-turn');
+  const vesselField = document.getElementById('formVessel');
   const role = document.getElementById('formRole');
   const cabin = document.getElementById('cabinDialog');
   const berth = document.getElementById('formCabin');
@@ -47,11 +48,14 @@
     return {group,path,dot};
   });
 
-  let chosen = 'deck', night = false, paused = false;
+  const hour = new Date().getHours();
+  const afterDark = hour < 6 || hour >= 20;
+  let chosen = 'deck', fleet = 'fish', paused = false;
   let scene, visible = false, loading = false, failed = false;
   let yaw = 0, pitch = 0, pointer = null, drift = 0;
   let last = 0, raf = 0, settle = 0, samples = 0, duration = 0, powerSave = false;
   const live = () => scene && !failed && !reduced.matches;
+  const isNight = () => live() ? scene.darkness >= .5 : afterDark && (failed || lite || reduced.matches);
   const constrained = () => paused || reduced.matches;
 
   // A tap on the vessel should work just like a numbered callout.
@@ -135,13 +139,16 @@
     tip.hidden=!ready;
     canvas.tabIndex=ready?0:-1;
     if(!ready) {
-      const file='assets/images/trawler-'+chosen+(night?'-night':'')+'.webp';
+      figure.style.removeProperty('opacity');
+      tour.style.setProperty('--dusk',isNight()?'1':'0');
+      const ship=fleet==='crab'?'crabber':'trawler';
+      const file='assets/images/'+ship+'-'+chosen+(isNight()?'-night':'')+'.webp';
       if(image.getAttribute('src')!==file) image.src=file;
       connect(false);
       return;
     }
     scene.pose(chosen,instant || paused);
-    scene.night(night,instant || paused);
+    scene.setFleet(fleet,instant || paused);
     render(0);
     play();
   }
@@ -150,9 +157,9 @@
     loading=true;
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
-      if(!gl) { failed=true; return; }
+      if(!gl) { failed=true; present(); return; }
       const {makeScene}=await import('./trawler-scene.js');
-      scene=makeScene(canvas,gl,{tour:true});
+      scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour});
       scene.size(figure.clientWidth);
       present(true);
       if(cabin.open) enterRoom();
@@ -165,7 +172,8 @@
   // Borrow the ship canvas for the visit. There is only one GL context, and
   // the cabin renders only while the camera or berth mechanism is moving.
   const canvasHome=canvas.parentElement;
-  const shipLabel=canvas.getAttribute('aria-label');
+  let shipLabel=canvas.getAttribute('aria-label');
+  const controls=shipLabel.slice(shipLabel.indexOf('.'));
   const stage=cabin.querySelector('.cabin-stage');
   const still=stage.querySelector('img');
   const hint=cabin.querySelector('.cabin-hint');
@@ -204,13 +212,13 @@
     };
     const folding=step('beds',quad(),850);
     const moving=step('eye',Number(inside),660);
-    room.draw(v.beds,v.eye,v.turn,night,1-smooth(arrival));
+    room.draw(v.beds,v.eye,v.turn,isNight(),1-smooth(arrival));
     if(folding || moving || arrival<1) roomRAF=requestAnimationFrame(drawRoom);
   }
   function refreshRoom(prop) {
     if(!visit) {
       if(!cabin.open) return;
-      still.src='assets/images/cabin-'+cabin.dataset.beds+(inside?'-inside':'')+(night?'-night':'')+'.webp';
+      still.src='assets/images/cabin-'+cabin.dataset.beds+(inside?'-inside':'')+(isNight()?'-night':'')+'.webp';
       still.hidden=false;
       return;
     }
@@ -301,7 +309,8 @@
     const saved=berth.value;
     berth.parentElement.hidden=!saved;
     openCabin.classList.toggle('has-choice',!!saved);
-    openCabin.querySelector('span').textContent=saved ? 'Каюта · '+saved+' места' : 'Каюты 3D';
+    openCabin.querySelector('span').textContent=saved ? saved+' места' : 'Каюты 3D';
+    openCabin.setAttribute('aria-label',saved?'Каюта на '+saved+' места':'Каюты 3D');
   }
   function saveCabin(value) {
     berth.value=value;
@@ -311,6 +320,10 @@
   for(const tab of layouts) tab.addEventListener('click',()=>previewCabin(tab.dataset.beds));
   openCabin.addEventListener('click',()=>{
     if(visit) leaveRoom();
+    if(live()) {
+      scene.setFleet(fleet,true);
+      render(0);
+    }
     changeView(false);
     previewCabin(berth.value || '2');
     cabin.querySelector('#clearCabin').hidden=!berth.value;
@@ -357,19 +370,31 @@
       }
     });
   }
-  for(const button of all('[data-night]')) {
+  // Keep the original text nodes, including the pay note on the bridge.
+  const descriptions=all('[data-crab]').map(node=>({node,original:[...node.childNodes]}));
+  const vessels=all('[data-vessel]');
+  for(const button of vessels) {
     button.addEventListener('click',()=>{
-      night=button.dataset.night==='true';
-      for(const other of all('[data-night]')) other.setAttribute('aria-pressed',String(other===button));
-      tour.classList.toggle('night',night);
-      if(!live()) return present();
-      scene.night(night,paused);
-      if(paused) render(0);
-      else play();
+      if(fleet===button.dataset.vessel) return;
+      fleet=button.dataset.vessel;
+      const crab=fleet==='crab';
+      for(const other of vessels) other.setAttribute('aria-pressed',String(other===button));
+      for(const {node,original} of descriptions) {
+        if(crab) node.textContent=node.dataset.crab;
+        else node.replaceChildren(...original);
+      }
+      shipLabel=button.textContent+controls;
+      canvas.setAttribute('aria-label',shipLabel);
+      image.alt=(crab?'Краболовное судно':'Рыболовный траулер')+', вид сбоку';
+      cabin.querySelector('#cabinTitle').textContent=crab?'Каюты на краболове':'Каюты на траулере';
+      select(chosen);
     });
   }
   for(const link of all('[data-apply]')) {
     link.addEventListener('click',()=>{
+      vesselField.parentElement.hidden=false;
+      vesselField.value=fleet;
+      vesselField.dispatchEvent(new Event('change',{bubbles:true}));
       role.value=link.dataset.apply;
       role.dispatchEvent(new Event('change',{bubbles:true}));
     });

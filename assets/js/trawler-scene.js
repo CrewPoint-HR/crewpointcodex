@@ -66,12 +66,23 @@ const views={
   general:[.46,.21,0,2.45,.99]
 };
 
-export function makeScene(canvas,gl,{tour=false}={}) {
+// Seconds of visible activity. Both fleets share the same light and sea.
+function dusk(seconds) {
+  const phase=seconds%52;
+  return T.MathUtils.smoothstep(phase,9,21)*(1-T.MathUtils.smoothstep(phase,34,48));
+}
+
+export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background,startTime=0}={}) {
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
   renderer.setClearColor(0,0);
   const scene=new T.Scene();
   const camera=new T.OrthographicCamera(-8.1,8.1,3.98,-3.98,.1,95);
-  const {vessel,elements}=buildTrawler(tour);
+  const models=new Map();
+  function model(kind) {
+    if(!models.has(kind)) models.set(kind,buildTrawler(tour,kind==='crab'));
+    return models.get(kind);
+  }
+  let {vessel,elements}=model(fleet);
   const wash=foam();
   const water=makeWater();
   scene.add(vessel,water,wash);
@@ -93,13 +104,62 @@ export function makeScene(canvas,gl,{tour=false}={}) {
   renderer.shadowMap.needsUpdate=true;
   vessel.add(key,key.target);
   scene.add(sky,rim);
+  // Reuse the map in hull coordinates so shadows stay on the same planks
+  // while the ship rolls or travels, without re-baking every frame.
+  const localShadow=new T.Matrix4(), inverse=new T.Matrix4();
+  function drawShip() {
+    const bake=renderer.shadowMap.needsUpdate;
+    vessel.updateMatrixWorld(true);
+    if(!bake) key.shadow.matrix.multiplyMatrices(localShadow,inverse.copy(vessel.matrixWorld).invert());
+    renderer.render(scene,camera);
+    if(bake) localShadow.multiplyMatrices(key.shadow.matrix,vessel.matrixWorld);
+  }
   const attributes=['deck','bridge','engine','factory'];
   if(tour) attributes.push('cabins','cadet');
   const state=[...views.general,...attributes.map(()=>0)];
-  let dark=0, targetLight=0;
-  function night(enabled,instant=false) {
-    targetLight=enabled?1:0;
-    if(instant) dark=targetLight;
+  // Move out, exchange the geometry at zero opacity, then settle back.
+  // Reversing the selector mid-motion simply reverses the same travel.
+  let position=Number(fleet==='crab'), destination=position;
+  function setFleet(kind,instant=false) {
+    destination=Number(kind==='crab');
+    if(instant) position=destination;
+  }
+  function changeHull(dt,softEntry) {
+    const sign=Math.sign(destination-position);
+    if(sign) position+=sign*Math.min(Math.abs(destination-position),dt/.82);
+    const kind=position<.5?'fish':'crab';
+    if(kind!==fleet) {
+      scene.remove(vessel);
+      fleet=kind;
+      ({vessel,elements}=model(fleet));
+      vessel.add(key,key.target);
+      scene.add(vessel);
+      renderer.shadowMap.needsUpdate=true;
+      // On slower GPUs let the compositor ease the new view into place.
+      if(softEntry && viewport?.animate) {
+        viewport.animate([{opacity:.15,translate:'3% 0'},{opacity:1,translate:'0 0'}],
+          {duration:420,easing:'ease-out'});
+      }
+    }
+    const distance=kind==='fish'?-position:1-position;
+    const offset=T.MathUtils.smoothstep(Math.abs(distance),0,.5);
+    vessel.position.x=water.position.x=wash.position.x=Math.sign(distance)*offset*1.35;
+    if(viewport && (offset || viewport.style.opacity)) viewport.style.opacity=offset?String(1-offset):'';
+  }
+  let dark=dusk(startTime);
+  function lighting() {
+    dark=dusk(elapsed+startTime);
+    const shade=String(Math.round(dark*100)/100);
+    if(background && shade!==background.style.getPropertyValue('--dusk')) {
+      background.style.setProperty('--dusk',shade);
+    }
+    water.material.uniforms.night.value=dark;
+    sky.intensity=1.21-.75*dark;
+    key.intensity=1.83-1.42*dark;
+    rim.intensity=2.43-.68*dark;
+    rim.color.setRGB(1-.67*dark,.527-.08*dark,.191+.81*dark);
+    elements.lights.visible=dark>.01;
+    elements.lights.material.opacity=dark;
   }
   const point=new T.Vector3();
   let elapsed=0, progress=1, from=state.slice(), to=state.slice();
@@ -127,13 +187,15 @@ export function makeScene(canvas,gl,{tour=false}={}) {
     point.z*=focus;
     camera.top=8.1/aspect;
     camera.bottom=-camera.top;
+    key.shadow.intensity=1-T.MathUtils.smoothstep(t,.42,.8);
     camera.zoom=zoom*Math.pow(122,t*t);
     camera.position.set(point.x-32*Math.sin(angle),point.y+32*Math.tan(tilt),point.z+32*Math.cos(angle));
     camera.lookAt(point);
     camera.updateProjectionMatrix();
-    renderer.render(scene,camera);
+    drawShip();
   }
   function frame(dt,dx,dy,moving,lowPower) {
+    key.shadow.intensity=1;
     camera.top=3.98;
     camera.bottom=-3.98;
     elapsed+=moving && !lowPower?dt:0;
@@ -142,21 +204,20 @@ export function makeScene(canvas,gl,{tour=false}={}) {
     const u=progress*progress*(3-2*progress);
     for(let i=0;i<state.length;i++) state[i]=T.MathUtils.lerp(from[i],to[i],u);
     const [heading,pitch,x,y,zoom]=state;
-    if(tour) {
-      dark=T.MathUtils.lerp(dark,targetLight,1-Math.exp(-dt*7));
-      water.material.uniforms.night.value=dark;
-      sky.intensity=1.21-.75*dark;
-      key.intensity=1.83-1.42*dark;
-      rim.intensity=2.43-.68*dark;
-      rim.color.setRGB(1-.67*dark,.527-.08*dark,.191+.81*dark);
-      elements.lights.visible=dark>.01;
-      elements.lights.material.opacity=dark;
-    }
+    if(!moving || lowPower) position=destination;
+    changeHull(dt,moving && lowPower);
+    lighting();
     for(let index=0;index<attributes.length;index++) {
       const name=attributes[index], amount=state[5+index];
       const area=elements[name];
-      const accent=name==='bridge' ? .78 : name==='deck' ? .37 : name==='cabins' ? .32 : name==='cadet' ? .57 : 1;
-      area.material.opacity=amount*accent+dark*(1-amount)*(name==='deck' ? .13 : name==='bridge' ? .21 : 0);
+      if(name==='deck') {
+        // A single lit surface avoids z-fighting and additive overexposure.
+        const warmth=amount*(1-.45*dark);
+        area.material.emissive.setRGB(.24*warmth+.025*dark,.133*warmth+.014*dark,.022*warmth);
+        continue;
+      }
+      const accent=name==='bridge' ? .78 : name==='cabins' ? .32 : name==='cadet' ? .57 : 1;
+      area.material.opacity=amount*accent+dark*(1-amount)*(name==='bridge' ? .21 : 0);
       area.visible=area.material.opacity>.001;
       const lid=elements[name+'Lid'];
       if(lid) {
@@ -176,11 +237,11 @@ export function makeScene(canvas,gl,{tour=false}={}) {
     vessel.position.y=moving ? .03*Math.sin(elapsed*1.52) : 0;
     vessel.rotation.x=moving ? .014*Math.sin(elapsed*1.26) : 0;
     vessel.rotation.z=moving ? .006*Math.sin(elapsed*1.43+.4) : 0;
-    renderer.render(scene,camera);
+    drawShip();
   }
   function project(coords) {
     point.set(...coords).applyMatrix4(vessel.matrixWorld).project(camera);
     return [(1+point.x)*.5,(1-point.y)*.5];
   }
-  return {pose,size,frame,project,night,approach,renderer};
+  return {pose,size,frame,project,setFleet,approach,renderer,get darkness(){return dark;}};
 }

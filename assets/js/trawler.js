@@ -12,6 +12,10 @@
   const pause=root.querySelector('.trawl-pause');
   const drag=root.querySelector('.trawl-drag');
   const fleet=document.getElementById('vesselType');
+  const vesselName=root.querySelector('.trawl-controls strong');
+  const instructions=view.getAttribute('aria-label').slice(vesselName.textContent.length);
+  const hour=new Date().getHours();
+  const afterDark=hour<6 || hour>=20;
   const role=document.getElementById('rating');
   const count=document.getElementById('berths');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,10 +65,11 @@
     const interval=now-last;
     if(interval>=31) {
       // On slow renderers keep 3D interaction but drop continuous bobbing.
-      if (budgetSamples<25) {
+      if (budgetSamples<14) {
         budgetSamples++;
         slowTime+=Math.min(300,interval);
-        if(budgetSamples===25 && slowTime>2900) {
+        if((budgetSamples===6 && slowTime>1050) || (budgetSamples===14 && slowTime>1540)) {
+          budgetSamples=14;
           lowPower=true;
           pause.hidden=true;
           scene.size(width,true);
@@ -86,7 +91,11 @@
     }
   }
   function showStill() {
-    const source='assets/images/trawler-'+profile.name+'.webp';
+    const ship=fleet.value==='crab'?'crabber':'trawler';
+    const night=afterDark && (failed || lite || reduced.matches);
+    const source='assets/images/'+ship+'-'+profile.name+(night?'-night':'')+'.webp';
+    view.style.removeProperty('opacity');
+    hero.style.setProperty('--dusk',night?'1':'0');
     if(still.getAttribute('src')!==source) still.src=source;
     root.classList.remove('trawl-live');
     view.removeAttribute('tabindex');
@@ -104,6 +113,7 @@
       showStill();
       return;
     }
+    scene.setFleet(fleet.value,instant || paused);
     scene.pose(profile.name,instant || paused);
     render(0);
     root.classList.add('trawl-live');
@@ -130,7 +140,8 @@
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
       const {makeScene}=await import('./trawler-scene.js');
-      scene=makeScene(canvas,gl);
+      if(!active) return;
+      scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero});
       scene.size(width,lowPower);
       showPose(true);
     } catch {
@@ -143,32 +154,39 @@
     const text=amount ? amount+' чел.' : '';
     tag.querySelector('b').textContent=text;
     dots.forEach((dot,i)=>{ dot.hidden=i>=Math.min(amount,5); });
-    status.textContent=['Рыболовный траулер',profile.label,text].filter(Boolean).join(', ');
+    status.textContent=[vesselName.textContent,tag.querySelector('span').textContent,text].filter(Boolean).join(', ');
     placeTag();
     if(!scene || failed || reduced.matches) mark(profile.photo);
     else if(paused || lowPower) render(0);
   }
-  function changePose() {
+  function changePose(instant=false) {
     if(!active) return;
     profile=profiles[role.value] || general;
     tag.hidden=pin.hidden=profile===general;
     line.style.display=profile===general?'none':'';
-    tag.querySelector('span').textContent=profile.label;
+    const gear=fleet.value==='crab' && profile.name==='deck';
+    tag.querySelector('span').textContent=gear?'Палуба с ловушками':profile.label;
     dx=dy=dragX=0;
     quantity();
-    showPose();
+    showPose(instant);
   }
   function changeFleet() {
-    active=fleet.value==='fish';
+    const wasActive=active;
+    active=fleet.value==='fish' || fleet.value==='crab';
     hero.classList.toggle('with-trawler',active);
     root.hidden=!active;
     if(!active) {
+      hero.style.removeProperty('--dusk');
       schedule();
       return;
     }
-    profile=profiles[role.value] || general;
-    resize();
-    changePose();
+    vesselName.textContent=fleet.value==='crab'?'Краболовное судно':'Рыболовный траулер';
+    view.setAttribute('aria-label',vesselName.textContent+instructions);
+    if(!wasActive) {
+      profile=profiles[role.value] || general;
+      resize();
+    }
+    changePose(!wasActive);
     load();
   }
   function nudge() {
@@ -206,7 +224,7 @@
   view.addEventListener('pointerleave',()=>{dx=dy=0;});
   pause.addEventListener('click',()=>{
     paused=!paused;
-    pause.title=paused?'Возобновить движение траулера':'Остановить движение траулера';
+    pause.title=paused?'Возобновить движение судна':'Остановить движение судна';
     pause.setAttribute('aria-label',pause.title);
     pause.querySelector('use').setAttribute('href',paused?'#play':'#pause');
     if(paused) showPose(true);

@@ -1,5 +1,6 @@
-/* Only the fishing fleet replaces the original photographic hero. */
+/* Both fishing vessels use the sea backdrop and follow the scene lighting. */
 .bridge.with-trawler .bridge-scene {
+  opacity:calc(1 - var(--dusk,0) * .55);
   background:linear-gradient(180deg,#07172a 7%,#0d2136c4 31%,transparent 56%),
     url(../images/trawler-sea.webp) no-repeat 65% bottom/115% 72%;
 }

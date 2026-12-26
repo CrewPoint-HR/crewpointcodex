@@ -369,7 +369,7 @@ if(formSubmitBtn){
 
         // Keep the existing endpoint contract, including when a package and a role are both selected.
         const position = $('#formRole');
-        const interest = [pkg,position,$('#formCabin')].filter(field=>field?.value)
+        const interest = [pkg,position,$('#formVessel'),$('#formCabin')].filter(field=>field?.value)
             .map(field=>field.selectedOptions[0].textContent).join(' · ') || 'Не выбран';
 
         fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:interest,city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})

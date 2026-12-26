@@ -17,29 +17,27 @@
 }
 .ship-tour::before {
   background:url(../images/trawler-sea.webp) no-repeat 65% 49% / cover;
-  transition:filter .72s ease;
+  opacity:calc(1 - var(--dusk,0) * .55);
 }
 .ship-tour::after {
   background:linear-gradient(180deg,#07121f 1%,#071525e8 16%,#06142736 45%,#06142740 60%,#071321eb 87%,#071321 98%),
     linear-gradient(90deg,transparent 28%,#06142455 55%,#071828e0 85%);
 }
-.ship-tour.night::before {filter:brightness(.46) saturate(.98) hue-rotate(11deg);}
 .tour-heading {display:flex;align-items:end;justify-content:space-between;gap:26px;margin:0 0 clamp(32px,3vw,49px);}
 .tour-heading h2.title {font-weight:690;margin:0;}
 .tour-heading p {max-width:min(38%,460px);color:#bfcedf;font-size:clamp(15px,1.12vw,18px);line-height:1.55;text-wrap:pretty;}
 .tour-layout {display:grid;grid-template-columns: minmax(0,1.58fr) minmax(370px,1fr);gap:clamp(28px,3.8vw,64px);align-items:start;}
 .ship-tour button {cursor:pointer;font:inherit;color:inherit;background:none;border:0;}
 .tour-left {min-width:0;}
-.tour-helm,.tour-light,.tour-light button,.tour-turn {display:flex;align-items:center;}
+.tour-helm,.tour-fleet,.tour-fleet button,.tour-turn {display:flex;align-items:center;}
 .tour-helm {gap:14px;min-height:44px;}
-.tour-light {padding:4px;gap:3px;border-radius:26px;background:#081829dc;border:var(--fine);}
-.tour-light button {
+.tour-fleet {padding:4px;gap:3px;border-radius:26px;background:#081829dc;border:var(--fine);}
+.tour-fleet button {
   gap:7px;line-height:1.25;padding:10px 16px;font-weight:550;font-size:14px;border-radius:30px;
   transition:color .22s,background .22s;
 }
-.tour-light button:hover {color:#fff;}
-.tour-light button[aria-pressed=true] {color:#111f2e;background:var(--brass);}
-.tour-light .symbol {width:17px;height:17px;}
+.tour-fleet button:hover {color:#fff;}
+.tour-fleet button[aria-pressed=true] {color:#111f2e;background:var(--brass);}
 .tour-turn {gap:8px;margin-left:auto;font-size:13px;color:#d4dfeb;}
 .tour-turn .symbol {color:var(--gold-light);}
 button.tour-stop {
@@ -107,7 +105,6 @@ button.tour-stop:hover {border-color:var(--gold);}
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   transition:background-color .65s;
 }
-.night .tour-info {background-color:#051324;}
 .tour-job {width:100%;display:flex;flex-direction:column;align-items:stretch;}
 .tour-zone {
   display:flex;align-items:center;gap:10px;color:var(--gold);line-height:1.35;
@@ -168,7 +165,7 @@ button.tour-stop:hover {border-color:var(--gold);}
   .tour-heading .title {max-width:11em;}
   .tour-left {--expand:4%;}
   .tour-figure {width:calc(100% + 2 * var(--expand));margin:19px calc(-1 * var(--expand)) 28px;}
-  .tour-light button {font-size:13px;padding:10px 13px;}
+  .tour-fleet button {font-size:13px;padding:10px 13px;}
   .tour-turn {margin-left:auto;font-size:0;gap:0;}
   .ship-tour::before {background-size:auto 550px;background-position:54% 0;}
   .ship-tour::after {background:linear-gradient(180deg,#07121f,#071321cf 230px,#07132120 374px,#071321 544px);}
@@ -200,6 +197,9 @@ button.tour-stop:hover {border-color:var(--gold);}
 }
 #openCabin:hover,#openCabin.has-choice {background:#354143;border-color:var(--gold);}
 #openCabin .symbol {width:19px;}
+@media(min-width:436px) {
+  #openCabin.has-choice span::before {content:"Каюта · ";}
+}
 html:has(#cabinDialog[open]) {overflow:hidden;}
 #cabinDialog {
   --gutter:clamp(16px,2.4vw,27px);
@@ -297,7 +297,7 @@ html:has(#cabinDialog[open]) {overflow:hidden;}
   #clearCabin {margin-top:1px;}
   #cabinNote {font-size:12px;}
 }
-@media(max-width:1120px) {
+@media(max-width:1180px) {
   .tour-turn {font-size:0;gap:0;}
 }
 @media(max-width:510px),(min-width:921px) and (max-width:980px) {
@@ -307,12 +307,12 @@ html:has(#cabinDialog[open]) {overflow:hidden;}
   button.tour-stop {margin-left:auto;}
 }
 @media(max-width:431px) {
-  .tour-light button {padding-inline:9px;}
-  .tour-light .symbol {display:none;}
-  .tour-light {gap:0;}
+  .tour-fleet button {padding-inline:9px;}
+  .tour-fleet {gap:0;}
   #saveCabin {font-size:14px;}
 }
-@media(max-width:367px) {
-  #openCabin.has-choice {padding-inline:7px;}
-  #openCabin.has-choice .symbol {display:none;}
+@media(max-width:400px) {
+  .tour-fleet button {font-size:12px;padding-inline:7px;}
+  #openCabin {padding-inline:7px;font-size:12px;}
+  #openCabin:not(.has-choice) .symbol {display:none;}
 }

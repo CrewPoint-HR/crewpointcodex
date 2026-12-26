@@ -1,6 +1,7 @@
 // CrewPoint stern trawler. X runs from bow to stern. Y = 0 is the waterline.
 // Bake fixed details into vertex-coloured buffers, rather than drawing each
 // individual rail post, window and cable as a separate object every frame.
+import { rigCrabber } from './crab-deck.js';
 import * as T from '../vendor/three/three.module.min.js';
 
 const navy = 0x143a5c, dark = 0x0b2238, steel = 0x48677a, lead = 0x77919a;
@@ -9,7 +10,7 @@ const glass = 0x123142, rope = 0x354752, gold = 0xffc153, mint = 0x2a8586;
 const v = xyz => new T.Vector3(...xyz);
 const up = new T.Vector3(0,1,0);
 
-export function buildTrawler(tour=false) {
+export function buildTrawler(tour=false,crab=false) {
   const vessel = new T.Group();
   const batches = new Map();
   let part = 'ship';
@@ -92,8 +93,9 @@ export function buildTrawler(tour=false) {
     const t=height<1 ? height : 1;
     return [x+rake*(1-t),height<=1?height:1+(sheer-1)*(height-1),side*(beam+(width-beam)*t)];
   }
-  const paint=[[0,.115,0xaf4229],[.115,.16,0xcc6c42],[.16,1,navy],[1,1.28,navy],
-    [1.28,1.44,0xf2b65f],[1.44,1.8,0x26526e],[1.8,2,ivory]];
+  const hull=crab?0xb0452e:navy;
+  const paint=[[0,.115,crab?dark:0xaf4229],[.115,.16,crab?steel:0xcc6c42],[.16,1,hull],[1,1.28,hull],
+    [1.28,1.44,crab?ivory:0xf2b65f],[1.44,1.8,crab?0x782d25:0x26526e],[1.8,2,ivory]];
   for (let i=0;i<stations.length-1;i++) {
     const a=stations[i], b=stations[i+1];
     const mid = i===9 || i===11;
@@ -110,7 +112,7 @@ export function buildTrawler(tour=false) {
     face(i<6?lead:0x516975,hullPoint(a,2,1),hullPoint(b,2,1),hullPoint(b,2,-1),hullPoint(a,2,-1));
   }
   for (const [x,w,h,r,b] of [stations[0],stations.at(-1)]) {
-    face(navy,[x+r,0,-b],[x+r,0,b],[x,h,w],[x,h,-w]);
+    face(hull,[x+r,0,-b],[x+r,0,b],[x,h,w],[x,h,-w]);
   }
   for (const s of [-1,1]) {
     for (const [x,z] of [[-5.45,1.22],[-4.97,1.36],[-4.53,1.46],[-4.1,1.51],[-3.67,1.55],[-3.24,1.56],[-2.8,1.57]]) {
@@ -224,7 +226,7 @@ export function buildTrawler(tour=false) {
   // Exhaust stack with louvres and a pair of small tenders.
   box(ivory,-.44,2.12,0,.913,1.48,1.21);
   box(navy,-.38,2.71,0,.8,1.45,1.07,-.12);
-  box(amber,-.33,3.02,0,.82,.16,1.08,-.12);
+  box(crab?orange:amber,-.33,3.02,0,.82,.16,1.08,-.12);
   box(dark,-.269,3.42,0,.88,.25,1.12,-.12);
   for(const s of [-1,1]) {
     for(let j=0;j<4;j++) box(steel,-.415,2.54+j*.075,s*.544,.46,.032,.02);
@@ -240,66 +242,74 @@ export function buildTrawler(tour=false) {
     }
   }
 
-  // Trawl winches, hanging floats, hydraulic crane and stern gantry.
+  // The actual work surface receives the tint. A second translucent slab
+  // would share its lower face with the deck and flicker as the ship rolls.
+  part='deck';
   box(0x38545f,3.54,1.256,0,6.11,.04,2.77);
-  for (const s of [1,-1]) {
-    rail([-.45,1.26,s*1.52],[4.98,1.26,s*1.52],.22,.345);
-    for(const x of [1.01,2.05]) {
-      box(dark,x,1.36,s*.84,.9,.16,.96);
-      tube(mint,.325,[x,1.755,s*.51],[x,1.755,s*1.14]);
-      for(let j=0;j<13;j++) {
-        const z=s*(.51+.05*j);
-        tube(j%3===0?0x236061:0x398782,.334,[x,1.755,z],[x,1.755,z+.027]);
+  part='ship';
+  if(crab) {
+    rigCrabber({box,ball,tube,cable,rail,shape,T});
+  } else {
+    // Trawl winches, hanging floats, hydraulic crane and stern gantry.
+    for (const s of [1,-1]) {
+      rail([-.45,1.26,s*1.52],[1.65,1.26,s*1.52],.22,.345);
+      for(const x of [1.01,2.05]) {
+        box(dark,x,1.36,s*.84,.9,.16,.96);
+        tube(mint,.325,[x,1.755,s*.51],[x,1.755,s*1.14]);
+        for(let j=0;j<13;j++) {
+          const z=s*(.51+.05*j);
+          tube(j%3===0?0x236061:0x398782,.334,[x,1.755,z],[x,1.755,z+.027]);
+        }
+        for(const z of [.48,1.17]) {
+          tube(amber,.411,[x,1.755,s*z],[x,1.755,s*(z+.05)]);
+          tube(steel,.32,[x,1.755,s*(z+.05)],[x,1.755,s*(z+.07)]);
+          tube(dark,.131,[x,1.755,s*(z+.07)],[x,1.755,s*(z+.115)]);
+          box(lead,x,1.56,s*(z+.105),.18,.44,.085);
+        }
       }
-      for(const z of [.48,1.17]) {
-        tube(amber,.411,[x,1.755,s*z],[x,1.755,s*(z+.05)]);
-        tube(steel,.32,[x,1.755,s*(z+.05)],[x,1.755,s*(z+.07)]);
-        tube(dark,.131,[x,1.755,s*(z+.07)],[x,1.755,s*(z+.115)]);
-        box(lead,x,1.56,s*(z+.105),.18,.44,.085);
-      }
+      for (let j=0;j<8;j++) ball(j%2?orange:amber,3.04+j*.172,1.49,s*1.19,.084);
+      box(dark,5.62,1.38,s*1.18,1.0,.22,.48);
+      box(amber,5.79,2.365,s*1.21,.255,2.116,.255,-.14);
+      box(amber,5.48,2.26,s*1.21,.164,2.316,.24,-.442);
+      box(lead,6.24,2.16,s*1.21,.122,1.91,.132,.307);
+      box(amber,5.88,2.96,s*1.21,.41,.19,.31);
+      box(steel,5.96,3.43,s*1.21,.45,.21,.34);
+      tube(steel,.048,[5.93,3.53,s*1.2],[5.93,3.98,s*1.2]);
+      ball(white,5.93,4.0,s*1.2,.085);
+      cable([-2.1,5.16,0],[5.93,3.77,s*1.2],.36,.012);
+      cable([2.11,2.04,s*.86],[5.87,3.34,s*.93],.16,.025);
+      for(let i=0;i<8;i++) box(steel,5.7+i*.034,1.57+i*.219,s*1.353,.22,.036,.035);
     }
-    for (let j=0;j<8;j++) ball(j%2?orange:amber,3.04+j*.172,1.49,s*1.19,.084);
-    box(dark,5.62,1.38,s*1.18,1.0,.22,.48);
-    box(amber,5.79,2.365,s*1.21,.255,2.116,.255,-.14);
-    box(amber,5.48,2.26,s*1.21,.164,2.316,.24,-.442);
-    box(lead,6.24,2.16,s*1.21,.122,1.91,.132,.307);
-    box(amber,5.88,2.96,s*1.21,.41,.19,.31);
-    box(steel,5.96,3.43,s*1.21,.45,.21,.34);
-    tube(steel,.048,[5.93,3.53,s*1.2],[5.93,3.98,s*1.2]);
-    ball(white,5.93,4.0,s*1.2,.085);
-    cable([-2.1,5.16,0],[5.93,3.77,s*1.2],.36,.012);
-    cable([2.11,2.04,s*.86],[5.87,3.34,s*.93],.16,.025);
-    for(let i=0;i<8;i++) box(steel,5.7+i*.034,1.57+i*.219,s*1.353,.22,.036,.035);
-  }
-  box(amber,5.935,3.36,0,.37,.325,2.66);
-  box(lead,5.88,3.61,0,.18,.11,2.86);
-  rail([5.91,3.64,-1.23],[5.91,3.64,1.23],.19,.36);
-  for(const z of [-.85,-.37,.37,.85]) {
-    tube(dark,.131,[5.91,3.203,z-.07],[5.91,3.203,z+.07]);
-    tube(rope,.018,[5.91,3.18,z],[6.68,1.31,z]);
-  }
-  box(steel,6.35,1.32,0,.92,.16,1.56);
-  tube(0x247578,.326,[4.39,1.62,-.91],[4.39,1.62,.91]);
-  for(let j=0;j<23;j++){
-    const z=-.9+.08*j;
-    tube(0x1d515a,.34,[4.39,1.62,z],[4.39,1.62,z+.018]);
-  }
-  for(const s of [-1,1]) {
-    tube(lead,.42,[4.39,1.62,s*.91],[4.39,1.62,s*1.01]);
-    box(amber,4.39,1.46,s*1.038,.42,.41,.12);
-  }
-  // Articulated crane on the far side of the working deck.
-  tube(steel,.25,[2.8,1.27,-1.03],[2.8,2.25,-1.03]);
-  tube(amber,.31,[2.8,2.16,-1.03],[2.8,2.42,-1.03]);
-  box(amber,3.21,2.9,-1.03,.29,1.61,.3,-.64);
-  box(amber,4.24,3.08,-1.03,1.53,.216,.244,-.608);
-  box(dark,4.92,2.617,-1.03,.64,.117,.127,-.608);
-  tube(steel,.067,[2.59,2.36,-1.03],[3.3,3.11,-1.03]);
-  tube(lead,.037,[3.19,3.0,-1.03],[3.69,3.49,-1.03]);
-  tube(rope,.016,[5.19,2.48,-1.03],[5.19,1.91,-1.03]);
-  ball(amber,5.19,1.87,-1.03,.077);
-  for(const [x,y] of [[2.83,2.35],[3.66,3.48],[4.82,2.69]]) {
-    tube(steel,.135,[x,y,-.84],[x,y,-1.23]);
+    box(amber,5.935,3.36,0,.37,.325,2.66);
+    box(lead,5.88,3.61,0,.18,.11,2.86);
+    rail([5.91,3.64,-1.23],[5.91,3.64,1.23],.19,.36);
+    for(const z of [-.85,-.37,.37,.85]) {
+      tube(dark,.131,[5.91,3.203,z-.07],[5.91,3.203,z+.07]);
+      tube(rope,.018,[5.91,3.18,z],[6.68,1.31,z]);
+    }
+    box(steel,6.35,1.32,0,.92,.16,1.56);
+    tube(0x247578,.326,[4.39,1.62,-.91],[4.39,1.62,.91]);
+    for(let j=0;j<23;j++){
+      const z=-.9+.08*j;
+      tube(0x1d515a,.34,[4.39,1.62,z],[4.39,1.62,z+.018]);
+    }
+    for(const s of [-1,1]) {
+      tube(lead,.42,[4.39,1.62,s*.91],[4.39,1.62,s*1.01]);
+      box(amber,4.39,1.46,s*1.038,.42,.41,.12);
+    }
+    // Articulated crane on the far side of the working deck.
+    tube(steel,.25,[2.8,1.27,-1.03],[2.8,2.25,-1.03]);
+    tube(amber,.31,[2.8,2.16,-1.03],[2.8,2.42,-1.03]);
+    box(amber,3.21,2.9,-1.03,.29,1.61,.3,-.64);
+    box(amber,4.24,3.08,-1.03,1.53,.216,.244,-.608);
+    box(dark,4.92,2.617,-1.03,.64,.117,.127,-.608);
+    tube(steel,.067,[2.59,2.36,-1.03],[3.3,3.11,-1.03]);
+    tube(lead,.037,[3.19,3.0,-1.03],[3.69,3.49,-1.03]);
+    tube(rope,.016,[5.19,2.48,-1.03],[5.19,1.91,-1.03]);
+    ball(amber,5.19,1.87,-1.03,.077);
+    for(const [x,y] of [[2.83,2.35],[3.66,3.48],[4.82,2.69]]) {
+      tube(steel,.135,[x,y,-.84],[x,y,-1.23]);
+    }
   }
 
   // Hull openings are physically recessed bays. The external plates are
@@ -336,10 +346,6 @@ export function buildTrawler(tour=false) {
   }
   for(const x of [1.83,2.96,4.11]) box(ivory,x,.583,1.47,.05,.79,.06);
 
-  // Local accents follow the deck and wheelhouse geometry.
-  part='deck';
-  box(gold,3.45,1.282,0,4.97,.012,2.94);
-  for(const y of [1.24,1.473]) box(gold,3.452,y,1.543,4.97,.037,.028);
   part='bridge';
   for(let j=0;j<wheel.length;j++){
     const a=wheel[j],b=wheel[(j+1)%wheel.length];
@@ -359,22 +365,23 @@ export function buildTrawler(tour=false) {
       const over=(st,s)=>[st[0],st[2]+.025,st[1]*s];
       face(gold,over(a,1),over(b,1),over(b,-1),over(a,-1));
     }
-    // Light individual windows and the floodlights on the gantry after dusk.
-    part='lights';
-    for (const [x,y,w,d] of [[-2.55,1.63,4.2,2.76],[-2.52,2.12,3.49,2.48],[-2.41,2.59,2.8,2.08]]) {
-      for(let j=0;j<Math.floor((w-.24)/.42);j++) {
-        if(j===2 || (j+Math.floor(y*6))%5===0) continue;
-        box(0xffcd6b,x-w/2+.24+j*.42,y+.025,d/2+.04,.167,.143,.01);
-      }
-      for(let j=0;j<6;j+=2) box(0xffda8c,x-w/2-.022,y+.05,(j-2.5)*.303,.01,.16,.18);
-    }
-    for (const side of [1,-1]) {
-      ball(white,5.93,4,side*1.2,.09);
-      ball(gold,-3.6,3.64,side*1.42,.07);
-    }
-    for (const x of [-4.56,-3.64,-2.81]) ball(gold,x,1.137,1.591,.048);
-    for(const x of [1.01,2.05,3.65,4.94]) ball(gold,x,1.46,1.535,.039);
   }
+  // Light individual windows and the floodlights on the gantry after dusk.
+  part='lights';
+  for (const [x,y,w,d] of [[-2.55,1.63,4.2,2.76],[-2.52,2.12,3.49,2.48],[-2.41,2.59,2.8,2.08]]) {
+    for(let j=0;j<Math.floor((w-.24)/.42);j++) {
+      if(j===2 || (j+Math.floor(y*6))%5===0) continue;
+      box(0xffcd6b,x-w/2+.24+j*.42,y+.025,d/2+.04,.167,.143,.01);
+    }
+    for(let j=0;j<6;j+=2) box(0xffda8c,x-w/2-.022,y+.05,(j-2.5)*.303,.01,.16,.18);
+  }
+  for (const side of [1,-1]) {
+    ball(white,5.93,4,side*1.2,.09);
+    ball(gold,-3.6,3.64,side*1.42,.07);
+  }
+  for (const x of [-4.56,-3.64,-2.81]) ball(gold,x,1.137,1.591,.048);
+  for(const x of [1.01,2.05,3.65,4.94]) ball(gold,x,1.46,1.535,.039);
+
   const elements = {};
   for(const [name,{p,n,c,i}] of batches) {
     const geometry=new T.BufferGeometry();
@@ -382,17 +389,18 @@ export function buildTrawler(tour=false) {
       geometry.setAttribute(key,new T.Float32BufferAttribute(values,3));
     }
     geometry.setIndex(i);
+    const solid=name==='ship'||name==='deck';
     const mat=new T.MeshPhongMaterial({
       vertexColors:true,side:T.DoubleSide,specular:0x233440,shininess:27,
-      transparent:name!=='ship',depthWrite:name==='ship'||name.endsWith('Lid'),forceSinglePass:true
+      transparent:!solid,depthWrite:solid||name.endsWith('Lid'),forceSinglePass:true
     });
-    if (['deck','bridge','cabins','cadet','lights'].includes(name)) {
+    if (['bridge','cabins','cadet','lights'].includes(name)) {
       mat.emissive.set(0xff9418);
       mat.blending=T.AdditiveBlending;
     }
     const mesh=new T.Mesh(geometry,mat);
     mesh.castShadow=name==='ship';
-    mesh.receiveShadow=name==='ship';
+    mesh.receiveShadow=solid;
     mesh.name=name;
     mesh.renderOrder=name.endsWith('Lid') ? 3 : 1;
     vessel.add(mesh);
