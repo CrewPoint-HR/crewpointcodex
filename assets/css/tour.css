@@ -192,7 +192,7 @@ button.tour-stop:hover {border-color:var(--gold);}
 }
 .tour-job dd small {display:block;margin-top:5px;font:400 14px/1.5 var(--font-sans);letter-spacing:0;color:#c0cddd;}
 
-/* Schematic cabin view, independent of WebGL. */
+/* Accommodation deck */
 #openCabin {
   display:flex;align-items:center;gap:8px;padding:0 15px;height:44px;white-space:nowrap;
   border-radius:30px;background:#0b2034c9;border:1px solid #efcc8180;
@@ -202,28 +202,101 @@ button.tour-stop:hover {border-color:var(--gold);}
 #openCabin .symbol {width:19px;}
 html:has(#cabinDialog[open]) {overflow:hidden;}
 #cabinDialog {
-  position:fixed;inset:0;margin:auto;max-height:92dvh;width:min(520px,93vw);
-  background:linear-gradient(140deg,#193449,#0c2034 72%);border:var(--fine);
-  color:var(--text-primary);border-radius:23px;padding:clamp(20px,3vw,32px);
+  --gutter:clamp(16px,2.4vw,27px);
+  position:fixed;inset:0;margin:auto;max-height:94dvh;width:min(890px,95vw,115dvh);
+  background:#0b1c2d;border:var(--fine);overflow:auto;
+  color:var(--text-primary);border-radius:23px;padding:0;
   box-shadow:0 30px 90px #0007;overscroll-behavior:contain;
 }
 #cabinDialog::backdrop {background:#020a15b8;backdrop-filter:blur(7px);}
 #cabinDialog button {cursor:pointer;font-family:inherit;}
-#cabinDialog .label {margin-bottom:13px;}
-#cabinDialog h2 {font:680 clamp(22px,5.5vw,32px)/1.2 var(--font-display);letter-spacing:-.035em;}
-.cabin-dismiss {
-  position:absolute;right:13px;top:13px;border:var(--fine);border-radius:50%;
-  color:#e4edf5;background:#0c1e30;width:38px;height:38px;
+#cabinDialog h2 {font:680 clamp(22px,3vw,29px)/1.2 var(--font-display);letter-spacing:-.035em;margin-right:auto;}
+.cabin-head,.cabin-tools,.cabin-bottom {display:flex;align-items:center;gap:18px;padding:17px var(--gutter);}
+.cabin-head {border-bottom:var(--fine);}
+.cabin-dismiss,#cabinView {
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:40px;
+  border:var(--fine);color:#e4edf5;background:#0d253b;border-radius:22px;
 }
-.cabin-tabs {display:flex;gap:4px;padding:4px;background:#081727;border:var(--fine);border-radius:26px;margin:21px 0 17px;}
-.cabin-tabs button {flex:1;background:none;color:#ccddeb;font-size:15px;font-weight:550;border:0;border-radius:22px;min-height:40px;}
+.cabin-dismiss {width:40px;flex:none;}
+#cabinView {margin-left:auto;font-size:14px;font-weight:550;padding:0 16px;flex:none;color:var(--gold-light);border-color:#eac78970;}
+.cabin-dismiss:hover,#cabinView:hover {border-color:var(--gold);}
+.cabin-tabs {display:flex;gap:4px;padding:4px;background:#061523;border:var(--fine);border-radius:26px;}
+.cabin-tabs button {flex:1;background:none;color:#ccddeb;font-size:15px;font-weight:550;border:0;border-radius:22px;min-height:37px;padding:0 20px;white-space:nowrap;}
 .cabin-tabs button[aria-pressed=true] {background:var(--brass);color:#142436;}
-#cabinDialog figure>svg {display:block;width:100%;border-radius:13px;background:#0617278a;}
+.cabin-stage {
+  position:relative;isolation:isolate;width:100%;height:min(53dvh,52vw,476px);
+  background:radial-gradient(ellipse at 50% 33%,#29495f,#112b40 54%,#081928 87%);
+}
+.cabin-stage::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 42% 13% at 50% 87%,#020a149e,transparent);
+}
+.cabin-stage img,.cabin-stage canvas {display:block;position:relative;width:100%;height:100%;object-fit:contain;user-select:none;}
+.cabin-stage canvas {cursor:grab;touch-action:pan-y;outline-offset:-3px;}
+.cabin-stage canvas:active {cursor:grabbing;}
+.cabin-tools {background:#081928;padding-block:9px 14px;}
+.cabin-hint {display:flex;align-items:center;gap:9px;color:#bccfde;font-size:14px;line-height:1.35;}
+.cabin-hint .symbol {color:var(--gold);flex:none;}
+.cabin-hint[hidden]+#cabinView {margin-inline:auto;}
 #cabinDialog[data-beds="2"] .cabin-four,#cabinDialog[data-beds="4"] .cabin-twin {display:none;}
-#cabinDialog figcaption {margin:14px 0 11px;font-size:16px;line-height:1.45;}
-#cabinNote {color:#b4c6d6;font-size:14px;line-height:1.5;}
-#saveCabin {width:100%;margin-top:22px;min-height:48px;padding:13px 10px;font-size:15px;line-height:1.32;}
-#clearCabin {display:block;background:none;color:var(--gold-light);font-size:14px;border:0;margin:13px auto 0;padding:5px;}
+.cabin-bottom {border-top:var(--fine);justify-content:space-between;padding-block:20px;background:#11263a;}
+.cabin-description {font-weight:550;line-height:1.35;font-size:16px;}
+#cabinNote {color:#b4c6d6;font-size:14px;line-height:1.42;margin:6px 0 0;max-width:45ch;}
+.cabin-actions {flex:none;}
+#saveCabin {width:100%;min-height:48px;padding:13px 20px;font-size:15px;line-height:1.32;}
+#clearCabin {display:block;background:none;color:var(--gold-light);font-size:14px;border:0;margin:6px auto 0;padding:4px;}
+@media(max-width:740px),(max-height:570px) {
+  #cabinDialog {width:min(94vw,630px);}
+  .cabin-head {flex-wrap:wrap;gap:11px;padding-block:12px;}
+  .cabin-tabs {width:100%;order:1;}
+  .cabin-bottom {display:block;padding-block:14px;}
+  .cabin-actions {margin-top:13px;}
+  .cabin-stage {height:min(44dvh,76vw,375px);}
+  .cabin-tools {gap:8px;padding-block:8px;}
+  .cabin-hint {font-size:12px;gap:6px;}
+  .cabin-description {font-size:15px;}
+  #cabinNote {font-size:13px;margin-top:4px;}
+  #cabinView {font-size:13px;padding:0 10px;gap:6px;}
+  #cabinView .symbol {width:17px;}
+}
+@media(max-width:374px) {
+  #cabinDialog h2 {font-size:clamp(18px,5.75vw,21px);}
+  .cabin-hint .symbol,#cabinView .symbol {display:none;}
+  #saveCabin {padding-inline:7px;}
+}
+@media(max-height:710px) {
+  .cabin-bottom {padding-block:10px;}
+  .cabin-head {padding-block:8px;gap:6px;}
+  .cabin-tools {padding-block:5px;}
+  .cabin-actions {margin-top:7px;}
+  .cabin-stage {height:min(39dvh,69vw);}
+}
+@media(min-width:741px) and (min-height:571px) and (max-height:710px) {
+  .cabin-stage {height:calc(94dvh - 253px);}
+}
+@media(max-height:600px) and (orientation:portrait) {
+  #cabinDialog {--gutter:12px;}
+  .cabin-stage {height:34dvh;}
+  .cabin-description {font-size:13px;}
+  #cabinNote {font-size:12px;}
+}
+@media(max-height:570px) and (orientation:landscape) {
+  .cabin-head {flex-wrap:nowrap;}
+  .cabin-tabs {width:auto;order:0;}
+  .cabin-tabs button {padding:0 10px;}
+  #cabinDialog {width:min(95vw,880px);}
+  #cabinDialog[open] {display:grid;grid-template-columns:58% 42%;grid-template-rows:auto 1fr auto;}
+  .cabin-head {grid-column:span 2;}
+  .cabin-stage {height:clamp(148px,calc(93dvh - 117px),49vw);}
+  .cabin-tools {padding-inline:10px;}
+  .cabin-tools .cabin-hint {display:none;}
+  #cabinView {margin-inline:auto;}
+  .cabin-bottom {grid-row:2/4;grid-column:2;padding:10px 12px;border:0;align-content:center;}
+  .cabin-description,#saveCabin {font-size:14px;}
+  #saveCabin {padding:8px;}
+  #clearCabin {margin-top:1px;}
+  #cabinNote {font-size:12px;}
+}
 @media(max-width:1120px) {
   .tour-turn {font-size:0;gap:0;}
 }

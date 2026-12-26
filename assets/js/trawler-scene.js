@@ -1,50 +1,6 @@
 import * as T from '../vendor/three/three.module.min.js';
 import { buildTrawler } from './trawler-model.js';
-
-// Transparent strips of reflected light, hull shadow and foam. Generated once
-// in ship coordinates so the wake follows the heading on each camera change.
-function buildWake() {
-  const image=document.createElement('canvas');
-  image.width=1024;
-  image.height=384;
-  const ctx=image.getContext('2d');
-  let seed=5;
-  const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  const shadow=ctx.createRadialGradient(512,192,60,512,192,502);
-  shadow.addColorStop(0,'#00080ff0');
-  shadow.addColorStop(.71,'#000b17ba');
-  shadow.addColorStop(1,'#00081000');
-  ctx.save();
-  ctx.translate(0,104);
-  ctx.scale(1,.46);
-  ctx.fillStyle=shadow;
-  ctx.fillRect(0,-320,1024,1100);
-  ctx.restore();
-  for(let i=0;i<6400;i++) {
-    const t=random(), x=130+t*791;
-    const spread=random()**2;
-    const radius=87*Math.min(1,Math.sqrt(t*3.1))*(1-.12*t);
-    const depth=radius+(5+25*t+98*Math.exp(-t*16))*spread+random()*11;
-    const y=192+(i%2===0 ? -1:1)*depth;
-    ctx.fillStyle=i%4===0?'#99d6ec':'#d0ecfa';
-    ctx.globalAlpha=(1-spread)*(.10+.58*Math.exp(-t*8)+.16*Math.pow(t,6))*random();
-    ctx.fillRect(x-7,y,3+random()*18,random()*4);
-  }
-  for(let j=0;j<1750;j++) {
-    const x=random()*660+166, f=random(), y=269+f*113;
-    ctx.fillStyle=x>550?'#d99745':(j%11===1?'#e1edf0':'#154371');
-    ctx.globalAlpha=(1-f)*.12*random();
-    ctx.fillRect(x+random()*22,y,random()*31,random()*2);
-  }
-  const map=new T.CanvasTexture(image);
-  map.colorSpace=T.SRGBColorSpace;
-  const mesh=new T.Mesh(new T.PlaneGeometry(17.2,6.6),
-    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.94}));
-  mesh.rotation.x=-Math.PI/2;
-  mesh.position.set(.2,-.04,0);
-  mesh.renderOrder=-5;
-  return mesh;
-}
+import { makeWater } from './trawler-water.js';
 
 // Churning water follows the actual shape of the bow at the waterline.
 // These two low strips overlap the base of the hull and break its silhouette.
@@ -117,7 +73,8 @@ export function makeScene(canvas,gl,{tour=false}={}) {
   const camera=new T.OrthographicCamera(-8.1,8.1,3.98,-3.98,.1,95);
   const {vessel,elements}=buildTrawler(tour);
   const wash=foam();
-  scene.add(vessel,buildWake(),wash);
+  const water=makeWater();
+  scene.add(vessel,water,wash);
   const sky=new T.HemisphereLight(0xc5deff,0x7197b8,1.21);
   const key=new T.DirectionalLight(0xfff1d8,1.83);
   key.position.set(-8,9,6);
@@ -156,15 +113,38 @@ export function makeScene(canvas,gl,{tour=false}={}) {
     const resolution=Math.round(lowPower?Math.min(width,870):Math.min(1750,Math.max(660,width*Math.max(1.5,devicePixelRatio))));
     renderer.setSize(resolution,Math.round(resolution*3.98/8.1),false);
   }
+  // Move the existing camera to a window on the accommodation deck.
+  // Leave the selected station and user rotation intact for the return trip.
+  function approach(t) {
+    const aspect=canvas.width/canvas.height;
+    const [heading,pitch,x,y,zoom]=state;
+    const focus=1-(1-t)**3;
+    const angle=T.MathUtils.clamp(heading+px,-.31,.77)*(1-focus);
+    const tilt=T.MathUtils.clamp(pitch+py,.055,.38)*(1-focus);
+    point.set(-2.765,2.145,1.27).applyMatrix4(vessel.matrixWorld);
+    point.x=T.MathUtils.lerp(x,point.x,focus);
+    point.y=T.MathUtils.lerp(y,point.y,focus);
+    point.z*=focus;
+    camera.top=8.1/aspect;
+    camera.bottom=-camera.top;
+    camera.zoom=zoom*Math.pow(122,t*t);
+    camera.position.set(point.x-32*Math.sin(angle),point.y+32*Math.tan(tilt),point.z+32*Math.cos(angle));
+    camera.lookAt(point);
+    camera.updateProjectionMatrix();
+    renderer.render(scene,camera);
+  }
   function frame(dt,dx,dy,moving,lowPower) {
+    camera.top=3.98;
+    camera.bottom=-3.98;
     elapsed+=moving && !lowPower?dt:0;
-    wash.material.uniforms.time.value=elapsed;
+    wash.material.uniforms.time.value=water.material.uniforms.time.value=elapsed;
     progress=Math.min(1,progress+dt/.82);
     const u=progress*progress*(3-2*progress);
     for(let i=0;i<state.length;i++) state[i]=T.MathUtils.lerp(from[i],to[i],u);
     const [heading,pitch,x,y,zoom]=state;
     if(tour) {
       dark=T.MathUtils.lerp(dark,targetLight,1-Math.exp(-dt*7));
+      water.material.uniforms.night.value=dark;
       sky.intensity=1.21-.75*dark;
       key.intensity=1.83-1.42*dark;
       rim.intensity=2.43-.68*dark;
@@ -202,5 +182,5 @@ export function makeScene(canvas,gl,{tour=false}={}) {
     point.set(...coords).applyMatrix4(vessel.matrixWorld).project(camera);
     return [(1+point.x)*.5,(1-point.y)*.5];
   }
-  return {pose,size,frame,project,night};
+  return {pose,size,frame,project,night,approach,renderer};
 }

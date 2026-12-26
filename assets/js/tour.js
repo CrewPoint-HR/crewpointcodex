@@ -123,7 +123,7 @@
   }
   function play() {
     settle=performance.now()+1550;
-    if (!live() || paused || !visible || document.hidden || raf) return;
+    if (!live() || paused || !visible || document.hidden || raf || cabin.open) return;
     last=0;
     raf=requestAnimationFrame(frame);
   }
@@ -155,23 +155,153 @@
       scene=makeScene(canvas,gl,{tour:true});
       scene.size(figure.clientWidth);
       present(true);
+      if(cabin.open) enterRoom();
     } catch {
       failed=true;
       present();
     } finally { loading=false; }
   }
 
-  // Previewing a layout never changes the application until it is saved.
-  const layouts = cabin.querySelectorAll('.cabin-tabs button');
+  // Borrow the ship canvas for the visit. There is only one GL context, and
+  // the cabin renders only while the camera or berth mechanism is moving.
+  const canvasHome=canvas.parentElement;
+  const shipLabel=canvas.getAttribute('aria-label');
+  const stage=cabin.querySelector('.cabin-stage');
+  const still=stage.querySelector('img');
+  const hint=cabin.querySelector('.cabin-hint');
+  const view=cabin.querySelector('#cabinView');
+  const layouts=cabin.querySelectorAll('.cabin-tabs button');
+  let room,visit,roomRAF=0;
+  let inside=false;
+  const approachTime=1050;
+  const quad=()=>Number(cabin.dataset.beds==='4');
+  const smooth=t=>t*t*(3-2*t);
+  function roomSize() {
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if(!w || !h) return;
+    const ratio=powerSave?1:Math.min(2,Math.max(1.35,devicePixelRatio),1450/w);
+    scene.renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
+  }
+  function drawRoom(now) {
+    roomRAF=0;
+    if(!visit || !cabin.open || document.hidden) return;
+    const v=visit;
+    const age=Math.max(0,now-v.start);
+    const duration=constrained()?0:approachTime;
+    if(age<duration) {
+      const t=age/duration;
+      scene.approach(t);
+      canvas.style.opacity=String(Math.min(1,(1-t)*10));
+      roomRAF=requestAnimationFrame(drawRoom);
+      return;
+    }
+    const arrival=constrained()?1:Math.min(1,(age-duration)/460);
+    canvas.style.opacity=String(Math.min(1,arrival*2.7));
+    const step=(prop,target,ms)=>{
+      const t=constrained()?1:Math.min(1,Math.max(0,(now-v[prop+'Time'])/ms));
+      v[prop]=v[prop+'From']+(target-v[prop+'From'])*smooth(t);
+      return t<1;
+    };
+    const folding=step('beds',quad(),850);
+    const moving=step('eye',Number(inside),660);
+    room.draw(v.beds,v.eye,v.turn,night,1-smooth(arrival));
+    if(folding || moving || arrival<1) roomRAF=requestAnimationFrame(drawRoom);
+  }
+  function refreshRoom(prop) {
+    if(!visit) {
+      if(!cabin.open) return;
+      still.src='assets/images/cabin-'+cabin.dataset.beds+(inside?'-inside':'')+(night?'-night':'')+'.webp';
+      still.hidden=false;
+      return;
+    }
+    if(prop) {
+      visit[prop+'From']=visit[prop];
+      // A choice made during the fly-in should still visibly unfold.
+      visit[prop+'Time']=Math.max(performance.now(),visit.start+approachTime);
+    }
+    if(!roomRAF) roomRAF=requestAnimationFrame(drawRoom);
+  }
+  function leaveRoom() {
+    cancelAnimationFrame(roomRAF);
+    roomRAF=0;
+    visit=null;
+    hint.hidden=still.hidden=true;
+    canvas.style.removeProperty('opacity');
+    canvas.setAttribute('aria-label',shipLabel);
+    if(canvas.parentElement!==canvasHome) canvasHome.append(canvas);
+    if(live()) {
+      scene.size(figure.clientWidth,powerSave);
+      render(0);
+      play();
+    }
+  }
+  async function enterRoom() {
+    if(!live()) return refreshRoom();
+    try {
+      const {makeCabin}=await import('./trawler-cabin.js');
+      if(!cabin.open || visit || !live()) return;
+      room??=makeCabin(scene.renderer);
+      visit={start:performance.now(),beds:quad(),bedsFrom:quad(),bedsTime:-1000,
+        eye:Number(inside),eyeFrom:Number(inside),eyeTime:-1000,turn:0};
+      const origin=canvas.getBoundingClientRect();
+      stage.append(canvas);
+      still.hidden=true;
+      hint.hidden=false;
+      canvas.setAttribute('aria-label','Каюта. Поверните взгляд стрелками влево и вправо. Home возвращает исходный ракурс.');
+      roomSize();
+      if(!constrained() && cabin.animate) {
+        const end=stage.getBoundingClientRect();
+        const box=cabin.getBoundingClientRect();
+        cabin.style.transformOrigin=(end.x+end.width/2-box.x)+'px '+(end.y+end.height/2-box.y)+'px';
+        const x=origin.x+origin.width/2-end.x-end.width/2;
+        const y=origin.y+origin.height/2-end.y-end.height/2;
+        cabin.animate([{transform:'translate('+x+'px,'+y+'px) scale('+origin.width/end.width+')',opacity:.63},
+          {transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.17,.72,.24,1)'});
+      }
+      drawRoom(performance.now());
+    } catch {
+      leaveRoom();
+      refreshRoom();
+    }
+  }
+  new ResizeObserver(()=>{
+    if(visit && cabin.open) {roomSize();refreshRoom();}
+  }).observe(stage);
+  function look(angle) {
+    visit.turn=Math.max(-.62,Math.min(.88,angle));
+    refreshRoom();
+  }
+  stage.addEventListener('pointerdown',e=>{
+    if(!visit || !e.isPrimary || e.button!==0) return;
+    visit.drag={x:e.clientX,turn:visit.turn};
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!visit?.drag || !e.isPrimary) return;
+    look(visit.drag.turn-2*(e.clientX-visit.drag.x)/stage.clientWidth);
+  });
+  stage.addEventListener('lostpointercapture',()=>{if(visit) visit.drag=null;});
+  stage.addEventListener('keydown',e=>{
+    if(!visit || !['ArrowLeft','ArrowRight','Home'].includes(e.key)) return;
+    e.preventDefault();
+    look(e.key==='Home'?0:visit.turn+(e.key==='ArrowRight' ? .14 : -.14));
+  });
+  function changeView(value) {
+    inside=value;
+    view.querySelector('span').textContent=inside?'Общий вид':'Вид изнутри';
+    refreshRoom('eye');
+  }
+  view.addEventListener('click',()=>changeView(!inside));
   function previewCabin(value) {
     cabin.dataset.beds=value;
     for(const tab of layouts) tab.setAttribute('aria-pressed',String(tab.dataset.beds===value));
+    refreshRoom('beds');
   }
   function syncCabin() {
     const saved=berth.value;
     berth.parentElement.hidden=!saved;
     openCabin.classList.toggle('has-choice',!!saved);
-    openCabin.querySelector('span').textContent=saved ? 'Каюта · '+saved+' места' : 'Каюты';
+    openCabin.querySelector('span').textContent=saved ? 'Каюта · '+saved+' места' : 'Каюты 3D';
   }
   function saveCabin(value) {
     berth.value=value;
@@ -180,22 +310,19 @@
   }
   for(const tab of layouts) tab.addEventListener('click',()=>previewCabin(tab.dataset.beds));
   openCabin.addEventListener('click',()=>{
+    if(visit) leaveRoom();
+    changeView(false);
     previewCabin(berth.value || '2');
     cabin.querySelector('#clearCabin').hidden=!berth.value;
     cabin.querySelector('#saveCabin').textContent=berth.value?'Сохранить пожелание':'Добавить пожелание к заявке';
     cabin.showModal();
-    if(!constrained() && cabin.animate) {
-      const area=lines[4].dot.getBoundingClientRect();
-      const rect=cabin.getBoundingClientRect();
-      cabin.style.transformOrigin=(area.left-rect.left)+'px '+(area.top-rect.top)+'px';
-      cabin.animate([{opacity:0,transform:'scale(.64)'},{opacity:1,transform:'scale(1)'}],
-        {duration:330,easing:'cubic-bezier(.18,.79,.25,1)'});
-    }
+    cabin.scrollTop=0;
+    enterRoom();
   });
   cabin.querySelector('[data-dismiss]').addEventListener('click',()=>cabin.close());
   cabin.querySelector('#saveCabin').addEventListener('click',()=>saveCabin(cabin.dataset.beds));
   cabin.querySelector('#clearCabin').addEventListener('click',()=>saveCabin(''));
-  cabin.addEventListener('close',play);
+  cabin.addEventListener('close',()=>{if(!cabin.open) leaveRoom();});
   berth.addEventListener('change',syncCabin);
   window.addEventListener('pageshow',syncCabin);
   syncCabin();
@@ -261,19 +388,19 @@
     if(paused) render(0);
     else play();
   }
-  canvas.addEventListener('keydown',event=>{
+  canvasHome.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight','Home'].includes(event.key)) return;
     event.preventDefault();
     turn(event.key==='Home'?0:yaw+(event.key==='ArrowRight' ? .12 : -.12));
   });
-  canvas.addEventListener('pointerdown',event=>{
+  canvasHome.addEventListener('pointerdown',event=>{
     if(!event.isPrimary || event.button!==0) return;
     pointer={x:event.clientX,yaw};
     canvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener('lostpointercapture',()=>{pointer=null;});
-  canvas.addEventListener('pointerleave',()=>{drift=pitch=0;});
-  canvas.addEventListener('pointermove',event=>{
+  canvasHome.addEventListener('lostpointercapture',()=>{pointer=null;});
+  canvasHome.addEventListener('pointerleave',()=>{drift=pitch=0;});
+  canvasHome.addEventListener('pointermove',event=>{
     const rect=canvas.getBoundingClientRect();
     if(pointer && event.isPrimary) turn(pointer.yaw+2*(event.clientX-pointer.x)/rect.width);
     else if(event.pointerType==='mouse' && !powerSave && !paused) {
@@ -281,11 +408,17 @@
       pitch=.075*(.5-(event.clientY-rect.top)/rect.height);
     }
   });
-  canvas.addEventListener('webglcontextlost',()=>{failed=true;present();});
-  reduced.addEventListener('change',()=>{present(true);load();});
-  document.addEventListener('visibilitychange',play);
+  function updateRendering() {
+    if(visit) leaveRoom();
+    present(true);
+    if(cabin.open) enterRoom();
+    load();
+  }
+  canvas.addEventListener('webglcontextlost',()=>{failed=true;updateRendering();});
+  reduced.addEventListener('change',updateRendering);
+  document.addEventListener('visibilitychange',()=>{if(visit) refreshRoom();else play();});
   new ResizeObserver(()=>{
-    if(!live()) return;
+    if(!live() || visit) return;
     scene.size(figure.clientWidth,powerSave);
     render(0);
   }).observe(figure);
