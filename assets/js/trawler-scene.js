@@ -105,15 +105,17 @@ const views={
   bridge:[.65,.19,-.80,2.52,1.088],
   engine:[.14,.085,-.04,2.41,1.03],
   factory:[.205,.11,.34,2.38,1.03],
+  cabins:[.31,.155,-.43,2.47,1.055],
+  cadet:[.53,.32,-.69,2.18,1.052],
   general:[.46,.21,0,2.45,.99]
 };
 
-export function makeScene(canvas,gl) {
+export function makeScene(canvas,gl,{tour=false}={}) {
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
   renderer.setClearColor(0,0);
   const scene=new T.Scene();
   const camera=new T.OrthographicCamera(-8.1,8.1,3.98,-3.98,.1,95);
-  const {vessel,elements}=buildTrawler();
+  const {vessel,elements}=buildTrawler(tour);
   const wash=foam();
   scene.add(vessel,buildWake(),wash);
   const sky=new T.HemisphereLight(0xc5deff,0x7197b8,1.21);
@@ -135,7 +137,13 @@ export function makeScene(canvas,gl) {
   vessel.add(key,key.target);
   scene.add(sky,rim);
   const attributes=['deck','bridge','engine','factory'];
-  const state=[...views.general,0,0,0,0];
+  if(tour) attributes.push('cabins','cadet');
+  const state=[...views.general,...attributes.map(()=>0)];
+  let dark=0, targetLight=0;
+  function night(enabled,instant=false) {
+    targetLight=enabled?1:0;
+    if(instant) dark=targetLight;
+  }
   const point=new T.Vector3();
   let elapsed=0, progress=1, from=state.slice(), to=state.slice();
   let px=0, py=0;
@@ -154,11 +162,22 @@ export function makeScene(canvas,gl) {
     progress=Math.min(1,progress+dt/.82);
     const u=progress*progress*(3-2*progress);
     for(let i=0;i<state.length;i++) state[i]=T.MathUtils.lerp(from[i],to[i],u);
-    const [heading,pitch,x,y,zoom,deck,bridge,engine,factory]=state;
-    for(const [name,amount] of [['deck',deck],['bridge',bridge],['engine',engine],['factory',factory]]) {
+    const [heading,pitch,x,y,zoom]=state;
+    if(tour) {
+      dark=T.MathUtils.lerp(dark,targetLight,1-Math.exp(-dt*7));
+      sky.intensity=1.21-.75*dark;
+      key.intensity=1.83-1.42*dark;
+      rim.intensity=2.43-.68*dark;
+      rim.color.setRGB(1-.67*dark,.527-.08*dark,.191+.81*dark);
+      elements.lights.visible=dark>.01;
+      elements.lights.material.opacity=dark;
+    }
+    for(let index=0;index<attributes.length;index++) {
+      const name=attributes[index], amount=state[5+index];
       const area=elements[name];
-      area.visible=amount>.001;
-      area.material.opacity=amount*(name==='deck' ? .37 : name==='bridge' ? .78 : 1);
+      const accent=name==='bridge' ? .78 : name==='deck' ? .37 : name==='cabins' ? .32 : name==='cadet' ? .57 : 1;
+      area.material.opacity=amount*accent+dark*(1-amount)*(name==='deck' ? .13 : name==='bridge' ? .21 : 0);
+      area.visible=area.material.opacity>.001;
       const lid=elements[name+'Lid'];
       if(lid) {
         lid.material.opacity=1-amount*.956;
@@ -168,7 +187,7 @@ export function makeScene(canvas,gl) {
     const damp=moving?1-Math.exp(-dt*7):1;
     px+=(dx-px)*damp;
     py+=(dy-py)*damp;
-    const angle=T.MathUtils.clamp(heading+px,-.45,1.02);
+    const angle=tour ? T.MathUtils.clamp(heading+px,-.31,.77) : T.MathUtils.clamp(heading+px,-.45,1.02);
     const elevation=T.MathUtils.clamp(pitch+py,.055,.38);
     camera.zoom=zoom;
     camera.position.set(x-32*Math.sin(angle),y+32*Math.tan(elevation),32*Math.cos(angle));
@@ -183,5 +202,5 @@ export function makeScene(canvas,gl) {
     point.set(...coords).applyMatrix4(vessel.matrixWorld).project(camera);
     return [(1+point.x)*.5,(1-point.y)*.5];
   }
-  return {pose,size,frame,project};
+  return {pose,size,frame,project,night};
 }

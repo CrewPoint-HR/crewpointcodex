@@ -367,7 +367,12 @@ if(formSubmitBtn){
 
         var now=new Date(),time=now.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),page=window.location.pathname.includes('details')?'details.html':'index.html';
 
-        fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:pkg.value ? pkg.selectedOptions[0].textContent : 'Не выбран',city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
+        // Keep the existing endpoint contract, including when a package and a role are both selected.
+        const position = $('#formRole');
+        const interest = [pkg,position].filter(field=>field?.value)
+            .map(field=>field.selectedOptions[0].textContent).join(' · ') || 'Не выбран';
+
+        fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:interest,city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
         .then(function(response){
             if(response.ok){
                 // Сохраняем время успешной отправки

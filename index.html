@@ -23,6 +23,7 @@
 <link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css">
+<link rel="stylesheet" href="assets/css/tour.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Карьерная платформа для морских специалистов. Документы за 14 дней, карьерный консалтинг, три пути развития.","url":"https://crewpoint-hr.github.io/","telephone":"+79930728324","priceRange":"65000₽ - 270000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","reviewCount":"500","bestRating":"5"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"Пакеты услуг","itemListElement":[{"@type":"Offer","name":"Сопровождение (Документы)","price":"65000","priceCurrency":"RUB","description":"Полное сопровождение в получении морских документов за 14 дней"},{"@type":"Offer","name":"Старт карьеры","price":"120000","priceCurrency":"RUB","description":"Документы + персональный карьерный консалтинг и подготовка к собеседованиям"},{"@type":"Offer","name":"Карьера PRO","price":"240000","priceCurrency":"RUB","description":"Старт + повышение до вахтенного матроса, ближние порты"}]},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79930728324"]}</script>
 </head>
@@ -41,6 +42,10 @@
   <symbol id="building" viewBox="0 0 24 24"><path d="M2 21h20M4 21V5l10-3v19m0-14 6 2v12M8 8h2m-2 4h2m-2 4h2m7-3h.1M17 17h.1"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.6"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.5A9.1 9.1 0 0 1 9.5 3.1a9.1 9.1 0 1 0 11.4 11.4Z"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M5 8C1 9 1 14 6 16c5 2 15 1 16-4 0-3-4-5-10-5H8m3-3L8 7l3 3"/></symbol>
+  <symbol id="graduate" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/></symbol>
 </svg>
 
 
@@ -51,11 +56,11 @@
 <header class="header" id="header">
 <div class="container">
 <a href="index.html" class="logo" aria-label="CrewPoint — на главную"><img src="assets/images/logo-anchor.png" alt="" class="logo-icon" width="54" height="54"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a>
-<nav class="nav"><a href="#how">Как это работает</a><a href="#career">Карьерная карта</a><a href="#pricing">Стоимость</a><a href="#trust">Гарантии</a><a href="details.html">Подробнее</a><a href="#form" class="btn btn--gold btn--sm">Оставить заявку <svg class="symbol"><use href="#arrow"/></svg></a></nav>
+<nav class="nav"><a href="#tour">На судне</a><a href="#how">Как это работает</a><a href="#career">Карьерная карта</a><a href="#pricing">Стоимость</a><a href="#trust">Гарантии</a><a href="details.html">Подробнее</a><a href="#form" class="btn btn--gold btn--sm">Оставить заявку <svg class="symbol"><use href="#arrow"/></svg></a></nav>
 <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 </div>
 </header>
-<div class="mobile-menu" id="mobileMenu"><a href="#how">Как это работает</a><a href="#career">Карьерная карта</a><a href="#pricing">Стоимость</a><a href="#trust">Гарантии</a><a href="details.html">Подробнее о программе</a><a href="for-owners.html">Судовладельцам</a><a href="#form" class="btn btn--gold">Оставить заявку</a></div>
+<div class="mobile-menu" id="mobileMenu"><a href="#tour">На судне</a><a href="#how">Как это работает</a><a href="#career">Карьерная карта</a><a href="#pricing">Стоимость</a><a href="#trust">Гарантии</a><a href="details.html">Подробнее о программе</a><a href="for-owners.html">Судовладельцам</a><a href="#form" class="btn btn--gold">Оставить заявку</a></div>
 
 <!-- ═══════════════════════════════════
      HERO
@@ -110,6 +115,123 @@
         <a class="for-fleet" href="for-owners.html"><svg class="symbol"><use href="#building"/></svg>Судовладельцам <svg class="symbol"><use href="#arrow"/></svg></a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section ship-tour" id="tour" aria-labelledby="tour-heading">
+  <div class="container">
+    <div class="tour-heading">
+      <div>
+        <span class="label">Экскурсия по траулеру</span>
+        <h2 class="title" id="tour-heading">Где вы будете <span class="sunlit">работать?</span></h2>
+      </div>
+      <p>Выберите точку на судне или должность в списке, чтобы узнать об обязанностях и условиях работы.</p>
+    </div>
+    <div class="tour-layout">
+      <div class="tour-left">
+        <div class="tour-helm">
+          <div class="tour-light" role="group" aria-label="Освещение судна">
+            <button type="button" aria-pressed="true" data-night="false"><svg class="symbol" aria-hidden="true"><use href="#sun"/></svg>День</button>
+            <button type="button" aria-pressed="false" data-night="true"><svg class="symbol" aria-hidden="true"><use href="#moon"/></svg>Ночь</button>
+          </div>
+          <span class="tour-turn" hidden><svg class="symbol" aria-hidden="true"><use href="#rotate"/></svg>Потяните, чтобы повернуть</span>
+          <button type="button" class="tour-stop" aria-label="Остановить движение судна" hidden><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg></button>
+        </div>
+        <div class="tour-figure">
+          <div class="tour-render">
+            <img src="assets/images/trawler-deck.webp" loading="lazy" alt="Рыболовный траулер, вид сбоку" width="1250" height="614">
+            <canvas aria-label="Траулер. Поворачивайте стрелками влево и вправо. Home возвращает исходный вид."></canvas>
+          </div>
+          <svg class="tour-lines" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="tour-points" role="group" aria-label="Рабочие места на судне">
+            <button type="button" class="tour-pin" data-station="deck" aria-label="Матрос · Рабочая палуба" aria-pressed="true" aria-controls="job-deck" title="Рабочая палуба"><span>01</span></button>
+            <button type="button" class="tour-pin" data-station="bridge" aria-label="Вахтенный матрос · Ходовой мостик" aria-pressed="false" aria-controls="job-bridge" title="Ходовой мостик"><span>02</span></button>
+            <button type="button" class="tour-pin" data-station="engine" aria-label="Моторист · Машинное отделение" aria-pressed="false" aria-controls="job-engine" title="Машинное отделение"><span>03</span></button>
+            <button type="button" class="tour-pin" data-station="factory" aria-label="Матрос-обработчик · Цех обработки улова" aria-pressed="false" aria-controls="job-factory" title="Цех обработки улова"><span>04</span></button>
+            <button type="button" class="tour-pin" data-station="cabins" aria-label="Дневальная · Жилые помещения" aria-pressed="false" aria-controls="job-cabins" title="Жилые помещения"><span>05</span></button>
+            <button type="button" class="tour-pin" data-station="cadet" aria-label="Практика «Юнга» · Подготовка к рейсу" aria-pressed="false" aria-controls="job-cadet" title="Подготовка к рейсу"><span>06</span></button>
+          </div>
+        </div>
+        <div class="tour-jobs" role="group" aria-label="Должности и практика">
+          <button type="button" data-station="deck" aria-controls="job-deck" aria-pressed="true"><span>01</span>Матрос</button>
+          <button type="button" data-station="bridge" aria-controls="job-bridge" aria-pressed="false"><span>02</span>Вахтенный матрос</button>
+          <button type="button" data-station="engine" aria-controls="job-engine" aria-pressed="false"><span>03</span>Моторист</button>
+          <button type="button" data-station="factory" aria-controls="job-factory" aria-pressed="false"><span>04</span>Матрос-обработчик</button>
+          <button type="button" data-station="cabins" aria-controls="job-cabins" aria-pressed="false"><span>05</span>Дневальная</button>
+          <button type="button" data-station="cadet" aria-controls="job-cadet" aria-pressed="false"><span>06</span>Практика «Юнга»</button>
+        </div>
+      </div>
+      <div class="tour-info" aria-live="polite">
+        <article class="tour-job" id="job-deck">
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Рабочая палуба</div>
+          <h3>Матрос</h3>
+          <p>Готовите снасти к промыслу, работаете с тралом, помогаете при швартовке и следите за порядком на палубе.</p>
+          <dl>
+            <div><dt>Доход</dt><dd>≈ 150 000 ₽ в месяц</dd></div>
+            <div><dt>Опыт</dt><dd>Можно начать с первого рейса после подготовки.</dd></div>
+            <div><dt>Документы</dt><dd>Медзаключение, свидетельства о подготовке и морские документы по требованиям судна.</dd></div>
+          </dl>
+          <a class="btn btn--gold" href="#form" data-apply="deck">Хочу стать матросом <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article class="tour-job" id="job-bridge" hidden>
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Ходовой мостик</div>
+          <h3>Вахтенный матрос</h3>
+          <p>Наблюдаете за обстановкой вокруг судна, докладываете вахтенному помощнику и выполняете команды на руле.</p>
+          <dl>
+            <div><dt>Доход</dt><dd>150 000–200 000 ₽ в месяц<small>Ориентир для танкеров и перегрузчиков. Ставка на траулере зависит от контракта.</small></dd></div>
+            <div><dt>Опыт</dt><dd>Нужны плавстаж и квалификация вахтенного матроса.</dd></div>
+            <div><dt>Документы</dt><dd>Квалификационное свидетельство, подтверждение стажа, действующее медзаключение.</dd></div>
+          </dl>
+          <a class="btn btn--gold" href="#form" data-apply="bridge">Узнать о работе на вахте <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article class="tour-job" id="job-engine" hidden>
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Машинное отделение</div>
+          <h3>Моторист</h3>
+          <p>Следите за показаниями приборов, проверяете уровень масла и помогаете механику обслуживать двигатели и насосы.</p>
+          <dl>
+            <div><dt>Доход</dt><dd>По условиям контракта</dd></div>
+            <div><dt>Опыт</dt><dd>Нужна профильная подготовка. Требования к стажу зависят от должности.</dd></div>
+            <div><dt>Документы</dt><dd>Свидетельство по специальности, медзаключение и подтверждение стажа, если требуется.</dd></div>
+          </dl>
+          <a class="btn btn--gold" href="#form" data-apply="engine">Хочу работать мотористом <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article class="tour-job" id="job-factory" hidden>
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Цех обработки улова</div>
+          <h3>Матрос-обработчик</h3>
+          <p>Сортируете улов, готовите рыбу к заморозке, фасуете продукцию и моете оборудование после смены.</p>
+          <dl>
+            <div><dt>Доход</dt><dd>По условиям контракта</dd></div>
+            <div><dt>Опыт</dt><dd>Возможен первый рейс. Обсудим график смен и физическую нагрузку.</dd></div>
+            <div><dt>Документы</dt><dd>Медзаключение и морские документы. Для работы с продукцией может понадобиться медкнижка.</dd></div>
+          </dl>
+          <a class="btn btn--gold" href="#form" data-apply="factory">Хочу работать в цехе <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article class="tour-job" id="job-cabins" hidden>
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Жилые помещения</div>
+          <h3>Дневальная</h3>
+          <p>Вы следите за чистотой кают, коридоров и общих помещений, меняете постельное бельё. В вакансиях эта должность также называется «судовая уборщица».</p>
+          <dl>
+            <div><dt>Доход</dt><dd>По условиям контракта</dd></div>
+            <div><dt>Опыт</dt><dd>Женщины без опыта работы в море могут подать заявку на первый рейс.</dd></div>
+            <div><dt>Документы</dt><dd>Медзаключение и морские документы. Точный список зависит от обязанностей на судне.</dd></div>
+          </dl>
+          <a class="btn btn--gold" href="#form" data-apply="cabins">Откликнуться на вакансию <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article class="tour-job" id="job-cadet" hidden>
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#graduate"/></svg>Подготовка к рейсу</div>
+          <h3>Практика «Юнга»</h3>
+          <p>Поможем выпускникам морских колледжей подобрать рейс по специальности.</p>
+          <dl>
+            <div><dt>Оплата практики</dt><dd>Уточняется до посадки</dd></div>
+            <div><dt>Плавценз</dt><dd>До посадки проверьте, зачтут ли рейс в плавстаж и кто выдаст справку о плавании.</dd></div>
+            <div><dt>Документы</dt><dd>Диплом, направление и дневник практики при наличии.</dd></div>
+          </dl>
+          <p class="tour-discount"><svg class="symbol" aria-hidden="true"><use href="#graduate"/></svg><span><b>Скидка выпускникам</b>Размер скидки на сопровождение практики уточним на консультации.</span></p>
+          <a class="btn btn--gold" href="#form" data-apply="cadet">Обсудить практику <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+      </div>
+    </div>
+    <p class="tour-disclaimer">На схеме показан пример расположения рабочих мест. Доход указан ориентировочно. Вакансии, оплату и требования к документам подтверждает судовладелец.</p>
   </div>
 </section>
 
@@ -339,6 +461,7 @@
 </div>
 <div class="form-group"><input type="text" id="formName" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" required></div>
 <div class="form-group"><input type="tel" id="formPhone" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" required></div>
+<div class="form-group"><select id="formRole" aria-label="Должность или практика"><option value="" selected>Должность или практика</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
 <div class="form-group"><select id="formPackage" aria-label="Интересующий пакет"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
 <div class="form-group"><input type="text" id="formCity" placeholder="Ваш город" aria-label="Ваш город" autocomplete="address-level2"></div>
 <button type="submit" class="btn btn--gold btn--lg form-submit" id="formSubmitBtn">Получить консультацию &rarr;</button>
@@ -424,5 +547,6 @@
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
+<script src="assets/js/tour.js" defer></script>
 </body>
 </html>

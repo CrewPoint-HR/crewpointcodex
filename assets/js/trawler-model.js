@@ -9,7 +9,7 @@ const glass = 0x123142, rope = 0x354752, gold = 0xffc153, mint = 0x2a8586;
 const v = xyz => new T.Vector3(...xyz);
 const up = new T.Vector3(0,1,0);
 
-export function buildTrawler() {
+export function buildTrawler(tour=false) {
   const vessel = new T.Group();
   const batches = new Map();
   let part = 'ship';
@@ -346,6 +346,35 @@ export function buildTrawler() {
     face(gold,pane(a,b,0,3.12,.976),pane(a,b,1,3.12,.976),pane(a,b,1,3.44,1.039),pane(a,b,0,3.44,1.039));
   }
 
+  if (tour) {
+    // Additional work areas for the seafarer tour only.
+    part='cabins';
+    for (const [x,y,w,d] of [[-2.55,1.63,4.2,2.76],[-2.52,2.12,3.49,2.48]]) {
+      box(gold,x,y,d/2+.011,w,.37,.017);
+      for (const side of [-1,1]) box(gold,x+side*(w/2+.011),y,0,.017,.37,d);
+    }
+    part='cadet';
+    for(let i=1;i<5;i++){
+      const a=stations[i], b=stations[i+1];
+      const over=(st,s)=>[st[0],st[2]+.025,st[1]*s];
+      face(gold,over(a,1),over(b,1),over(b,-1),over(a,-1));
+    }
+    // Light individual windows and the floodlights on the gantry after dusk.
+    part='lights';
+    for (const [x,y,w,d] of [[-2.55,1.63,4.2,2.76],[-2.52,2.12,3.49,2.48],[-2.41,2.59,2.8,2.08]]) {
+      for(let j=0;j<Math.floor((w-.24)/.42);j++) {
+        if(j===2 || (j+Math.floor(y*6))%5===0) continue;
+        box(0xffcd6b,x-w/2+.24+j*.42,y+.025,d/2+.04,.167,.143,.01);
+      }
+      for(let j=0;j<6;j+=2) box(0xffda8c,x-w/2-.022,y+.05,(j-2.5)*.303,.01,.16,.18);
+    }
+    for (const side of [1,-1]) {
+      ball(white,5.93,4,side*1.2,.09);
+      ball(gold,-3.6,3.64,side*1.42,.07);
+    }
+    for (const x of [-4.56,-3.64,-2.81]) ball(gold,x,1.137,1.591,.048);
+    for(const x of [1.01,2.05,3.65,4.94]) ball(gold,x,1.46,1.535,.039);
+  }
   const elements = {};
   for(const [name,{p,n,c,i}] of batches) {
     const geometry=new T.BufferGeometry();
@@ -357,7 +386,7 @@ export function buildTrawler() {
       vertexColors:true,side:T.DoubleSide,specular:0x233440,shininess:27,
       transparent:name!=='ship',depthWrite:name==='ship'||name.endsWith('Lid'),forceSinglePass:true
     });
-    if (name==='deck'||name==='bridge') {
+    if (['deck','bridge','cabins','cadet','lights'].includes(name)) {
       mat.emissive.set(0xff9418);
       mat.blending=T.AdditiveBlending;
     }

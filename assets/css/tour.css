@@ -1,0 +1,193 @@
+/* The home page tour sits between the first screen and the onboarding steps. */
+@media(min-width:1081px) {
+  .index .header .nav {gap:clamp(16px,1.8vw,31px);}
+}
+@media(min-width:1081px) and (max-width:1180px) {
+  .index .header .nav {gap:15px;}
+  .index .header .nav .btn {padding-inline:15px;}
+}
+.ship-tour {
+  --pin-color:#ffd694;
+  position:relative; isolation:isolate; overflow:hidden;
+  padding:clamp(64px,5.6vw,90px) 0;
+  background:#071321;
+}
+.ship-tour::before,.ship-tour::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+.ship-tour::before {
+  background:url(../images/trawler-sea.webp) no-repeat 65% 49% / cover;
+  transition:filter .72s ease;
+}
+.ship-tour::after {
+  background:linear-gradient(180deg,#07121f 1%,#071525e8 16%,#06142736 45%,#06142740 60%,#071321eb 87%,#071321 98%),
+    linear-gradient(90deg,transparent 28%,#06142455 55%,#071828e0 85%);
+}
+.ship-tour.night::before {filter:brightness(.46) saturate(.98) hue-rotate(11deg);}
+.tour-heading {display:flex;align-items:end;justify-content:space-between;gap:26px;margin:0 0 clamp(32px,3vw,49px);}
+.tour-heading h2.title {font-weight:690;margin:0;}
+.tour-heading p {max-width:min(38%,460px);color:#bfcedf;font-size:clamp(15px,1.12vw,18px);line-height:1.55;text-wrap:pretty;}
+.tour-layout {display:grid;grid-template-columns: minmax(0,1.58fr) minmax(370px,1fr);gap:clamp(28px,3.8vw,64px);align-items:start;}
+.ship-tour button {cursor:pointer;font:inherit;color:inherit;background:none;border:0;}
+.tour-left {min-width:0;}
+.tour-helm,.tour-light,.tour-light button,.tour-turn {display:flex;align-items:center;}
+.tour-helm {gap:14px;min-height:44px;}
+.tour-light {padding:4px;gap:3px;border-radius:26px;background:#081829dc;border:var(--fine);}
+.tour-light button {
+  gap:7px;line-height:1.25;padding:10px 16px;font-weight:550;font-size:14px;border-radius:30px;
+  transition:color .22s,background .22s;
+}
+.tour-light button:hover {color:#fff;}
+.tour-light button[aria-pressed=true] {color:#111f2e;background:var(--brass);}
+.tour-light .symbol {width:17px;height:17px;}
+.tour-turn {gap:8px;margin-left:auto;font-size:13px;color:#d4dfeb;}
+.tour-turn .symbol {color:var(--gold-light);}
+button.tour-stop {
+  display:grid;place-items:center;width:40px;height:40px;background:#0717259e;
+  color:var(--gold-light);border:1px solid #e6ecfa4a;border-radius:50%;
+}
+button.tour-stop:hover {border-color:var(--gold);}
+.tour-stop .symbol {width:16px;height:16px;}
+.tour-figure {
+  position:relative;isolation:isolate;width:100%;aspect-ratio:8.1/3.98;
+  margin:16px 0 32px;
+}
+.tour-render,.tour-lines,.tour-points,.tour-render img,.tour-render canvas {
+  position:absolute;inset:0;width:100%;height:100%;
+}
+.tour-render {user-select:none;-webkit-user-select:none;}
+.tour-render img {pointer-events:none;}
+.tour-render canvas,.tour-3d .tour-render img {visibility:hidden;}
+.tour-3d .tour-render canvas {visibility:visible;cursor:grab;touch-action:pan-y;}
+.tour-3d .tour-render canvas:active {cursor:grabbing;}
+.tour-lines,.tour-points {pointer-events:none;overflow:visible;}
+.tour-lines :is(circle,path) {transition:none!important;}
+.tour-lines path {fill:none;stroke-width:1;stroke:#fff1c78c;vector-effect:non-scaling-stroke;}
+.tour-lines circle {fill:#ffebbe;stroke:#3a261c;stroke-width:1.3;}
+.tour-lines .chosen path {stroke:#ffcf74;stroke-width:1.65;}
+.tour-lines .chosen circle {fill:#fff6dc;stroke:#ffb135;stroke-width:3;}
+.ship-tour .tour-pin {
+  position:absolute;pointer-events:auto;
+  width:50px;height:50px;transform:translate(-50%,-50%);
+  display:grid;place-items:center;border-radius:50%;
+}
+.tour-pin span {
+  display:grid;place-items:center;
+  width:34px;height:34px;border-radius:50%;border:1px solid #f6d79e;
+  font:570 13px/1 var(--font-mono);background:#091e30ef;color:var(--pin-color);
+  box-shadow:0 2px 6px #051423a8,0 0 0 4px #07162850;
+  transition:color .22s,box-shadow .3s,transform .28s,background .22s;
+}
+.tour-pin:hover span,.tour-pin:focus-visible span,.tour-pin[aria-pressed=true] span {
+  background:var(--brass);color:#0a1e30;border-color:#ffe8b7;transform:scale(1.09);
+  box-shadow:0 0 0 5px #f7c4703a,0 0 25px #ffbd4f7d;
+}
+.tour-jobs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;
+}
+.tour-jobs button {
+  display:flex;align-items:center;gap:12px;min-height:58px;
+  border:1px solid #c0d8f038;border-radius:12px;padding:12px clamp(10px,1.14vw,18px);
+  text-align:left;color:#e6edf6;font-size:clamp(14px,1.05vw,16px);font-weight:520;line-height:1.32;
+  background:linear-gradient(110deg,#142c40cb,#0b2034b5);
+  transition:background .22s,border-color .22s;
+}
+.tour-jobs span {font:500 12px/1 var(--font-mono);color:#a7bacd;}
+.tour-jobs button:hover {border-color:#e4c793a3;}
+.tour-jobs button[aria-pressed=true] {
+  background:linear-gradient(110deg,#8d713b54,#5a483030);
+  color:var(--gold-light);border-color:#ebbf70;
+}
+.tour-jobs button[aria-pressed=true] span {color:var(--gold);}
+.tour-info {
+  background:linear-gradient(140deg,#1c354ae6,#0c2135eb 68%,#091d30f2);
+  border:1px solid #c9dceb3b;box-shadow:0 28px 45px #06142635,inset 0 1px #ffffff12;
+  border-radius:24px;padding:clamp(24px,2.4vw,36px);
+  align-self:stretch;display:flex;min-width:0;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:background-color .65s;
+}
+.night .tour-info {background-color:#051324;}
+.tour-job {width:100%;display:flex;flex-direction:column;align-items:stretch;}
+.tour-zone {
+  display:flex;align-items:center;gap:10px;color:var(--gold);line-height:1.35;
+  font-size:12px;text-transform:uppercase;letter-spacing:.11em;font-weight:550;
+}
+.tour-zone .symbol {width:23px;height:23px;}
+.tour-job h3 {
+  font:680 clamp(28px,2.5vw,39px)/1.16 var(--font-display);
+  color:var(--text-primary);letter-spacing:-.04em;margin:19px 0 12px;
+}
+.tour-job p,.tour-job dd {color:#d2dfeb;font-size:clamp(15px,1.14vw,17px);line-height:1.52;text-wrap:pretty;}
+.tour-job dl {display:grid;gap:17px;border-top:var(--fine);margin:22px 0 26px;padding-top:18px;}
+.tour-job dt {color:#a7bacd;font-size:13px;font-weight:500;line-height:1.5;margin:0 0 3px;}
+.tour-job dl>div:first-child dd {
+  font:680 clamp(19px,1.53vw,25px)/1.35 var(--font-display);letter-spacing:-.022em;color:var(--gold-light);
+}
+.tour-job .tour-discount {
+  display:flex;gap:12px;padding:14px 15px;border:1px solid #dcb77147;border-radius:13px;
+  background:#dca95e0f;margin:-6px 0 22px;font-size:14px;line-height:1.47;
+}
+#job-cadet dl {gap:12px;margin:17px 0 22px;padding-top:14px;}
+.tour-discount b {display:block;margin-bottom:3px;font-size:15px;font-weight:570;color:var(--gold-light);}
+.tour-discount .symbol {color:var(--gold);width:24px;height:24px;}
+.tour-job .btn {width:100%;gap:15px;margin-top:auto;padding:16px 14px;line-height:1.3;font-size:15px;min-height:54px;}
+.tour-job .btn .symbol {transition:transform .28s;}
+.tour-job .btn:hover .symbol {transform:translateX(4px);}
+.tour-disclaimer {margin-top:24px;font-size:14px;line-height:1.55;color:#aabed2;max-width:945px;}
+@media(max-width:1190px) {
+  .tour-layout {grid-template-columns:minmax(0,1fr) 370px;gap:28px;}
+  .tour-jobs {gap:8px;}
+  .tour-jobs button {gap:8px;min-height:64px;}
+  .tour-figure {margin:28px 0 40px;}
+  .tour-helm {margin-top:10px;}
+  .tour-job h3 {font-size:29px;}
+}
+@media(min-width:921px) and (max-width:1030px) {
+  .tour-layout {grid-template-columns:minmax(0,1fr) 355px;}
+  .tour-jobs {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .tour-jobs button {min-height:50px;}
+  .tour-turn {font-size:0;}
+  button.tour-stop {margin-left:auto;}
+}
+@media(max-width:920px) {
+  .ship-tour::before {background-size:auto 700px;background-position:55% 0;}
+  .ship-tour::after {background:linear-gradient(180deg,#07121f,#071321cc 105px,#07132105 390px,#071321 693px);}
+  .tour-layout {grid-template-columns:100%;gap:20px;}
+  .tour-heading {align-items:start;flex-direction:column;gap:12px;margin-bottom:24px;}
+  .tour-heading p {max-width:610px;}
+  .tour-helm {margin:0;}
+  .tour-figure {margin:18px 0 29px;}
+  .tour-info {padding:26px;}
+  .tour-job h3 {font-size:30px;margin:13px 0 11px;}
+  .tour-job dl {margin:18px 0 22px;padding-top:15px;gap:13px;}
+  .tour-job dl>div {display:grid;grid-template-columns:130px 1fr;align-items:baseline;}
+}
+@media(max-width:700px) {
+  .ship-tour {padding:52px 0;}
+  .tour-heading .title {max-width:11em;}
+  .tour-left {--expand:4%;}
+  .tour-figure {width:calc(100% + 2 * var(--expand));margin:19px calc(-1 * var(--expand)) 28px;}
+  .tour-light button {font-size:13px;padding:10px 13px;}
+  .tour-turn {margin-left:auto;font-size:0;gap:0;}
+  .ship-tour::before {background-size:auto 550px;background-position:54% 0;}
+  .ship-tour::after {background:linear-gradient(180deg,#07121f,#071321cf 230px,#07132120 374px,#071321 544px);}
+  .tour-jobs {grid-template-columns:1fr 1fr;gap:7px;}
+  .tour-jobs button {min-height:50px;padding:9px 10px;gap:8px;font-size:14px;}
+  .tour-helm {gap:9px;}
+  .tour-info {padding:21px;border-radius:18px;}
+  .tour-pin span {width:28px;height:28px;font-size:11px;}
+  .ship-tour .tour-pin {height:44px;width:44px;}
+  .tour-job dl>div {display:block;}
+  .tour-heading p {color:#dae6f3;}
+  .tour-job dd {font-size:15px;}
+  .tour-job .btn {font-size:14px;gap:9px;}
+  .tour-disclaimer {font-size:13px;margin-top:16px;}
+}
+@media(max-width:380px) {
+  .tour-jobs button {font-size:13px;padding-inline:8px;gap:6px;}
+  .tour-jobs span {font-size:11px;}
+  .tour-job h3 {font-size:25px;}
+  .tour-pin span {width:25px;height:25px;}
+}
+.tour-job dd small {display:block;margin-top:5px;font:400 14px/1.5 var(--font-sans);letter-spacing:0;color:#c0cddd;}
