@@ -12,17 +12,37 @@
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'self';
            script-src 'self';
-           style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-           font-src https://fonts.gstatic.com;
+           style-src 'self' 'unsafe-inline';
+           font-src 'self';
            img-src 'self' data:;
-           connect-src https://crewpoint-form.pubgdix.workers.dev;
+           connect-src 'self' https://crewpoint-form.pubgdix.workers.dev;
            media-src 'self'">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png"><link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css">
+
+<link rel="preload" href="assets/fonts/playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/marine.css">
+<noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Это легально? Документы настоящие?","acceptedAnswer":{"@type":"Answer","text":"Да, полностью легально. Мы организуем экспресс-обучение в аккредитованных учебных центрах. Каждый сертификат регистрируется в государственных реестрах."}},{"@type":"Question","name":"Почему через вас дешевле, чем напрямую в учебных центрах?","acceptedAnswer":{"@type":"Answer","text":"Мы направляем в учебные центры большой поток клиентов ежемесячно и работаем на партнёрских условиях с оптовыми ценами."}},{"@type":"Question","name":"Вы даёте 100% гарантию, что я уйду в рейс?","acceptedAnswer":{"@type":"Answer","text":"Мы подготовим вас к собеседованиям, составим профессиональное CV и порекомендуем проверенным компаниям-партнёрам. Помощь в поиске вакансий бесплатна для наших клиентов."}},{"@type":"Question","name":"Какой карьерный путь выбрать?","acceptedAnswer":{"@type":"Answer","text":"Зависит от приоритетов. Комфорт — вахтенный матрос (150-200K). Максимальный заработок — краболовный флот Камчатки (300-500K). Международная карьера — суда под иностранным флагом ($2000-5000)."}},{"@type":"Question","name":"Нужно ли платить всё сразу?","acceptedAnswer":{"@type":"Answer","text":"Нет. Мы работаем с поэтапной оплатой. Вы платите за документы и карьерный консалтинг по мере получения конкретного результата. Помощь в поиске вакансий — бесплатно."}}]}</script>
 </head>
-<body>
+<body class="details">
+<svg class="marks" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+  <symbol id="headset" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v5a5 5 0 0 1-5 5h-3M5 11h2v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 0h-2v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/><rect x="10" y="20" width="4" height="2" rx="1"/></symbol>
+  <symbol id="document" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 8h2m-2 5h8m-8 4h6"/></symbol>
+  <symbol id="ship" viewBox="0 0 24 24"><path d="m5 18-3-6 10-3 10 3-3 6M5 11V5h14v6m-9-6V2h4v3m-2 4v8M2 21q3 0 5-2 5 4 10 0 2 2 5 2"/></symbol>
+  <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="2.6"/><path d="M12 1v8m0 6v8M1 12h8m6 0h8M4 4l6 6m4 4 6 6M4 20l6-6m4-4 6-6"/></symbol>
+  <symbol id="crew" viewBox="0 0 24 24"><circle cx="10" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M16 3.3a4 4 0 0 1 0 7.4m2 3.7a5 5 0 0 1 4 4.8V21"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2.6"/><path d="M7.5 2v5m9-5v5M3 10h18m-13 5 2.8 2.8 5.2-5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2 15 8.5 22 9.5 17 14.5 18.2 21.5 12 18.2 5.8 21.5 7 14.5 2 9.5 9 8.5Z"/></symbol>
+  <symbol id="building" viewBox="0 0 24 24"><path d="M2 21h20M4 21V5l10-3v19m0-14 6 2v12M8 8h2m-2 4h2m-2 4h2m7-3h.1M17 17h.1"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+</svg>
+
 
 <!-- ═══════════════════════════════════
      HEADER
@@ -30,9 +50,9 @@
 
 <header class="header" id="header">
 <div class="container">
-<a href="index.html" class="logo"><img src="assets/images/logo-anchor.png" alt="CrewPoint" class="logo-icon" width="54" height="54"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a>
-<nav class="nav"><a href="#transparency">Цены</a><a href="#career-paths">Карьера</a><a href="#calc">Калькулятор</a><a href="#faq">FAQ</a><a href="index.html">Главная</a><a href="for-owners.html">Для бизнеса</a><a href="#form" class="btn btn--gold btn--sm">Оставить заявку</a></nav>
-<button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
+<a href="index.html" class="logo" aria-label="CrewPoint — на главную"><img src="assets/images/logo-anchor.png" alt="" class="logo-icon" width="54" height="54"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a>
+<nav class="nav"><a href="#transparency">Цены</a><a href="#career-paths">Карьера</a><a href="#calc">Калькулятор</a><a href="#faq">FAQ</a><a href="index.html">Главная</a><a href="for-owners.html">Для бизнеса</a><a href="#form" class="btn btn--gold btn--sm">Оставить заявку <svg class="symbol"><use href="#arrow"/></svg></a></nav>
+<button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 </div>
 </header>
 <div class="mobile-menu" id="mobileMenu"><a href="#transparency">Честная цена</a><a href="#career-paths">Карьерная карта</a><a href="#calc">Калькулятор</a><a href="#faq">FAQ</a><a href="index.html">Главная</a><a href="for-owners.html">Для бизнеса</a><a href="#form" class="btn btn--gold">Оставить заявку</a></div>
@@ -41,44 +61,31 @@
      MINI HERO
      ═══════════════════════════════════ -->
 
+<main>
 <section class="mini-hero bg-dark text-center">
 <div class="container">
-<span class="label">Подробный разбор</span><h1>Всё о карьере в <span class="accent">море</span></h1><p>Карьерные пути, калькулятор окупаемости, честные цены, частые вопросы — вся информация для принятия решения</p>
+<span class="label">Справочник моряка</span><h1>Всё о карьере в <span class="accent">море</span></h1><p>Сравните требования к морякам, узнайте, где проходит посадка, и посчитайте доход за рейс.</p>
 <div class="mini-hero-nav"><a href="#transparency">Честная цена</a><a href="#career-paths">Три пути</a><a href="#calc">Калькулятор</a><a href="#faq">FAQ</a><a href="#form">Оставить заявку</a></div>
 </div>
 </section>
 
-<!-- ═══════════════════════════════════
-     TRANSPARENCY
-     ═══════════════════════════════════ -->
-
-<section class="section section--sm bg-panel" id="transparency">
-<div class="container">
-<div class="reveal text-center transparency-wrap">
-<span class="label">Честная цена</span><h2 class="title title--sm">Полная стоимость — сразу. Без скрытых доплат.</h2>
-<p class="transparency-desc">В нашей нише принято называть клиенту стоимость только за документы. А потом, когда документы готовы и деньги заплачены, озвучивать дополнительные суммы — якобы за «посадку» или «сопровождение». Клиент ожидает 55 000 — а платит 120 000.</p>
-<p class="transparency-desc transparency-desc--bold">Мы так не работаем. На сайте указана полная стоимость документов и карьерного консалтинга. Помощь в поиске вакансий — бесплатно для наших клиентов.</p>
-</div>
-<div class="reveal transparency-compare">
-<div class="transparency-grid">
-<div class="t-card t-card--bad"><div class="t-heading text-red">Как у других</div><div class="t-rows"><div class="t-row t-row--line t-row--line-bad"><span class="t-text">Вам говорят</span><span class="t-value">55 000 ₽</span></div><div class="t-row t-row--line t-row--line-bad"><span class="t-text text-red">Узнаёте потом</span><span class="t-value text-red">+ 65 000 ₽</span></div><div class="t-row"><span class="t-total">Реально платите</span><span class="t-total-mono text-red">120 000 ₽</span></div></div></div>
-<div class="t-card t-card--good"><div class="t-heading text-green">Как у CrewPoint</div><div class="t-rows"><div class="t-row t-row--line t-row--line-good"><span class="t-text">Вам говорят сразу</span><span class="t-value">120 000 ₽</span></div><div class="t-row t-row--line t-row--line-good"><span class="t-text text-green">Скрытые доплаты</span><span class="t-value text-green">0 ₽</span></div><div class="t-row"><span class="t-total">Реально платите</span><span class="t-total-mono text-green">120 000 ₽</span></div></div></div>
-</div>
-<div class="transparency-advice reveal"><p>Совет: если сравниваете нас с другими — спросите у них прямо: <strong>«Какова полная стоимость от оформления до выхода в рейс, включая посадку?»</strong> Ответ может вас удивить.</p></div>
-</div>
-</div>
-</section>
-
-<!-- ═══════════════════════════════════
-     НАБОР И СЕЗОННОСТЬ
-     ═══════════════════════════════════ -->
-
-<section class="section section--sm bg-dark">
-<div class="container">
-<div class="reveal text-center"><span class="label">Набор</span><h2 class="title title--sm">Статус набора и сезонность</h2><p class="subtitle">Набираем клиентов ежемесячно. Краболовный флот — сезонный, важно не упустить окно.</p></div>
-<div class="cohort-banner reveal"><div class="cohort-card" id="cohortCurrent"></div><div class="cohort-card" id="cohortNext"></div></div>
-<div class="season-box reveal" id="seasonBox"></div>
-</div>
+<section class="section bg-panel" id="transparency">
+  <div class="container">
+    <div class="reveal atlas-intro">
+      <div><span class="label">Стоимость подготовки</span><h2 class="title">За что вы <span class="sunlit">платите</span></h2></div>
+      <p>Если у вас уже есть работодатель, можно оформить только документы. Если нужна помощь с первым рейсом, заложите в бюджет и подготовку к собеседованию.</p>
+    </div>
+    <div class="expense-table reveal">
+      <article><h3>Только документы</h3><strong>65 000 ₽</strong><p>Организуем обучение, запись на экзамены, оформление УЛМ и мореходной книжки. Весь пакет оплачивается при заключении договора.</p>
+      <a class="text-link" href="#form" data-choice="docs">Обсудить документы <svg class="symbol"><use href="#arrow"/></svg></a></article>
+      <article><h3>Старт карьеры</h3><strong>120 000 ₽</strong><p>К документам добавим карьерный план, морское резюме и подготовку к собеседованию. Платежи по этапам — 60 000, 30 000 и 30 000 ₽.</p>
+      <a class="text-link" href="#form" data-choice="start">Обсудить первый рейс <svg class="symbol"><use href="#arrow"/></svg></a></article>
+    </div>
+    <div class="calendar-note reveal"><svg class="symbol"><use href="#calendar"/></svg><div>
+      <h3>Когда начинать подготовку</h3>
+      <p>Заявки принимаем ежемесячно. На документы закладывайте около месяца, ещё 7–14 дней на подбор контракта. На краболовном флоте набор сезонный. Уточните у менеджера даты ближайшей путины и требования к стажу.</p>
+    </div></div>
+  </div>
 </section>
 
 <!-- ═══════════════════════════════════
@@ -87,7 +94,7 @@
 
 <section class="section bg-navy" id="career-paths">
 <div class="container">
-<div class="reveal text-center"><span class="label">Карьерная карта</span><h2 class="title">Один старт — <span class="accent">три пути роста</span></h2><p class="subtitle">Все начинают одинаково. А дальше — выбираете свой путь</p></div>
+<div class="reveal text-center"><span class="label">Карьерная карта</span><h2 class="title">Один старт — <span class="accent">три пути роста</span></h2><p class="subtitle">Разберём, куда можно пойти после первого рейса.</p></div>
 <div class="career-map reveal">
 <div class="career-start">
 <span class="branch-badge badge-blue">Этап 1 — Старт</span><h3>Матрос / первый рейс</h3><p>Документы (включая УЛМ и мореходную книжку) + первый контракт. Рыболовный флот, Владивосток. Набираете 1–2 месяца ценза.</p>
@@ -104,35 +111,33 @@
 
 <section class="section bg-dark" id="path-comfort">
 <div class="container">
-<div class="reveal text-center"><span class="label">Карьерный рост</span><h2 class="title">Вахтенный матрос — меньше нагрузки, больше возможностей</h2><p class="subtitle">После 1–2 месяцев ценза мы поможем вам перейти на совершенно другой уровень работы в море</p></div>
+<div class="reveal text-center"><span class="label">Комфорт</span><h2 class="title">Вахтенный <span class="sunlit">матрос</span></h2><p class="subtitle">Работа на ходовом мостике и выбор порта посадки ближе к дому</p></div>
 <div class="path-box path-box--blue reveal">
 <div class="path-inner">
 <div class="path-content">
-<h3>Почему вахтенный матрос — это переломный момент</h3>
-<p class="p-desc">Первый рейс — это рыболовные суда и Владивосток. Тяжёлый физический труд, дорогие перелёты, непростые условия. Вахтенный матрос — это совершенно другой уровень: работа на мостике вместо палубы, современные суда, и главное — порты посадки рядом с домом. Та же или выше зарплата, но жизнь кардинально меняется.</p>
+<h3>Как изменится работа</h3>
+<p class="p-desc">После первого рейса можно пройти обучение на вахтенного матроса. Проверим ваш плавательный стаж, подберём курсы и поможем подготовиться к собеседованию на танкер или перегрузчик.</p>
 <ul class="path-benefits">
-<li><span class="bdot bdot-green"></span><div><strong>В разы меньше физической работы.</strong> Вы на мостике, а не с кисточкой на палубе. Наблюдение, навигация, связь — интеллектуальный труд.</div></li>
-<li><span class="bdot bdot-gold"></span><div><strong>Зарплата 150 000–200 000 ₽ и выше.</strong> На танкерах и перегрузчиках ставки выше, чем на сухогрузах. Плюс надбавки за условия работы.</div></li>
-<li><span class="bdot bdot-blue"></span><div><strong>Порты посадки рядом с домом.</strong> Новороссийск, Санкт-Петербург, Мурманск, Калининград — не нужно лететь во Владивосток за 40 000 ₽.</div></li>
-<li><span class="bdot bdot-purple"></span><div><strong>Лучшие суда.</strong> Перегрузчики и танкеры — это современные суда с хорошими условиями: каюты, питание, отдых.</div></li>
-<li><span class="bdot bdot-green"></span><div><strong>Экономия до 100 000 ₽ в год на билетах.</strong> Перелёт Москва → Владивосток: 30 000–50 000 ₽. Поезд до Новороссийска: 3 000–5 000 ₽. За 2 контракта экономия = целая зарплата.</div></li>
-<li><span class="bdot bdot-gold"></span><div><strong>Следующая ступень — боцман.</strong> Вахтенный матрос → старший матрос → боцман. Зарплата боцмана: 200 000–350 000 ₽. Мы поможем и с этим.</div></li>
-<li><span class="bdot bdot-blue"></span><div><strong>В рейсе — вне досягаемости военкомата.</strong> Повестку на борту судна вручить невозможно — это факт. Пока вы работаете в море, вы физически недоступны для призыва. По вопросам брони от мобилизации — уточняйте актуальный статус на консультации.</div></li>
+<li><span class="bdot bdot-blue"></span><div><strong>Обязанности.</strong> Наблюдать за обстановкой вокруг судна, нести вахту на мостике и выполнять команды вахтенного помощника капитана. В смену могут входить и палубные работы.</div></li>
+<li><span class="bdot bdot-blue"></span><div><strong>Доход.</strong> Ориентир от 150 000 до 200 000 ₽ в месяц. Ставка и надбавки зависят от типа судна и условий контракта.</div></li>
+<li><span class="bdot bdot-blue"></span><div><strong>Порты посадки.</strong> Среди вариантов — Новороссийск, Санкт-Петербург, Мурманск и Калининград.</div></li>
+<li><span class="bdot bdot-blue"></span><div><strong>Быт на судне.</strong> До подписания контракта стоит уточнить график вахт, питание, размещение и доступ к связи.</div></li>
+<li><span class="bdot bdot-blue"></span><div><strong>Следующая ступень.</strong> С опытом можно перейти на должность старшего матроса, затем боцмана. Ориентир для боцмана от 200 000 до 350 000 ₽ в месяц.</div></li>
 </ul>
 </div>
 <div class="path-sidebar">
 <div class="price-box"><p class="price-label">Стоимость повышения квалификации</p><div class="price-value">120 000 <span>₽</span></div><p class="price-note">документы + карьерный консалтинг + подготовка к собеседованиям</p></div>
-<div class="roi-box"><p>Окупаемость: <strong>меньше 1 месяца работы в море</strong></p><p>Экономия на билетах за год: <strong>60 000–100 000 ₽</strong></p><p>Больше не нужно летать во Владивосток</p></div>
+<div class="roi-box"><p>При ставке 150 000 ₽ в месяц стоимость повышения соответствует 0,8 месяца работы до вычета расходов.</p></div>
 <div class="inst-box"><p>Поэтапная оплата: <strong>60 000 → 60 000 ₽</strong></p><p>Первый — при старте обучения. Второй — после получения квалификации</p></div>
-<a href="#form" class="btn btn--primary btn--full">Узнать подробнее &rarr;</a>
+<a href="#form" data-choice="upgrade" class="btn btn--gold btn--full">Обсудить условия <svg class="symbol"><use href="#arrow"/></svg></a>
 <p class="geo-title">Порты после повышения</p>
 <div class="geo-grid">
-<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-novorossiysk.webp" alt="Новороссийск" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Новороссийск</h4><p>Чёрное море</p><span class="geo-tag">Близко</span></div>
-<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-spb.webp" alt="Санкт-Петербург" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Санкт-Петербург</h4><p>Балтика</p><span class="geo-tag">Близко</span></div>
-<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-murmansk.webp" alt="Мурманск" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Мурманск</h4><p>Баренцево море</p><span class="geo-tag">Близко</span></div>
-<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-kaliningrad.webp" alt="Калининград" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Калининград</h4><p>Балтика / Европа</p><span class="geo-tag">Близко</span></div>
+<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-novorossiysk.webp" alt="Новороссийск" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Новороссийск</h4><p>Чёрное море</p></div>
+<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-spb.webp" alt="Санкт-Петербург" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Санкт-Петербург</h4><p>Балтика</p></div>
+<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-murmansk.webp" alt="Мурманск" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Мурманск</h4><p>Баренцево море</p></div>
+<div class="geo-card"><div class="geo-card-img photo-frame"><img src="assets/images/port-kaliningrad.webp" alt="Калининград" class="photo" loading="lazy" width="300" height="100" decoding="async"></div><h4>Калининград</h4><p>Балтика / Европа</p></div>
 </div>
-<div class="geo-saving"><h4>Первый рейс — Владивосток. После повышения — рядом с домом</h4><p>Все начинают с Дальнего Востока. Но после 1–2 месяцев ценза и повышения до вахтенного — вы пересаживаетесь на ближние порты. Экономия 30 000–50 000 ₽ на каждом перелёте. За год — целая зарплата.</p></div>
+<div class="geo-saving"><h4>Кто оплачивает дорогу</h4><p>Если билеты оплачиваете вы, сравните стоимость поездки от дома до каждого порта и обратно. Условия компенсации уточните у работодателя до покупки.</p></div>
 </div>
 </div>
 </div>
@@ -145,27 +150,26 @@
 
 <section class="section bg-navy" id="path-capital">
 <div class="container">
-<div class="reveal text-center"><span class="label">Максимальный заработок</span><h2 class="title">Краболовный флот Камчатки — <span class="accent">до 500 000 ₽ в месяц</span></h2><p class="subtitle">Самые высокооплачиваемые позиции в российском флоте. Короткие путины, серьёзные деньги.</p></div>
+<div class="reveal text-center"><span class="label">Капитал</span><h2 class="title">Краболовный флот <span class="sunlit">Камчатки</span></h2><p class="subtitle">Сезонная работа в Охотском и Беринговом морях</p></div>
 <div class="path-box path-box--orange reveal">
 <div class="path-inner">
 <div class="path-content">
-<h3>Краболовный флот — для тех, кто хочет максимум</h3>
-<p class="p-desc">Камчатка — это не для всех. Суровые условия, тяжёлая работа, холод. Но за 2–3 месяца путины вы зарабатываете столько, сколько обычный моряк за полгода. А между путинами — свободны. Это выбор для амбициозных людей, которые готовы пахать ради результата.</p>
+<h3>Как проходит путина</h3>
+<p class="p-desc">Путина длится 2–3 месяца. Команда работает с ловушками и обрабатывает улов. Значительная часть смены проходит на открытой палубе, в холоде и при сильной качке.</p>
 <ul class="path-benefits">
-<li><span class="bdot bdot-orange"></span><div><strong>Зарплата 300 000 – 500 000 ₽ в месяц.</strong> Самые высокие ставки в российском флоте. За одну путину — от 600 000 до 1 500 000 ₽.</div></li>
-<li><span class="bdot bdot-gold"></span><div><strong>Короткий контракт: 2–3 месяца.</strong> Путина — это сезон. Отработали — свободны. Можно совмещать с другой работой или отдыхать.</div></li>
-<li><span class="bdot bdot-orange"></span><div><strong>Петропавловск-Камчатский.</strong> Порт посадки — Камчатка. Добыча краба в Охотском и Беринговом морях.</div></li>
-<li><span class="bdot bdot-gold"></span><div><strong>Премиум-сегмент.</strong> Ограниченное количество мест, высокие требования. Не берут первоходов — нужен минимум 1 рейс (1–2 месяца ценза). Мы проведём вас через первый рейс.</div></li>
-<li><span class="bdot bdot-orange"></span><div><strong>Путь к максимальному доходу.</strong> Опытные крабловщики зарабатывают от 500 000 ₽ в месяц. Некоторые — значительно больше в зависимости от улова.</div></li>
+<li><span class="bdot bdot-orange"></span><div><strong>Доход.</strong> От 300 000 до 500 000 ₽ в месяц. За путину это примерно от 600 000 до 1 500 000 ₽ до вычета расходов.</div></li>
+<li><span class="bdot bdot-orange"></span><div><strong>Срок выхода.</strong> Даты зависят от сезона и графика конкретного судна. Набор экипажа начинается заранее.</div></li>
+<li><span class="bdot bdot-orange"></span><div><strong>Порт посадки.</strong> Петропавловск-Камчатский. Условия перелёта и трансфера до судна уточняют при согласовании контракта.</div></li>
+<li><span class="bdot bdot-orange"></span><div><strong>Что спросить у судовладельца.</strong> Какая часть оплаты фиксированная, как учитывается размер улова и когда экипаж получает расчёт.</div></li>
 </ul>
 </div>
 <div class="path-sidebar">
 <div class="price-box"><p class="price-label">Стоимость сопровождения</p><div class="price-value">150 000 <span>₽</span></div><p class="price-note">документы + карьерный консалтинг + рекомендация партнёрам</p></div>
-<div class="roi-box"><p>Заработок за путину (2–3 мес): <strong>600 000 – 1 500 000 ₽</strong></p><p>Окупаемость: <strong>меньше 1 месяца в море</strong></p></div>
+<div class="roi-box"><p>Для моряков без стажа стоимость программы вместе со «Стартом карьеры» составляет <strong>270 000 ₽</strong>.</p></div>
 <div class="inst-box"><p>Поэтапная оплата: <strong>60 000 → 45 000 → 45 000 ₽</strong></p><p>Документы → карьерный консалтинг → подготовка к собеседованиям</p></div>
-<a href="#form" class="btn btn--orange btn--full">Узнать подробнее &rarr;</a>
+<a href="#form" data-choice="crab" class="btn btn--gold btn--full">Обсудить условия <svg class="symbol"><use href="#arrow"/></svg></a>
 <div class="geo-card geo-card--standalone"><div class="geo-card-img geo-card-img--tall photo-frame"><img src="assets/images/kamchatka-port.webp" alt="Петропавловск-Камчатский" class="photo" loading="lazy" width="300" height="160" decoding="async"></div><h4>Петропавловск-Камчатский</h4><p>Охотское и Берингово моря</p><span class="geo-tag geo-tag--orange">Краболовный флот</span></div>
-<div class="geo-saving geo-saving--orange"><h4>Важно: нужен ценз</h4><p>Крабодобывающие компании не берут людей без морского стажа. Вам нужен минимум один рейс (1–2 месяца). Мы проведём вас через первый рейс на рыболовном судне, а после подготовим к собеседованиям и порекомендуем крабодобывающим компаниям.</p></div>
+<div class="geo-saving geo-saving--orange"><h4>Нужен плавательный стаж</h4><p>Для этого направления нужен хотя бы один рейс. Если опыта пока нет, сначала обсудим старт на рыболовном флоте.</p></div>
 </div>
 </div>
 </div>
@@ -178,17 +182,17 @@
 
 <section class="section bg-dark" id="path-global">
 <div class="container">
-<div class="reveal text-center"><span class="label">Международная карьера</span><h2 class="title">Международный флот — зарплата в валюте</h2><p class="subtitle">После повышения до вахтенного матроса открывается возможность работы на судах под иностранным флагом</p></div>
+<div class="reveal text-center"><span class="label">Global</span><h2 class="title">Международный <span class="sunlit">флот</span></h2><p class="subtitle">Работа под иностранным флагом с оплатой в валюте</p></div>
 <div class="path-box path-box--cyan reveal">
 <div class="path-inner">
 <div class="path-content">
-<h3>Работа под иностранным флагом — совершенно другой уровень</h3>
-<p class="p-desc">Зарплата выплачивается в долларах или евро — от $2 000 до $5 000 в месяц в зависимости от флага, типа судна и должности. Посадка в портах разных стран. Это кратно выше российского уровня дохода. Для работы под флагом требуется квалификация вахтенного матроса и международные сертификаты. Мы помогаем с получением всех необходимых документов, подготовим к собеседованиям и порекомендуем международным судовладельцам.</p>
+<h3>Что нужно для контракта</h3>
+<p class="p-desc">Работодатель проверяет квалификацию вахтенного матроса и международные сертификаты. Поможем сверить документы с требованиями вакансии, подготовим к интервью и представим вашу кандидатуру судовладельцу.</p>
 <ul class="path-benefits">
-<li><span class="bdot bdot-cyan"></span><div><strong>Зарплата от $2 000 до $5 000 в месяц.</strong> В пересчёте — 180 000–500 000 ₽, при этом доход в валюте не зависит от курсовых скачков внутри России.</div></li>
-<li><span class="bdot bdot-cyan"></span><div><strong>Посадка в портах Европы и Азии.</strong> Турция, Греция, ОАЭ, Сингапур и другие — зависит от маршрута и компании.</div></li>
-<li><span class="bdot bdot-cyan"></span><div><strong>Современные суда международного класса.</strong> Высокие стандарты безопасности, комфорта и оплаты.</div></li>
-<li><span class="bdot bdot-cyan"></span><div><strong>Карьерный рост на международном уровне.</strong> Опыт на иностранных судах открывает двери к высшим позициям в мировом флоте.</div></li>
+<li><span class="bdot bdot-cyan"></span><div><strong>Доход.</strong> Ориентир от 2 000 до 5 000 долларов в месяц. Уточните валюту контракта и порядок выплат.</div></li>
+<li><span class="bdot bdot-cyan"></span><div><strong>Посадка в Европе или Азии.</strong> Среди возможных направлений — Турция, Греция, ОАЭ и Сингапур. Конкретный порт зависит от маршрута судна.</div></li>
+<li><span class="bdot bdot-cyan"></span><div><strong>Рабочий язык.</strong> В международном экипаже важно понимать команды и соблюдать требования безопасности. Уровень английского зависит от должности.</div></li>
+<li><span class="bdot bdot-cyan"></span><div><strong>Условия перехода.</strong> При выборе следующего контракта работодатель учитывает должность, стаж и типы судов, на которых вы работали.</div></li>
 </ul>
 <p class="geo-title geo-title--cyan">Направления и флаги</p>
 <div class="flag-grid">
@@ -200,9 +204,9 @@
 </div>
 <div class="path-sidebar">
 <div class="price-box"><p class="price-label">Стоимость</p><div class="price-value price-value--sm">Индивидуально</div><p class="price-note">Зависит от флага, направления и вашего опыта</p></div>
-<div class="roi-box roi-box--cyan"><p>Зарплата: <strong>от $2 000 до $5 000/мес</strong></p><p>В пересчёте: <strong>180 000–500 000 ₽/мес</strong></p></div>
+<div class="roi-box roi-box--cyan"><p>Для расчёта дохода в рублях используйте курс валюты на дату выплаты.</p></div>
 <div class="inst-box inst-box--cyan"><p>Требование: <strong>квалификация вахтенного матроса</strong></p><p>Сначала — повышение, затем — международный флот</p></div>
-<a href="#form" class="btn btn--cyan btn--full">Узнать подробности &rarr;</a>
+<a href="#form" data-choice="global" class="btn btn--gold btn--full">Обсудить условия <svg class="symbol"><use href="#arrow"/></svg></a>
 <div class="geo-saving geo-saving--cyan geo-saving--top"><h4>Это индивидуальный путь</h4><p>Международный флот — это не типовой пакет. Условия зависят от вашего опыта, квалификации и пожеланий. На персональной консультации подберём оптимальный вариант и рассчитаем стоимость.</p></div>
 </div>
 </div>
@@ -215,65 +219,69 @@
      ═══════════════════════════════════ -->
 
 <section class="section bg-navy" id="calc">
-<div class="container">
-<div class="reveal text-center"><span class="label">Калькулятор</span><h2 class="title">Посчитайте окупаемость</h2><p class="subtitle">Карьера в море — инвестиция с возвратом от 300%</p></div>
-<div class="calc-box reveal">
-<div class="calc-outer">
-<div>
-<div class="calc-grid">
-<div>
-<div class="calc-group"><label>Выбранный путь</label><div class="chip-group" id="chipPackage"><button class="chip" data-value="65000">Документы<span class="chip-sub">65 000 ₽</span></button><button class="chip" data-value="120000">Старт карьеры<span class="chip-sub">120 000 ₽</span></button><button class="chip active" data-value="240000">Карьера PRO<span class="chip-sub">240 000 ₽</span></button><button class="chip" data-value="270000">Старт + краболов<span class="chip-sub">270 000 ₽</span></button></div></div>
-<div class="calc-group"><label>Зарплата в море</label><div class="chip-group" id="chipSalary"><button class="chip" data-value="100000">100K<span class="chip-sub">начало</span></button><button class="chip active" data-value="150000">150K<span class="chip-sub">среднее</span></button><button class="chip" data-value="200000">200K<span class="chip-sub">вахт. матрос</span></button><button class="chip" data-value="300000">300K<span class="chip-sub">краболов</span></button><button class="chip" data-value="500000">500K<span class="chip-sub">краб. макс</span></button></div></div>
-<div class="calc-group"><label>Контракт</label><div class="chip-group" id="chipMonths"><button class="chip" data-value="3">3 мес<span class="chip-sub">путина</span></button><button class="chip" data-value="4">4 мес</button><button class="chip active" data-value="6">6 мес</button><button class="chip" data-value="9">9 мес</button></div></div>
-<div class="calc-group" id="flightsGroup"><label>Экономия на перелётах</label><div class="chip-group" id="chipFlights"><button class="chip active" data-value="0">0 ₽<span class="chip-sub">Владивосток</span></button><button class="chip" data-value="30000">30K<span class="chip-sub">1 рейс/год</span></button><button class="chip" data-value="60000">60K<span class="chip-sub">2 рейса/год</span></button><button class="chip" data-value="100000">100K<span class="chip-sub">3 рейса/год</span></button></div><div class="flight-warning" id="flightWarning"></div></div>
-</div>
-<div>
-<div class="calc-result">
-<div class="calc-item"><div class="calc-label">Ваши вложения</div><div class="calc-val" id="calcInvestment">240 000 ₽</div></div>
-<div class="calc-item"><div class="calc-label">Заработок за контракт</div><div class="calc-val calc-val--green" id="calcEarnings">900 000 ₽</div></div>
-<div class="calc-item" id="calcSavingsRow"><div class="calc-label">Экономия на перелётах</div><div class="calc-val calc-val--gold" id="calcSavings">0 ₽</div></div>
-<div class="calc-item calc-item--loss" id="calcLossRow" style="display:none"><div class="calc-label">Расходы на перелёты (в год)</div><div class="calc-val calc-val--red" id="calcLoss">-80 000 ₽</div></div>
-<div class="calc-item"><div class="calc-label">Чистая выгода</div><div class="calc-val calc-val--green" id="calcProfit">660 000 ₽</div></div>
-</div>
-<div id="calcNoResult" class="calc-no-result" style="display:none"><div class="calc-no-icon">&#9888;</div><h4>Расчёт недоступен</h4><p>Пакет «Документы» не включает карьерный консалтинг и подготовку к собеседованиям. Вы получите документы, но искать работу придётся самостоятельно. Рассчитать окупаемость невозможно — результат зависит только от вас.</p><p class="calc-no-cta" id="selectProCta">Выбрать «Старт карьеры» для гарантированного результата &rarr;</p></div>
-</div>
-</div>
-</div>
-<div class="roi-gauge-sticky">
-<div class="roi-gauge">
-<div class="roi-gauge-value" id="roiGaugeValue">275%</div><div class="roi-gauge-label">ROI</div>
-<div class="roi-gauge-track">
-<div class="roi-gauge-fill" id="roiGaugeFill" style="height:27.5%"></div><div class="roi-gauge-marker" id="roiGaugeMarker" style="bottom:27.5%"><span class="roi-gauge-marker-value" id="roiMarkerText">275%</span></div><div class="roi-gauge-tick" id="roiGaugeTick" style="bottom:27.5%"></div>
-<div class="roi-gauge-marks"><div class="roi-gauge-mark"><span class="roi-gauge-mark-label">1000%</span></div><div class="roi-gauge-mark"><span class="roi-gauge-mark-label">700%</span></div><div class="roi-gauge-mark"><span class="roi-gauge-mark-label">500%</span></div><div class="roi-gauge-mark"><span class="roi-gauge-mark-label">300%</span></div><div class="roi-gauge-mark"><span class="roi-gauge-mark-label">100%</span></div><div class="roi-gauge-mark"><span class="roi-gauge-mark-label">0%</span></div></div>
-</div>
-<div class="roi-gauge-caption">Возврат инвестиций</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+  <div class="container">
+    <div class="reveal atlas-intro">
+      <div><span class="label">Калькулятор</span><h2 class="title">Доход <span class="sunlit">за контракт</span></h2></div>
+      <p>Выберите пакет и подставьте условия вакансии. Расчёт покажет, за сколько месяцев зарплата покроет подготовку и дорогу.</p>
+    </div>
+    <div class="estimate reveal">
+      <div class="estimate-inputs">
+        <fieldset><legend>Пакет</legend><div class="chip-group" id="chipPackage">
+          <button class="chip" data-value="65000">Документы<span class="chip-sub">65 000 ₽</span></button>
+          <button class="chip" data-value="120000">Старт карьеры<span class="chip-sub">120 000 ₽</span></button>
+          <button class="chip active" data-value="240000">Карьера PRO<span class="chip-sub">240 000 ₽</span></button>
+          <button class="chip" data-value="270000">Старт + краболов<span class="chip-sub">270 000 ₽</span></button>
+        </div></fieldset>
+        <fieldset><legend>Зарплата в месяц</legend><div class="chip-group" id="chipSalary">
+          <button class="chip" data-value="100000">100 000 ₽</button>
+          <button class="chip active" data-value="150000">150 000 ₽</button>
+          <button class="chip" data-value="200000">200 000 ₽</button>
+          <button class="chip" data-value="300000">300 000 ₽</button>
+          <button class="chip" data-value="500000">500 000 ₽</button>
+        </div></fieldset>
+        <fieldset><legend>Срок контракта</legend><div class="chip-group" id="chipMonths">
+          <button class="chip" data-value="2">2 мес.</button>
+          <button class="chip" data-value="3">3 мес.</button>
+          <button class="chip" data-value="4">4 мес.</button>
+          <button class="chip active" data-value="6">6 мес.</button>
+          <button class="chip" data-value="9">9 мес.</button>
+        </div></fieldset>
+        <fieldset><legend>Ваши расходы на дорогу за рейс</legend><div class="chip-group" id="chipFlights">
+          <button class="chip active" data-value="0">0 ₽</button>
+          <button class="chip" data-value="30000">30 000 ₽</button>
+          <button class="chip" data-value="60000">60 000 ₽</button>
+          <button class="chip" data-value="100000">100 000 ₽</button>
+        </div></fieldset>
+      </div>
+      <div class="ledger">
+        <div aria-live="polite">
+          <div id="calcNoResult" hidden><h3>Только документы</h3><p>Пакет за 65 000 ₽ не включает подбор контракта. Чтобы посчитать доход с учётом подготовки к собеседованию, выберите «Старт карьеры».</p></div>
+          <div id="figures">
+            <h3>После оплаты пакета и дороги</h3><strong id="calcProfit">660 000 ₽</strong>
+            <div class="graph" aria-hidden="true">
+              <svg viewBox="0 0 384 150">
+                <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f6ca7a" stop-opacity=".36"/><stop offset="1" stop-color="#f6ca7a" stop-opacity="0"/></linearGradient></defs>
+                <path id="incomeArea" fill="url(#tint)"/>
+                <path id="incomeLine" stroke="#fdd68a" stroke-width="2.5"/>
+                <path id="zeroLine" stroke="#c3d6e8" stroke-dasharray="4 5"/>
+                <circle id="endPoint" cx="372" r="5" fill="#ffdd99"/>
+              </svg>
+              <div id="axis"></div><p>Месяцы в море · Пунктир показывает нулевой баланс</p>
+            </div>
+            <dl>
+              <div><dt>Зарплата за контракт</dt><dd id="calcEarnings"></dd></div>
+              <div><dt>Стоимость пакета</dt><dd id="calcInvestment"></dd></div>
+              <div><dt>Дорога</dt><dd id="travelCost"></dd></div>
+              <div><dt>Срок окупаемости</dt><dd id="payback"></dd></div>
+            </dl>
+          </div>
+        </div>
+        <a href="#form" id="calcPlan" class="btn btn--gold" data-choice="pro">Обсудить пакет <svg class="symbol"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <p class="fineprint">Примерный расчёт до вычета налогов и личных расходов. Учтены только оплачиваемые месяцы в море. Фактическая зарплата зависит от договора с судовладельцем.</p>
+  </div>
 </section>
-
-<!-- ═══════════════════════════════════
-     CALC CTA
-     ═══════════════════════════════════ -->
-
-<section class="section--sm bg-dark">
-<div class="container">
-<div class="reveal" style="max-width:640px;margin:0 auto;text-align:center;padding:48px 40px;background:linear-gradient(160deg,rgba(201,168,76,0.06),rgba(88,166,255,0.03));border:1px solid rgba(201,168,76,0.15);border-radius:20px;position:relative;overflow:hidden">
-<div style="position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.4),transparent)"></div>
-<div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:rgba(62,207,142,0.08);border:1px solid rgba(62,207,142,0.2);border-radius:100px;font-size:.72rem;font-weight:700;color:var(--green);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span> Вы только что посчитали свой ROI</div>
-<h3 style="font-family:var(--font-serif);font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--text-primary);line-height:1.2;margin-bottom:12px">Готовы получить такой результат?</h3>
-<p style="font-size:.95rem;color:var(--text-secondary);line-height:1.75;margin-bottom:28px;max-width:440px;margin-left:auto;margin-right:auto">Бесплатная консультация — расскажем как именно это работает в вашем случае, без давления и обязательств.</p>
-<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="#form" class="btn btn--gold btn--lg">Оставить заявку →</a><button class="btn btn--outline" id="calcCtaSheet">Задать вопрос</button></div>
-<p style="margin-top:20px;font-size:.75rem;color:var(--text-muted)">Перезвоним за 15 минут · Поэтапная оплата · Договор до старта</p>
-</div>
-</div>
-</section>
-
-<!-- ═══════════════════════════════════
-     FAQ
-     ═══════════════════════════════════ -->
 
 <section class="section bg-dark" id="faq">
 <div class="container">
@@ -281,7 +289,7 @@
 <div class="faq-list reveal" id="faqList">
 <div class="faq-item active"><button class="faq-q">Это легально? Документы настоящие?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Да, полностью легально. Мы не продаём документы — мы выступаем как ваше личное агентство: организуем экспресс-обучение в аккредитованных учебных центрах, помогаем пройти все инстанции без очередей и правильно заполняем заявления, экономя вам до 5 месяцев жизни. Вы лично проходите медкомиссию и дактилоскопию — это обязательные процедуры. После основного пакета документов мы также организуем получение УЛМ и мореходной книжки (ещё ~2 недели). Каждый сертификат регистрируется в государственных реестрах, и вы можете проверить подлинность самостоятельно.</div></div></div>
 <div class="faq-item"><button class="faq-q">Почему через вас дешевле, чем напрямую в учебных центрах?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Мы направляем в учебные центры большой поток клиентов ежемесячно и работаем на партнёрских условиях. Центр, принимая одного человека «с улицы», выставляет полную розничную стоимость. Мы обеспечиваем им стабильный поток — отсюда оптовые условия, которые транслируем вам.</div></div></div>
-<div class="faq-item"><button class="faq-q">Вы даёте 100% гарантию, что я уйду в рейс?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">По закону окончательное решение о найме принимает судовладелец. Наша гарантия в другом: мы не бросаем вас после получения документов. Мы подготовим вас к собеседованиям, составим профессиональное CV и порекомендуем проверенным компаниям-партнёрам. Помощь в поиске вакансий — бесплатна для наших клиентов. Именно поэтому 78% выбирают пакет с карьерным сопровождением.</div></div></div>
+<div class="faq-item"><button class="faq-q">Вы даёте 100% гарантию, что я уйду в рейс?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">По закону окончательное решение о найме принимает судовладелец. Наша гарантия в другом: мы не бросаем вас после получения документов. Мы подготовим вас к собеседованиям, составим профессиональное CV и порекомендуем проверенным компаниям-партнёрам. Помощь в поиске вакансий — бесплатна для наших клиентов. </div></div></div>
 <div class="faq-item"><button class="faq-q">Какой карьерный путь выбрать?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Зависит от ваших приоритетов. Если важен комфорт, близость к дому и стабильность — выбирайте повышение до вахтенного матроса: ближние порты, лёгкая работа, 150–200K в месяц. Если хотите максимальный заработок и готовы к тяжёлой работе — краболовный флот Камчатки: 300 000+ ₽ в месяц, но суровые условия и короткие путины. Если мечтаете о международной карьере с зарплатой в валюте — путь через вахтенного матроса на суда под иностранным флагом. Многие наши клиенты комбинируют: сначала вахтенный для стабильности, потом краболов на сезон для заработка. На консультации подберём оптимальный план.</div></div></div>
 <div class="faq-item"><button class="faq-q">Можно ли сразу пойти на краболовы?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">К сожалению, нет. Крабодобывающие компании не берут людей без морского стажа — это требование безопасности. Вам нужен минимум один рейс (1–2 месяца ценза). Мы проведём вас через первый рейс на рыболовном судне, а после набора ценза подготовим к собеседованиям и порекомендуем крабодобывающим компаниям Камчатки. Многие наши клиенты проходят этот путь за 3–4 месяца от нуля до краболова.</div></div></div>
 <div class="faq-item"><button class="faq-q">Что значит «работа под флагом»?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Это работа на судах, зарегистрированных под флагом иностранного государства — Норвегии, Панамы, Маршалловых Островов, Кипра и других. Зарплата выплачивается в валюте (доллары или евро) и составляет от $2 000 до $5 000 в месяц в зависимости от флага, типа судна и должности. Посадка — в портах разных стран. Для работы под флагом требуется квалификация вахтенного матроса и международные сертификаты. Мы помогаем с получением всех необходимых документов, подготовим к собеседованиям и порекомендуем международным судовладельцам.</div></div></div>
@@ -289,8 +297,8 @@
 <div class="faq-item"><button class="faq-q">Нужно ли платить всё сразу?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Нет. Мы работаем с поэтапной оплатой. Для пакета «Старт карьеры»: 60 000 ₽ при заключении договора (начинаем документы), 30 000 ₽ за карьерный консалтинг, 30 000 ₽ за подготовку к собеседованиям. Для «Карьера PRO» — те же три этапа плюс 120 000 ₽ за повышение квалификации после набора ценза. Каждый платёж привязан к конкретному результату.</div></div></div>
 <div class="faq-item"><button class="faq-q">А если документы не примут? Есть гарантия?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">В договоре прописана ответственность за качество наших консалтинговых услуг. Если по нашей вине документы окажутся непригодными — возвращаем 100% оплаты. За 500+ моряков, прошедших через нас, таких случаев не было ни разу — все сертификаты получены через аккредитованные учебные центры и зарегистрированы в госреестрах.</div></div></div>
 <div class="faq-item"><button class="faq-q">Что именно я должен сделать лично?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Мы берём на себя максимум бюрократии: запись в учебные центры, бронирование времени, подготовку заявлений, координацию между инстанциями. Но есть процедуры, которые по закону требуют личного присутствия: прохождение медицинской комиссии и сдача биометрических данных (дактилоскопия). Мы организуем запись и подскажем, что нужно — вам останется только прийти в назначенное время.</div></div></div>
-<div class="faq-item"><button class="faq-q">Есть ли отсрочка от армии или брони во время рейса?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Во время рейса моряк физически находится на борту судна — вручить повестку на море невозможно. Это практический факт, не юридическая лазейка. После возвращения в порт обычные правила возобновляются. По вопросам оформления официальной брони от мобилизации — ситуация зависит от конкретного работодателя и флага судна; часть крупных судовладельцев оформляет бронь на экипаж в установленном порядке. Уточняйте актуальный статус на бесплатной консультации — подберём работодателя с учётом вашей ситуации.</div></div></div>
-<div class="faq-item"><button class="faq-q">Почему вы показываете полную стоимость, а другие — нет?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">В нашей нише распространена практика озвучивать только стоимость документов (55 000 ₽), а дополнительные суммы за «сопровождение» или «посадку» (60 000–70 000 ₽) сообщать уже после оплаты первого этапа. Клиент думает что платит 55 000, а по факту платит 120 000. Формально это не обман — но полной картины вам заранее не дают. Мы принципиально работаем иначе: на сайте, в договоре и на консультации вы сразу видите полную стоимость документов и карьерного консалтинга. Помощь в поиске вакансий — бесплатно. Если сравниваете нас с другими — задайте им один вопрос: «Какова полная стоимость от оформления до выхода в рейс?» Ответ может отличаться от того что вам назвали изначально.</div></div></div>
+
+<div class="faq-item"><button class="faq-q">Нужна ли доплата за рекомендацию судовладельцу?<span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner">Нет. Рекомендация судовладельцу бесплатна. Вы платите за подготовку документов, консультации и обучение в рамках выбранного пакета. До подписания договора уточните, кто оплачивает дорогу до порта.</div></div></div>
 </div>
 </div>
 </section>
@@ -330,25 +338,29 @@
      ═══════════════════════════════════ -->
 
 <section class="section cta bg-navy" id="form">
-<div class="cta-video-bg"><video autoplay loop muted playsinline preload="metadata" aria-hidden="true" role="presentation"><source src="assets/video/sunset-ship.webm" type="video/webm"><source src="assets/video/sunset-ship.webm.mp4" type="video/mp4"></video><div class="cta-video-overlay"></div></div>
+
 <div class="container">
-<div class="reveal reveal-d2 text-center"><span class="label">Начните сейчас</span><h2 class="title">Оставьте заявку — перезвоним за 15 минут</h2><p class="cta-subtitle">Бесплатная консультация. Расскажем про процесс, ответим на вопросы, посчитаем стоимость. Без давления.</p></div>
-<div class="cta-form reveal reveal-d5" id="ctaForm">
+<div class="reveal form-intro"><span class="label">Бесплатная консультация</span>
+<h2 class="title">Обсудим ваш <span class="sunlit">рейс</span></h2>
+<p>Оставьте имя и телефон. В рабочее время перезвоним в течение 15 минут, уточним ваш опыт и рассчитаем стоимость подготовки.</p>
+<a class="text-link" href="tel:+79930728324">+7 (993) 072-83-24</a></div>
+<form class="cta-form reveal" id="ctaForm" novalidate>
 <!-- HONEYPOT: скрыто от людей, видно ботам -->
 <div style="position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden" aria-hidden="true" tabindex="-1">
   <input type="text" id="formWebsite" name="website" autocomplete="off" tabindex="-1">
 </div>
 <div class="form-group"><input type="text" id="formName" placeholder="Ваше имя" aria-label="Ваше имя" required></div>
 <div class="form-group"><input type="tel" id="formPhone" placeholder="Телефон" aria-label="Телефон" required></div>
-<div class="form-group"><select id="formPackage"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
+<div class="form-group"><select id="formPackage" aria-label="Интересующий пакет"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
 <div class="form-group"><input type="text" id="formCity" placeholder="Ваш город"></div>
-<button type="button" class="btn btn--gold btn--lg form-submit" id="formSubmitBtn">Получить консультацию &rarr;</button>
-<p class="form-note">Ваши данные защищены. Перезвоним в течение 15 минут в рабочее время.</p>
-</div>
-<div class="form-success" id="formSuccess">
+<button type="submit" class="btn btn--gold btn--lg form-submit" id="formSubmitBtn">Получить консультацию &rarr;</button>
+<p id="validation" role="alert"></p>
+<p class="form-note">Как мы обрабатываем данные, описано в <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</p>
+</form>
+<div class="form-success" id="formSuccess" role="status">
 <div class="s-icon">&#10003;</div><h3>Заявка отправлена!</h3><p>Перезвоним в течение 15 минут в рабочее время.</p>
 <div style="margin-top:28px;padding:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;text-align:left"><p style="font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px">Что будет дальше</p><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">1.</span>Менеджер перезвонит и ответит на все вопросы</div><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">2.</span>Составим персональный план и пришлём договор</div><div style="display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--text-secondary)"><span style="color:var(--gold);font-weight:700;min-width:20px">3.</span>Через 14 дней у вас будут готовые документы</div></div></div>
-<div style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><a href="details.html" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:600;transition:background .3s">Пока ждёте — изучите карьерные пути →</a><a href="https://t.me/crewpoint" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;background:rgba(42,171,238,0.08);border:1px solid rgba(42,171,238,0.2);border-radius:8px;color:#2AABEE;text-decoration:none;font-size:.85rem;font-weight:600">Написать в Telegram если срочно</a><a href="crewpoint-brochure-2026.pdf" download="CrewPoint-чеклист-10-вопросов.pdf" style="display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:8px;color:#C9A84C;text-decoration:none;font-size:.85rem;font-weight:600;transition:background .3s">
+<div style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><a href="details.html" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text-primary);text-decoration:none;font-size:.85rem;font-weight:600;transition:background .3s">Пока ждёте — изучите карьерные пути →</a><a href="https://t.me/CrewPoint_HR" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;background:rgba(42,171,238,0.08);border:1px solid rgba(42,171,238,0.2);border-radius:8px;color:#2AABEE;text-decoration:none;font-size:.85rem;font-weight:600">Написать в Telegram если срочно</a><a href="crewpoint-brochure-2026.pdf" download="CrewPoint-чеклист-10-вопросов.pdf" style="display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:8px;color:#C9A84C;text-decoration:none;font-size:.85rem;font-weight:600;transition:background .3s">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>  Скачать чек-лист — 10 вопросов перед рейсом</a></div>
 </div>
 </div>
@@ -358,19 +370,20 @@
      FOOTER
      ═══════════════════════════════════ -->
 
+</main>
 <footer class="footer">
 <div class="container">
 <div class="footer-grid">
-<div class="footer-brand"><a href="index.html" class="logo"><img src="assets/images/logo-anchor.png" alt="CrewPoint" class="logo-icon" width="52" height="52"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a><p>Карьерная платформа для морских специалистов. Документы, консалтинг, карьерный рост. Три пути развития: вахтенный матрос, краболовный флот, международные суда. 500+ моряков прошли через нас.</p></div>
+<div class="footer-brand"><a href="index.html" class="logo" aria-label="CrewPoint — на главную"><img src="assets/images/logo-anchor.png" alt="" class="logo-icon" width="52" height="52"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a><p>Карьерная платформа для морских специалистов. Документы, консалтинг, карьерный рост. Три пути развития: вахтенный матрос, краболовный флот, международные суда. 500+ моряков прошли через нас.</p></div>
 <div><h4>Главная</h4><ul><li><a href="index.html#how">Как это работает</a></li><li><a href="index.html#pricing">Стоимость</a></li><li><a href="index.html#trust">Гарантии</a></li><li><a href="index.html#reviews">Отзывы</a></li><li><a href="for-owners.html">Для судовладельцев</a></li></ul></div>
 <div><h4>Карьерные пути</h4><ul><li><a href="#path-comfort">Вахтенный матрос</a></li><li><a href="#path-capital">Краболовный флот</a></li><li><a href="#path-global">Международный флот</a></li><li><a href="#calc">Калькулятор</a></li></ul></div>
-<div><h4>Контакты</h4><ul><li><a href="tel:+79952337540">+7 (995) 233-75-40</a></li><li><a href="mailto:crewpoint_job@mail.ru">crewpoint_job@mail.ru</a></li><li><a href="https://t.me/crewpoint_HR" target="_blank" rel="noopener noreferrer">Telegram — @crewpoint_HR</a></li>
+<div><h4>Контакты</h4><ul><li><a href="tel:+79930728324">+7 (993) 072-83-24</a></li><li><a href="mailto:crewpoint_job@mail.ru">crewpoint_job@mail.ru</a></li><li><a href="https://t.me/crewpoint_HR" target="_blank" rel="noopener noreferrer">Telegram — @crewpoint_HR</a></li>
 <li><a href="https://wa.me/79930728324" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
 </div>
 <div class="footer-bottom"><div>
   &copy; 2024–2026 CrewPoint. ООО «АГАТ» · ИНН&nbsp;5022072992 · ОГРН&nbsp;1225000105967 · КПП&nbsp;502201001<br>
   <span style="font-size:.75em;opacity:.55">140415, Московская обл., г. Коломна, ул. Островского, д. 15</span><br>
-  <a href="https://yandex.ru/maps/org/kryupoint/147813685708/?ll=30.309841%2C59.987763&mode=search&sctx=ZAAAAAgBEAAaKAoSCQbYR6euVD5AEcl1U8pr%2BU1AEhIJD9O%2Bub964D8REaeTbHU52z8iBgABAgMEBSgKOABA2a4HSAFqAnJ1nQHNzMw9oAEAqAEAvQG8zELDggIQ0LrRgNGO0L%2FQvtC40L3RgooCAJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=30.309841%2C59.987763&sspn=0.007192%2C0.002190&text=%D0%BA%D1%80%D1%8E%D0%BF%D0%BE%D0%B8%D0%BD%D1%82&z=18.6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.72em;color:var(--text-muted);text-decoration:none;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 10px;transition:color .3s,border-color .3s" onmouseover="this.style.color='var(--gold)';this.style.borderColor='rgba(201,168,76,0.3)'" onmouseout="this.style.color='var(--text-muted)';this.style.borderColor='rgba(255,255,255,0.1)'">📍 Найти на Яндекс Картах</a>
+  <a href="https://yandex.ru/maps/org/kryupoint/147813685708/?ll=30.309841%2C59.987763&mode=search&sctx=ZAAAAAgBEAAaKAoSCQbYR6euVD5AEcl1U8pr%2BU1AEhIJD9O%2Bub964D8REaeTbHU52z8iBgABAgMEBSgKOABA2a4HSAFqAnJ1nQHNzMw9oAEAqAEAvQG8zELDggIQ0LrRgNGO0L%2FQvtC40L3RgooCAJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=30.309841%2C59.987763&sspn=0.007192%2C0.002190&text=%D0%BA%D1%80%D1%8E%D0%BF%D0%BE%D0%B8%D0%BD%D1%82&z=18.6" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.72em;color:var(--text-muted);text-decoration:none;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 10px;transition:color .3s,border-color .3s">📍 Найти на Яндекс Картах</a>
 </div><div class="footer-legal"><a href="privacy.html">Политика конфиденциальности</a><a href="offer.pdf">Договор оферты</a></div></div>
 </div>
 </footer>
@@ -379,8 +392,7 @@
      FLOATING ELEMENTS
      ═══════════════════════════════════ -->
 
-<div class="float-cta" id="floatingCta"><a href="#form" class="btn btn--gold btn--sm">Оставить заявку</a></div>
-<div class="contact-trigger" id="contactTrigger"><button class="contact-trigger-btn" id="openSheetBtn" aria-label="Открыть контакты"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Связаться<span class="contact-trigger-dot"></span></button></div>
+<div class="contact-trigger" id="contactTrigger"><button class="contact-trigger-btn" id="openSheetBtn" title="Связаться" aria-label="Открыть контакты"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span class="contact-trigger-dot"></span></button></div>
 
 <!-- ═══════════════════════════════════
      CONTACT BOTTOM SHEET
@@ -393,8 +405,8 @@
 <div class="sheet-status"><span class="sheet-status-text"><span class="sheet-status-dot"></span>Доступны сейчас</span></div>
 <div class="sheet-messengers">
 <a href="https://wa.me/79930728324?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%BA%D0%B0%D1%80%D1%8C%D0%B5%D1%80%D0%B0%20%D0%B2%20%D0%BC%D0%BE%D1%80%D0%B5." target="_blank" rel="noopener noreferrer" class="sheet-msg-card"><div class="sheet-msg-icon sheet-msg-icon--wa"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div><div><div class="sheet-msg-name">WhatsApp</div><div class="sheet-msg-sub">Ответим за 5 минут</div></div></a>
-<a href="https://t.me/crewpoint" target="_blank" rel="noopener noreferrer" class="sheet-msg-card"><div class="sheet-msg-icon sheet-msg-icon--tg"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></div><div><div class="sheet-msg-name">Telegram</div><div class="sheet-msg-sub">Удобно и быстро</div></div></a>
-<a href="https://max.ru/u/f9LHodD0cOKULB_BqpAoV2pXFiXjt_VEQ90fdsavg1jRHs-5-CReeD_V-4c" target="_blank" rel="noopener noreferrer" class="sheet-msg-card"><div class="sheet-msg-icon sheet-msg-icon--max"><img src="assets/images/max-logo.svg "alt="Max" width="22" height="22"></div><div><div class="sheet-msg-name">Max</div><div class="sheet-msg-sub">Российский мессенджер</div></div></a>
+<a href="https://t.me/CrewPoint_HR" target="_blank" rel="noopener noreferrer" class="sheet-msg-card"><div class="sheet-msg-icon sheet-msg-icon--tg"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></div><div><div class="sheet-msg-name">Telegram</div><div class="sheet-msg-sub">Удобно и быстро</div></div></a>
+<a href="https://max.ru/u/f9LHodD0cOKULB_BqpAoV2pXFiXjt_VEQ90fdsavg1jRHs-5-CReeD_V-4c" target="_blank" rel="noopener noreferrer" class="sheet-msg-card"><div class="sheet-msg-icon sheet-msg-icon--max"><img src="assets/images/max-logo.svg"alt="Max" width="22" height="22"></div><div><div class="sheet-msg-name">Max</div><div class="sheet-msg-sub">Российский мессенджер</div></div></a>
 </div>
 <div class="sheet-util">
 <button class="sheet-util-btn sheet-util-phone" data-copy="+79952337540" data-toast="Телефон скопирован" title="Скопировать телефон"><div class="sheet-util-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div></button>
@@ -420,6 +432,9 @@
   }
 </style>
 <script src="assets/js/config.js"></script>
+<script src="assets/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/marine.js" defer></script>
 </body>
 </html>

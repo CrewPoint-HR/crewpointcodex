@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" stroke="#f6d499" fill="none">
+ <defs>
+  <g id="point"><path d="M0 -77L9 -10 0 0 -9 -10Z"/><path fill="#f6d499" d="M0 -77L9 -10 0 0Z"/></g>
+  <g id="axis"><use href="#point"/><use href="#point" transform="rotate(90)"/><use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(270)"/></g>
+ </defs>
+ <circle r="71" stroke-width=".6"/><circle r="63" stroke-width="9" stroke-dasharray="1 2.2987"/><circle r="56"/><circle r="52" stroke-width=".55"/>
+ <circle r="30" stroke-width=".55"/><use href="#axis" transform="rotate(22.5) scale(.43)"/><use href="#axis" transform="rotate(-22.5) scale(.43)"/><use href="#axis" transform="rotate(45) scale(.72)"/><use href="#axis"/>
+ <g stroke="none" fill="#f6d499" text-anchor="middle" font-family="Georgia,serif" font-size="12">
+  <text y="-81">N</text><text x="86" y="4">E</text><text y="92">S</text><text x="-87" y="4">W</text>
+ </g>
+</svg>

@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 
-// ── Security ── 
+// ── Security ──
 var FORM_RATE_LIMIT_KEY = 'cp_last_submit';
 var FORM_RATE_LIMIT_MS  = 5 * 60 * 1000; // 5 минут между отправками
 var PAGE_LOAD_TIME      = Date.now();     // таймер загрузки
@@ -14,13 +14,9 @@ var PAGE_LOAD_TIME      = Date.now();     // таймер загрузки
 
 var $=function(sel,ctx){return(ctx||document).querySelector(sel);},$$=function(sel,ctx){return(ctx||document).querySelectorAll(sel);},getChipValue=function(id){var a=$('#'+id+' .chip.active');return a?parseInt(a.dataset.value):0;},formatRub=function(n){return n.toLocaleString('ru-RU')+' ₽';},setText=function(id,text){var el=$('#'+id);if(el)el.textContent=text;};
 
-// ── Constants ──
-
-var MONTHS_NOM=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-
 // ── Cached DOM ──
 
-var header=$('#header'),floatingCta=$('#floatingCta'),floatingB2B=$('#floatingB2B'),contactTrigger=$('#contactTrigger'),mobileMenu=$('#mobileMenu'),sheet=$('#sheet'),sheetOverlay=$('#sheetOverlay'),stickyBar=$('#stickyBar'),formSection=$('#form');
+var header=$('#header'),contactTrigger=$('#contactTrigger'),mobileMenu=$('#mobileMenu'),sheet=$('#sheet'),sheetOverlay=$('#sheetOverlay'),stickyBar=$('#stickyBar'),formSection=$('#form');
 
 // ── State ──
 
@@ -32,14 +28,39 @@ var ticking=false;
 
 var scrollLocks=0;
 function getScrollbarWidth(){return window.innerWidth-document.documentElement.clientWidth;}
-function lockScroll(){if(scrollLocks===0){var scrollbarWidth=getScrollbarWidth();if(scrollbarWidth>0){var pad=scrollbarWidth+'px';document.body.style.paddingRight=pad;if(header)header.style.paddingRight=pad;if(stickyBar)stickyBar.style.paddingRight=pad;if(floatingCta)floatingCta.style.paddingRight=pad;if(floatingB2B)floatingB2B.style.paddingRight=pad;if(contactTrigger)contactTrigger.style.paddingRight=pad;}document.body.style.overflow='hidden';}scrollLocks++;}
-function unlockScroll(){scrollLocks--;if(scrollLocks<=0){scrollLocks=0;document.body.style.paddingRight='';if(header)header.style.paddingRight='';if(stickyBar)stickyBar.style.paddingRight='';if(floatingCta)floatingCta.style.paddingRight='';if(floatingB2B)floatingB2B.style.paddingRight='';if(contactTrigger)contactTrigger.style.paddingRight='';document.body.style.overflow='';}}
+function lockScroll(){if(scrollLocks===0){var scrollbarWidth=getScrollbarWidth();if(scrollbarWidth>0){var pad=scrollbarWidth+'px';document.body.style.paddingRight=pad;if(header)header.style.paddingRight=pad;if(stickyBar)stickyBar.style.paddingRight=pad;if(contactTrigger)contactTrigger.style.paddingRight=pad;}document.body.style.overflow='hidden';}scrollLocks++;}
+function unlockScroll(){scrollLocks--;if(scrollLocks<=0){scrollLocks=0;document.body.style.paddingRight='';if(header)header.style.paddingRight='';if(stickyBar)stickyBar.style.paddingRight='';if(contactTrigger)contactTrigger.style.paddingRight='';document.body.style.overflow='';}}
 
 // ══════════════════════════════════════
 // SCROLL
 // ══════════════════════════════════════
 
-window.addEventListener('scroll',function(){if(ticking)return;ticking=true;requestAnimationFrame(function(){var y=window.scrollY;if(header)header.classList.toggle('scrolled',y>80);if(floatingCta)floatingCta.classList.toggle('visible',y>600);if(contactTrigger)contactTrigger.classList.toggle('visible',y>400);if(floatingB2B)floatingB2B.classList.toggle('hidden',y>500);if(stickyBar){var show=y>400;if(show&&formSection){var rect=formSection.getBoundingClientRect();if(rect.top<window.innerHeight&&rect.bottom>0)show=false;}stickyBar.classList.toggle('visible',show);}ticking=false;});},{passive:true});
+const mapFrame = $('.chart-frame');
+function updateControls() {
+    const y = window.scrollY;
+    if(header) header.classList.toggle('scrolled',y>80);
+    if(contactTrigger) contactTrigger.classList.toggle('visible',y>400);
+    if(stickyBar) {
+        let show = y>600;
+        if(show && mapFrame) {
+            const bottom = mapFrame.getBoundingClientRect().bottom;
+            if(bottom>0 && bottom<window.innerHeight+120) show=false;
+        }
+        if(show && formSection) {
+            const rect=formSection.getBoundingClientRect();
+            if(rect.top<window.innerHeight && rect.bottom>0) show=false;
+        }
+        stickyBar.classList.toggle('visible',show);
+    }
+    ticking=false;
+}
+window.addEventListener('scroll',function(){
+    if(ticking)return;
+    ticking=true;
+    requestAnimationFrame(updateControls);
+},{passive:true});
+window.addEventListener('resize',updateControls);
+updateControls();
 
 // ══════════════════════════════════════
 // MOBILE MENU
@@ -47,7 +68,12 @@ window.addEventListener('scroll',function(){if(ticking)return;ticking=true;reque
 
 function toggleMenu(){if(!mobileMenu)return;mobileMenu.classList.toggle('active');var isOpen=mobileMenu.classList.contains('active');if(isOpen)lockScroll();else unlockScroll();if(burgerBtn){burgerBtn.classList.toggle('active',isOpen);burgerBtn.setAttribute('aria-expanded',isOpen);burgerBtn.setAttribute('aria-label',isOpen?'Закрыть меню':'Открыть меню');}}
 var burgerBtn=$('#burgerBtn'),mobileClose=$('#mobileClose'),stickyContactBtn=$('#stickyContact');
-if(burgerBtn)burgerBtn.addEventListener('click',toggleMenu);
+if(burgerBtn) {
+    burgerBtn.addEventListener('click',toggleMenu);
+    window.matchMedia('(min-width:1081px)').addEventListener('change', e=>{
+        if(e.matches && mobileMenu.classList.contains('active'))toggleMenu();
+    });
+}
 if(mobileClose)mobileClose.addEventListener('click',toggleMenu);
 if(stickyContactBtn)stickyContactBtn.addEventListener('click',openSheet);
 if(mobileMenu)$$('a',mobileMenu).forEach(function(link){link.addEventListener('click',toggleMenu);});
@@ -57,48 +83,126 @@ if(mobileMenu)$$('a',mobileMenu).forEach(function(link){link.addEventListener('c
 // ══════════════════════════════════════
 
 var faqList=$('#faqList');
-if(faqList)faqList.addEventListener('click',function(e){var btn=e.target.closest('.faq-q');if(!btn)return;var item=btn.parentElement,wasActive=item.classList.contains('active');$$('.faq-item',faqList).forEach(function(el){el.classList.remove('active');});if(!wasActive)item.classList.add('active');});
+if (faqList) {
+    const buttons = $$('.faq-q', faqList);
+    buttons.forEach((button,index)=>{
+        const item = button.parentElement;
+        const answer = $('.faq-a',item);
+        answer.id = 'answer-'+index;
+        button.setAttribute('aria-controls', answer.id);
+        button.setAttribute('aria-expanded', String(item.classList.contains('active')));
+        button.addEventListener('click',()=>{
+            const expand = !item.classList.contains('active');
+            buttons.forEach(current=>{
+                const active = expand && button===current;
+                current.setAttribute('aria-expanded', String(active));
+                current.parentElement.classList.toggle('active',active);
+            });
+        });
+    });
+}
 
 // ══════════════════════════════════════
 // PRICING TABS
 // ══════════════════════════════════════
 
-var pricingTabs=$('#pricingTabs');
-if(pricingTabs)pricingTabs.addEventListener('click',function(e){var tab=e.target.closest('.pricing-tab');if(!tab)return;$$('.pricing-tab',pricingTabs).forEach(function(t){t.classList.remove('active');});$$('.pricing-panel').forEach(function(p){p.classList.remove('active');});tab.classList.add('active');var panel=$('#'+(tab.dataset.tab==='newbie'?'panelNewbie':'panelExperienced'));if(panel)panel.classList.add('active');});
+const pricingTabs = $('#pricingTabs');
+if (pricingTabs) {
+    const goal = $('#goal');
+    const choices = {
+        newbie: [['docs','Получить документы'],['start','Уйти в первый рейс'],['pro','Стать вахтенным матросом']],
+        experienced: [['renew','Продлить документы'],['contract','Найти новый контракт'],['full','Продлить и найти контракт']]
+    };
+    function recommend() {
+        const panel = $('.pricing-panel.active');
+        const selected = goal.value && $('[data-choice="'+goal.value+'"]',panel).closest('.p-card');
+        $$('.p-card').forEach(card=>card.classList.toggle('recommended',card===selected));
+        $('.advice').textContent = selected ? 'Вам подойдёт «'+$('h3',selected).textContent+'»' : '';
+        if (selected && window.matchMedia('(max-width:920px)').matches) {
+            selected.scrollIntoView({block:'start'});
+        }
+    }
+    function selectGroup(tab) {
+        $$('.pricing-tab').forEach(t=>{
+            t.classList.toggle('active', t===tab);
+            t.setAttribute('aria-pressed',String(t===tab));
+        });
+        const panelId = tab.dataset.tab==='newbie' ? 'panelNewbie' : 'panelExperienced';
+        $$('.pricing-panel').forEach(p=>p.classList.toggle('active',p.id===panelId));
+        goal.replaceChildren(new Option('Сравнить все пакеты',''));
+        choices[tab.dataset.tab].forEach(([key,title])=>goal.add(new Option(title,key)));
+        recommend();
+    }
+    $$('.pricing-tab').forEach(tab=>tab.addEventListener('click',()=>selectGroup(tab)));
+    goal.addEventListener('change',recommend);
+    selectGroup($('.pricing-tab.active'));
+}
+$$('[data-choice]').forEach(link=>link.addEventListener('click',()=>{
+    const field = $('#formPackage');
+    if (field) field.value = link.dataset.choice;
+}));
 
-// ══════════════════════════════════════
-// CALCULATOR
-// ══════════════════════════════════════
-
-function activatePackageChip(value){var chip=$('#chipPackage [data-value="'+value+'"]');if(!chip)return;$$('.chip',chip.parentElement).forEach(function(c){c.classList.remove('active');});chip.classList.add('active');updateSalaryAccess();updateMonthsAccess();updateFlightAccess();calculateFromChips();}
-$$('.chip-group').forEach(function(group){group.addEventListener('click',function(e){var chip=e.target.closest('.chip');if(!chip||chip.classList.contains('locked-chip')||chip.classList.contains('disabled'))return;$$('.chip',group).forEach(function(c){c.classList.remove('active');});chip.classList.add('active');if(group.id==='chipPackage'){updateSalaryAccess();updateMonthsAccess();updateFlightAccess();}calculateFromChips();});});
-var selectProCta=$('#selectProCta');if(selectProCta)selectProCta.addEventListener('click',function(){activatePackageChip(120000);});
-var flightWarningEl=$('#flightWarning');if(flightWarningEl)flightWarningEl.addEventListener('click',function(e){if(e.target.classList.contains('warn-cta'))activatePackageChip(120000);});
-function lockChips(groupId,allowed){var group=$('#'+groupId);if(!group)return false;var activeChip=$('.chip.active',group),activeVal=activeChip?parseInt(activeChip.dataset.value):0,needReset=false;$$('.chip',group).forEach(function(c){var val=parseInt(c.dataset.value);if(!allowed.length||allowed.indexOf(val)===-1){c.classList.add('locked-chip');if(val===activeVal){needReset=true;c.classList.remove('active');}}else c.classList.remove('locked-chip');});return needReset;}
-function updateSalaryAccess(){var pkg=getChipValue('chipPackage'),map={55000:[],120000:[100000,150000],240000:[100000,150000,200000],270000:[100000,150000,300000,500000]},allowed=map[pkg]||[100000,150000];if(lockChips('chipSalary',allowed)&&allowed.length){var fb=$('#chipSalary [data-value="150000"]');if(fb)fb.classList.add('active');}}
-function updateMonthsAccess(){var pkg=getChipValue('chipPackage'),map={55000:[],270000:[3,4,6]},allowed=map[pkg]||[3,4,6,9];if(lockChips('chipMonths',allowed)&&allowed.length){var fb=$('#chipMonths [data-value="6"]');if(fb)fb.classList.add('active');}}
-function updateFlightAccess(){var flightGroup=$('#chipFlights'),warning=$('#flightWarning');if(!flightGroup||!warning)return;var pkg=getChipValue('chipPackage');if(pkg===240000){flightGroup.classList.remove('locked');warning.classList.remove('show');warning.innerHTML='';return;}flightGroup.classList.add('locked');$$('.chip',flightGroup).forEach(function(c){c.classList.remove('active');});var zero=$('[data-value="0"]',flightGroup);if(zero)zero.classList.add('active');if(pkg===55000){warning.classList.remove('show');warning.innerHTML='';}else{var isCrab=pkg===270000,flightCost=isCrab?'-60 000':'-80 000',reason=isCrab?'перелёт Камчатка':'перелёт Владивосток';warning.classList.add('show');warning.innerHTML='<p>Без повышения квалификации вы тратите <span class="warn-highlight">'+flightCost+' \u20BD/год</span> на '+reason+'. Это расходы которые другие компании вам не озвучат заранее. <span class="warn-cta">Выбрать Карьера PRO и забыть про Владивосток \u2192</span></p>';}}
-function calculateFromChips(){
-    var pkg=getChipValue('chipPackage'),resultEl=$('.calc-result'),noCalcMsg=$('#calcNoResult');if(!resultEl&&!noCalcMsg)return;
-    if(pkg===55000){if(resultEl)resultEl.style.display='none';if(noCalcMsg)noCalcMsg.style.display='block';return;}
-    if(resultEl)resultEl.style.display='';if(noCalcMsg)noCalcMsg.style.display='none';
-    var salary=getChipValue('chipSalary'),months=getChipValue('chipMonths'),flights=getChipValue('chipFlights'),hasEconomy=pkg===240000,flightLoss=0;
-    if(!hasEconomy){flightLoss=pkg===270000?60000:80000;flights=0;}
-    var earnings=salary*months,profit=earnings-pkg+flights-flightLoss,roi=pkg>0?Math.round((profit/pkg)*100):0;
-    setText('calcInvestment',formatRub(pkg));setText('calcEarnings',formatRub(earnings));setText('calcProfit',formatRub(profit));
-    var savingsRow=$('#calcSavingsRow'),lossRow=$('#calcLossRow');
-    if(hasEconomy){if(savingsRow)savingsRow.style.display='';setText('calcSavings',formatRub(flights));if(lossRow)lossRow.style.display='none';}
-    else{if(savingsRow)savingsRow.style.display='none';if(lossRow){lossRow.style.display='';setText('calcLoss','-'+flightLoss.toLocaleString('ru-RU')+' \u20BD/год');}}
-    updateRoiGauge(roi);
+// One contract. Travel is an expense for this trip, not a yearly saving.
+const estimate = $('#calc');
+if (estimate) {
+    const plans = {
+        65000:  {key:'docs'},
+        120000: {key:'start', salary:[100000,150000]},
+        240000: {key:'pro', salary:[100000,150000,200000]},
+        270000: {key:'start-crab', salary:[300000,500000]}
+    };
+    function calculate() {
+        const cost = getChipValue('chipPackage');
+        const plan = plans[cost];
+        const docsOnly = !plan.salary;
+        $('#calcPlan').dataset.choice = plan.key;
+        $('#calcNoResult').hidden = !docsOnly;
+        $('#figures').hidden = docsOnly;
+        $$('.estimate-inputs fieldset:not(:first-child)').forEach(group=>group.hidden = docsOnly);
+        $$('#chipPackage .chip').forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('active'))));
+        if (docsOnly) return;
+        function restrict(id, values, fallback) {
+            if (!values.includes(getChipValue(id))) {
+                $$('#'+id+' .chip').forEach(el=>el.classList.toggle('active',Number(el.dataset.value)===fallback));
+            }
+            $$('#'+id+' .chip').forEach(el=>el.hidden = !values.includes(Number(el.dataset.value)));
+        }
+        const crab = plan.key==='start-crab';
+        restrict('chipSalary',plan.salary, crab ? 300000 : 150000);
+        restrict('chipMonths',crab?[2,3]:[3,4,6,9],crab?3:6);
+        $$('.chip',estimate).forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('active'))));
+        const salary = getChipValue('chipSalary');
+        const months = getChipValue('chipMonths');
+        const flights = getChipValue('chipFlights');
+        const gross = salary*months;
+        const expense = cost + flights;
+        const net = gross - expense;
+        setText('calcInvestment',formatRub(cost));
+        setText('travelCost',formatRub(flights));
+        setText('calcEarnings',formatRub(gross));
+        setText('calcProfit',formatRub(net));
+        setText('payback', (expense/salary).toLocaleString('ru-RU',{maximumFractionDigits:2})+' мес.');
+        // Show the cumulative balance in roubles, including a zero line.
+        const scale = 120 / Math.max(gross, expense);
+        const zero = 138-expense*scale;
+        const end = 138-gross*scale;
+        $('#zeroLine').setAttribute('d','M12 '+zero+' H372');
+        $('#incomeLine').setAttribute('d','M12 138 L372 '+end);
+        $('#incomeArea').setAttribute('d','M12 138 L372 '+end+' V138 Z');
+        $('#endPoint').setAttribute('cy',end);
+        $('#axis').replaceChildren(...Array.from({length:months+1},(_,i)=>{
+            const tick = document.createElement('span');
+            tick.textContent=i;
+            return tick;
+        }));
+    }
+    $$('.chip',estimate).forEach(chip=>chip.addEventListener('click',()=>{
+        $$('.chip',chip.parentElement).forEach(el=>el.classList.toggle('active',el===chip));
+        calculate();
+    }));
+    calculate();
 }
 
-// ══════════════════════════════════════
-// ROI GAUGE
-// ══════════════════════════════════════
-
-function updateRoiGauge(percent){var clamped=Math.min(Math.max(percent,0),1000),ratio=(clamped/1000)*100;setText('roiGaugeValue',percent+'%');setText('roiMarkerText',percent+'%');setTimeout(function(){var fill=$('#roiGaugeFill'),marker=$('#roiGaugeMarker'),tick=$('#roiGaugeTick');if(fill)fill.style.height=ratio+'%';if(marker)marker.style.bottom=ratio+'%';if(tick)tick.style.bottom=ratio+'%';},50);}
-
-// ══════════════════════════════════════
 // FORM → TELEGRAM (через Cloudflare Worker)
 // ══════════════════════════════════════
 
@@ -116,7 +220,11 @@ function showFormError(){
 
 var formSubmitBtn=$('#formSubmitBtn');
 if(formSubmitBtn){
-    formSubmitBtn.addEventListener('click',function(){
+    $('#ctaForm').addEventListener('submit',function(event){
+        event.preventDefault();
+        if (formSubmitBtn.disabled) return;
+        setText('validation','');
+        if ($('#formError')) $('#formError').remove();
 
         // 1. Honeypot: бот заполнил — тихо игнорируем
         var honeypot=$('#formWebsite');
@@ -129,6 +237,7 @@ if(formSubmitBtn){
 
         // 2. Тайминг: слишком быстро — это бот (< 2 секунд с момента загрузки)
         if(Date.now()-PAGE_LOAD_TIME < 2000){
+            setText('validation','Повторите отправку через пару секунд.');
             return;
         }
 
@@ -154,22 +263,21 @@ if(formSubmitBtn){
         // 4. Валидация имени (только буквы, минимум 2 символа)
         var name=$('#formName'),phone=$('#formPhone'),pkg=$('#formPackage'),city=$('#formCity');
         if(!name.value.trim()||name.value.trim().length<2){
-            name.style.borderColor='var(--red)';name.focus();return;
+            setText('validation','Укажите имя буквами, минимум два символа.');name.focus();return;
         }
         if(!/^[а-яёА-ЯЁa-zA-Z\s\-]+$/.test(name.value.trim())){
-            name.style.borderColor='var(--red)';name.focus();return;
+            setText('validation','Укажите имя буквами, минимум два символа.');name.focus();return;
         }
 
         // 5. Валидация телефона
         var cleanPhone=phone.value.replace(/\D/g,'');
-        if(cleanPhone.length!==11){phone.style.borderColor='var(--red)';phone.focus();return;}
+        if(cleanPhone.length!==11){setText('validation','Введите полный номер телефона, начиная с +7.');phone.focus();return;}
 
         formSubmitBtn.disabled=true;formSubmitBtn.textContent='Отправка...';
 
-        var packageNames={'docs':'Сопровождение (Документы) — 55 000 ₽','start':'Старт карьеры — 120 000 ₽','pro':'Карьера PRO — 240 000 ₽','upgrade':'Повышение до вахтенного — 120 000 ₽','crab':'Краболовный флот — 150 000 ₽','global':'Международный флот (под флагом)','unsure':'Пока не определился'};
         var now=new Date(),time=now.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),page=window.location.pathname.includes('details')?'details.html':'index.html';
 
-        fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:packageNames[pkg.value]||'Не выбран',city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
+        fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:pkg.value ? pkg.selectedOptions[0].textContent : 'Не выбран',city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
         .then(function(response){
             if(response.ok){
                 // Сохраняем время успешной отправки
@@ -197,41 +305,37 @@ function revealVisibleFallback(){var buffer=140,viewH=window.innerHeight||docume
 function initReveal(){var els=$$('.reveal');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('visible');});return;}var obs=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('visible');obs.unobserve(en.target);}});},{threshold:0.01});els.forEach(function(e){obs.observe(e);});setTimeout(revealVisibleFallback,4000);}
 
 // ══════════════════════════════════════
-// COHORTS
+// CONTACTS
 // ══════════════════════════════════════
 
-function renderCohorts(){
-    var curEl=$('#cohortCurrent'),nextEl=$('#cohortNext');if(!curEl||!nextEl)return;
-    var now=new Date(),m=now.getMonth(),y=now.getFullYear(),dom=now.getDate(),phaseLabel,phaseDot,fillPct,phaseText,isClosing;
-    if(dom<=10){phaseLabel='Набор открыт';phaseDot='green';fillPct=20;phaseText='Принимаем новых клиентов';isClosing=false;}
-    else if(dom<=22){phaseLabel='Набор идёт';phaseDot='green';fillPct=50;phaseText='Есть свободные места — не откладывайте';isClosing=false;}
-    else{phaseLabel='Набор завершается';phaseDot='orange';fillPct=80;phaseText='Остались последние места на этот месяц';isClosing=true;}
-    curEl.className='cohort-card'+(isClosing?' cohort-card--hot':'');
-    curEl.innerHTML='<div class="cohort-label cohort-label--'+(isClosing?'hot':'open')+'">'+phaseLabel+'</div><div class="cohort-title">'+MONTHS_NOM[m]+' '+y+'</div><div class="cohort-bar"><div class="cohort-fill cohort-fill--'+(isClosing?'hot':'open')+'" style="width:'+fillPct+'%"></div></div><div class="cohort-phase"><span class="cohort-phase-dot cohort-phase-dot--'+phaseDot+'"></span> '+phaseText+'</div>';
-    var nextM=(m+1)%12,nextY=m===11?y+1:y;
-    nextEl.className='cohort-card';
-    nextEl.innerHTML='<div class="cohort-label cohort-label--open">Предварительная запись</div><div class="cohort-title">'+MONTHS_NOM[nextM]+' '+nextY+'</div><div class="cohort-bar"><div class="cohort-fill cohort-fill--open" style="width:8%"></div></div><div class="cohort-phase"><span class="cohort-phase-dot cohort-phase-dot--blue"></span> Запишитесь заранее — гарантия места</div>';
+var returnFocus;
+function openSheet(){if(!sheet||!sheetOverlay||sheet.classList.contains('open'))return;
+    returnFocus=document.activeElement;
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden','false');
+    $('.sheet-exit',sheet)?.focus({preventScroll:true});
+    sheetOverlay.classList.add('active');
+    lockScroll();
+    if(openSheetBtn)openSheetBtn.setAttribute('aria-expanded','true');
 }
-
-// ══════════════════════════════════════
-// SEASON TIMER
-// ══════════════════════════════════════
-
-function getNextPutinaStart(){var now=new Date(),y=now.getFullYear(),dates=[new Date(y,0,15),new Date(y,8,1),new Date(y+1,0,15)];for(var i=0;i<dates.length;i++){if(dates[i]>now)return dates[i];}return dates[dates.length-1];}
-function renderSeasonTimer(){
-    var box=$('#seasonBox');if(!box)return;
-    var target=getNextPutinaStart(),now=new Date(),diff=Math.max(0,target.getTime()-now.getTime()),days=Math.floor(diff/864e5),hours=Math.floor((diff%864e5)/36e5),mins=Math.floor((diff%36e5)/6e4),dateStr=target.getDate()+' '+MONTHS_GEN[target.getMonth()]+' '+target.getFullYear(),prepAdvice;
-    if(days>90)prepAdvice='Есть время подготовиться — но лучше начать сейчас';else if(days>60)prepAdvice='Осталось достаточно времени, но не откладывайте';else if(days>30)prepAdvice='Время на исходе — документы + ценз занимают минимум 2 месяца';else prepAdvice='К этой путине уже сложно успеть — запишитесь на следующую';
-    box.innerHTML='<span class="season-icon">\uD83E\uDD80</span><div class="season-title">Крабовая путина стартует '+dateStr+'</div><div class="season-subtitle">Подготовка документов + первый рейс для ценза = начните заранее</div><div class="season-countdown"><div class="season-unit"><span class="season-num">'+days+'</span><span class="season-lbl">дней</span></div><div class="season-unit"><span class="season-num">'+hours+'</span><span class="season-lbl">часов</span></div><div class="season-unit"><span class="season-num">'+mins+'</span><span class="season-lbl">минут</span></div></div><div class="season-tip"><strong>'+days+'</strong> дней до старта. '+prepAdvice+'.</div>';
-}
-
-// ══════════════════════════════════════
-// CONTACT BOTTOM SHEET
-// ══════════════════════════════════════
-
-function openSheet(){if(!sheet||!sheetOverlay)return;sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');sheetOverlay.classList.add('active');lockScroll();if(openSheetBtn)openSheetBtn.setAttribute('aria-expanded','true');}
-function closeSheet(){if(!sheet||!sheetOverlay)return;sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');sheetOverlay.classList.remove('active');unlockScroll();if(openSheetBtn)openSheetBtn.setAttribute('aria-expanded','false');}
+function closeSheet(){if(!sheet||!sheetOverlay)return;returnFocus?.focus({preventScroll:true});sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');sheetOverlay.classList.remove('active');unlockScroll();if(openSheetBtn)openSheetBtn.setAttribute('aria-expanded','false');}
 var openSheetBtn=$('#openSheetBtn');if(openSheetBtn)openSheetBtn.addEventListener('click',openSheet);
+if(sheet) {
+    const exit=document.createElement('button');
+    exit.className='sheet-exit';
+    exit.setAttribute('aria-label','Закрыть контакты');
+    exit.textContent='×';
+    exit.addEventListener('click',closeSheet);
+    $('.sheet-inner',sheet).prepend(exit);
+    sheet.setAttribute('aria-modal','true');
+    sheet.addEventListener('keydown', function(e){
+        if(e.key!=='Tab')return;
+        const buttons=$$('a[href],button',sheet).filter(el=>el.offsetWidth);
+        const first=buttons[0],last=buttons[buttons.length-1];
+        if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+        if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    });
+}
 if(sheetOverlay)sheetOverlay.addEventListener('click',closeSheet);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet&&sheet.classList.contains('open'))closeSheet();});
 if(sheet){var startY=0,curY=0,dragging=false;sheet.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;dragging=true;},{passive:true});sheet.addEventListener('touchmove',function(e){if(!dragging)return;curY=e.touches[0].clientY;var diff=curY-startY;if(diff>0){sheet.style.transform='translateY('+diff+'px)';sheet.style.transition='none';}},{passive:true});sheet.addEventListener('touchend',function(){if(!dragging)return;dragging=false;sheet.style.transition='';sheet.style.transform='';if(curY-startY>80)closeSheet();curY=startY=0;},{passive:true});}
@@ -276,64 +380,7 @@ function initGlow(){
 }
 
 // ══════════════════════════════════════
-// COUNTER ANIMATION
-// ══════════════════════════════════════
-
-function initCounters(){
-    var stats=$$('.hero-stats .stat-value');if(!stats.length||!('IntersectionObserver' in window))return;
-    var targets=[];stats.forEach(function(el){var text=el.textContent.trim(),suffix='',value=0,isFloat=false;if(text.indexOf('+')!==-1){suffix='+';value=parseInt(text.replace(/[^0-9]/g,''),10);}else if(text.indexOf('.')!==-1){isFloat=true;value=parseFloat(text);}else value=parseInt(text,10);if(!isNaN(value))targets.push({el:el,value:value,suffix:suffix,isFloat:isFloat});});
-    if(!targets.length)return;var container=$('.hero-stats');if(!container)return;
-    var fired=false,obs=new IntersectionObserver(function(entries){if(fired)return;entries.forEach(function(en){if(en.isIntersecting){fired=true;obs.disconnect();targets.forEach(function(t,i){t.el.textContent=t.isFloat?'0.0':'0'+t.suffix;setTimeout(function(){countUp(t);},i*200);});}});},{threshold:0.3});
-    obs.observe(container);
-}
-function countUp(t){
-    var duration=1800,startTime=performance.now();
-    function tick(now){var elapsed=now-startTime,progress=Math.min(elapsed/duration,1),eased=progress===1?1:1-Math.pow(2,-10*progress),current;if(t.isFloat)current=(eased*t.value).toFixed(1);else current=Math.floor(eased*t.value);t.el.textContent=current+t.suffix;if(progress<1)requestAnimationFrame(tick);else{t.el.textContent=(t.isFloat?t.value.toFixed(1):t.value)+t.suffix;t.el.classList.add('counted');}}
-    requestAnimationFrame(tick);
-}
-
-// ══════════════════════════════════════
-// AMBIENT BLOBS + GLASS + MESH (FinTech)
-// ══════════════════════════════════════
-
-function initAmbientBlobs(){
-    var isTouch='ontouchstart' in window&&!window.matchMedia('(pointer: fine)').matches,isMobile=window.innerWidth<=768;if(isTouch||isMobile)return;
-    var configs=[
-        {selector:'#career',mesh:'mesh-bg--career',blobs:[{color:'blue',drift:'2',top:'15%',left:'65%'},{color:'purple',drift:'3',top:'65%',left:'5%'},{color:'blue',drift:'4',top:'40%',left:'85%',sm:true}]},
-        {selector:'#pricing',mesh:'mesh-bg--pricing',blobs:[{color:'gold',drift:'1',top:'20%',left:'75%'},{color:'blue',drift:'3',top:'70%',left:'10%'},{color:'gold',drift:'4',top:'50%',left:'50%',sm:true}]},
-        {selector:'#trust',mesh:'mesh-bg--trust',blobs:[{color:'green',drift:'2',top:'10%',left:'20%'},{color:'blue',drift:'1',top:'60%',left:'75%'}]},
-        {selector:'#reviews',mesh:'mesh-bg--reviews',blobs:[{color:'gold',drift:'3',top:'25%',left:'60%'},{color:'purple',drift:'4',top:'70%',left:'15%',sm:true}]},
-        {selector:'#career-paths',blobs:[{color:'blue',drift:'1',top:'15%',left:'60%'},{color:'purple',drift:'3',top:'70%',left:'20%'}]},
-        {selector:'#path-comfort',blobs:[{color:'blue',drift:'2',top:'25%',left:'70%'},{color:'blue',drift:'4',top:'60%',left:'15%',sm:true}]},
-        {selector:'#path-capital',blobs:[{color:'orange',drift:'3',top:'20%',left:'10%'},{color:'orange',drift:'1',top:'65%',left:'75%',sm:true}]},
-        {selector:'#path-global',blobs:[{color:'cyan',drift:'1',top:'15%',left:'65%'},{color:'cyan',drift:'4',top:'60%',left:'20%',sm:true}]},
-        {selector:'#calc',blobs:[{color:'gold',drift:'2',top:'30%',left:'75%'},{color:'blue',drift:'3',top:'60%',left:'10%',sm:true}]},
-        {selector:'#faq',blobs:[{color:'purple',drift:'4',top:'20%',left:'70%',sm:true},{color:'gold',drift:'1',top:'60%',left:'15%',sm:true}]}
-    ];
-    var ctaSections=$$('.cta');if(ctaSections.length)ctaSections.forEach(function(section){configs.push({el:section,mesh:'mesh-bg--cta',blobs:[{color:'gold',drift:'2',top:'30%',left:'50%'},{color:'gold',drift:'4',top:'60%',left:'30%',sm:true}]});});
-    var problemsSections=$$('.bg-navy');if(problemsSections.length&&problemsSections[0])configs.push({el:problemsSections[0],mesh:'mesh-bg--hero-problems',blobs:[{color:'blue',drift:'3',top:'30%',left:'70%',sm:true}]});
-    configs.forEach(function(config){var section=config.el||$(config.selector);if(!section)return;section.classList.add('has-ambient');if(config.mesh)section.classList.add(config.mesh);var wrap=document.createElement('div');wrap.className='ambient-wrap';config.blobs.forEach(function(b){var blob=document.createElement('div'),classes='ambient-blob ambient-blob--'+b.color+' ambient-blob--drift-'+b.drift;if(b.sm)classes+=' ambient-blob--sm';blob.className=classes;blob.style.top=b.top;blob.style.left=b.left;wrap.appendChild(blob);});section.insertBefore(wrap,section.firstChild);});
-    var glassTargets=['.hero-card','.p-card','.branch','.g-item','.review-card'];glassTargets.forEach(function(sel){$$(sel).forEach(function(card){card.classList.add('glass-card');});});
-}
-
-// ══════════════════════════════════════
-// 3D TILT
-// ══════════════════════════════════════
-
-function initTilt(){
-    var isTouch='ontouchstart' in window&&!window.matchMedia('(pointer: fine)').matches;if(isTouch)return;
-    var cards=$$('.branch, .p-card');if(!cards.length)return;
-    cards.forEach(function(card){
-        card.classList.add('tilt-card');
-        card.addEventListener('mousemove',(function(){var pending=false;return function(e){if(pending)return;pending=true;requestAnimationFrame(function(){var rect=card.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,centerX=rect.width/2,centerY=rect.height/2,max=parseFloat(getComputedStyle(card).getPropertyValue('--tilt-max'))||5,rotateX=((centerY-y)/centerY)*max,rotateY=((x-centerX)/centerX)*max;card.classList.remove('tilt-reset');card.style.setProperty('--tilt-x',rotateX.toFixed(2)+'deg');card.style.setProperty('--tilt-y',rotateY.toFixed(2)+'deg');pending=false;});};})());
-        card.addEventListener('mouseleave',function(){card.classList.add('tilt-reset');card.style.setProperty('--tilt-x','0deg');card.style.setProperty('--tilt-y','0deg');});
-    });
-}
-
-// ══════════════════════════════════════
-// ACTIVE NAV HIGHLIGHT
-// ══════════════════════════════════════
-
+// NAVIGATION
 function initNavHighlight(){
     var navLinks=$$('.nav a:not(.btn)');if(!navLinks.length||!('IntersectionObserver' in window))return;
     var sectionMap=[];navLinks.forEach(function(link){var href=link.getAttribute('href');if(!href)return;var hash=href.indexOf('#')!==-1?href.substring(href.indexOf('#')):null;if(!hash)return;var section=$(hash);if(section)sectionMap.push({link:link,section:section});});
@@ -341,6 +388,7 @@ function initNavHighlight(){
     var currentActive=null,observer=new IntersectionObserver(function(entries){
         var visible=[];entries.forEach(function(entry){var match=null;for(var i=0;i<sectionMap.length;i++){if(sectionMap[i].section===entry.target){match=sectionMap[i];break;}}if(match){match._ratio=entry.intersectionRatio;match._intersecting=entry.isIntersecting;}});
         var best=null,bestRatio=0;sectionMap.forEach(function(item){if(item._intersecting&&item._ratio>bestRatio){bestRatio=item._ratio;best=item;}});
+        if(!best && currentActive){currentActive.classList.remove('nav-active');currentActive=null;}
         if(best&&best.link!==currentActive){navLinks.forEach(function(l){l.classList.remove('nav-active');});best.link.classList.add('nav-active');currentActive=best.link;}
     },{threshold:[0,0.1,0.2,0.3,0.4,0.5],rootMargin:'-80px 0px -30% 0px'});
     sectionMap.forEach(function(item){item._ratio=0;item._intersecting=false;observer.observe(item.section);});
@@ -382,7 +430,7 @@ var calcCtaSheet=$('#calcCtaSheet');if(calcCtaSheet)calcCtaSheet.addEventListene
   var fmt=function(n){return n>=1000000?(n/1000000).toFixed(1).replace('.',',')+' млн ₽':n.toLocaleString('ru-RU')+' ₽';};
   var update=function(){
     var dailyLoss=parseInt(fleetSelect.value,10),days=parseInt(daysRange.value,10),ourDays=12,serviceCost=costMap[dailyLoss]||40000,totalLoss=dailyLoss*days,ourLoss=dailyLoss*ourDays,saved=totalLoss-ourLoss-serviceCost;
-    daysDisplay.textContent=days+' '+(days===1?'день':days<5?'дня':'дней');
+    daysDisplay.textContent=days+' '+(new Intl.PluralRules('ru').select(days)==='one'?'день':new Intl.PluralRules('ru').select(days)==='few'?'дня':'дней');
     lossEl.textContent=fmt(totalLoss); costEl.textContent='от '+fmt(serviceCost); saveEl.textContent=saved>0?fmt(saved):'0 ₽';
     if(ourDaysEl)ourDaysEl.textContent=ourDays+' дней';
     if(saveInline)saveInline.textContent=saved>0?fmt(saved):'0 ₽';
@@ -406,7 +454,16 @@ var calcCtaSheet=$('#calcCtaSheet');if(calcCtaSheet)calcCtaSheet.addEventListene
 // INIT
 // ══════════════════════════════════════
 
-function init(){applyConfig();initReveal();initOnlineStatus();renderCohorts();renderSeasonTimer();calculateFromChips();initGlow();initCounters();initAmbientBlobs();initTilt();initNavHighlight();initRipple();setInterval(function(){var box=$('#seasonBox');if(!box)return;renderSeasonTimer();},60000);}
+function init(){
+    applyConfig();
+    initReveal();
+    initOnlineStatus();
+    initNavHighlight();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        initGlow();
+        initRipple();
+    }
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.addEventListener('load',revealVisibleFallback);
 
@@ -428,17 +485,13 @@ function applyConfig(){
         if(el.textContent.trim().startsWith('+'))el.textContent=phoneDisplay;
     });
 
-    // Email — защита от скрейперов
+    // Email
     $$('a[href^="mailto:"]').forEach(function(el){
-        var parts=c.email.split('@');
-        el.removeAttribute('href');
-        el.dataset.u=parts[0];
-        el.dataset.d=parts[1];
+
+        el.href='mailto:'+c.email;
         el.style.cursor='pointer';
         if(el.textContent.includes('@'))el.textContent=c.email;
-        el.addEventListener('click',function(){
-            window.location.href='mailto:'+el.dataset.u+'@'+el.dataset.d;
-        });
+
     });
 
     // WhatsApp
