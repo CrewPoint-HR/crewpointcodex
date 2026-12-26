@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 160" fill="#edc379">
+  <title>Эмблема CrewPoint</title>
+  <defs>
+    <linearGradient id="gold" x1=".16" y1="0" x2=".62" y2="1">
+      <stop stop-color="#ffe4a9"/><stop offset=".47" stop-color="#f8ce81"/><stop offset="1" stop-color="#e4a957"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8)" fill="url(#gold)">
+    <path d="M76 0 84.4 25.6 108 34 84.4 42.4 76 68 67.6 42.4 44 34 67.6 25.6Z"/>
+    <path d="M76 84 87 52 116 48 112 64 85 65V90C85 112 116 113 126 83L110 88 140 55 149 98 138 89C128 125 101 118 76 151 51 118 24 125 14 89L3 98 12 55 42 88 26 83C36 113 67 112 67 90V65L40 64 36 48 65 52Z"/>
+    <path d="M-8 133C8 107 40 124 64 154 36 137 20 123-8 133ZM160 133C144 107 112 124 88 154 116 137 132 123 160 133Z"/>
+  </g>
+</svg>

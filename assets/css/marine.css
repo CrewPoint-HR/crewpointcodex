@@ -26,9 +26,9 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
 .header .nav a:not(.btn):hover,.header .nav a.nav-active{color:var(--gold-light)}
 .header .nav a:not(.btn):after{height:1px}
 .header .nav a:not(.btn):hover:after{width:100%;opacity:1}
-.header .logo,.footer .logo{width:auto;gap:8px;display:inline-flex;align-items:center;justify-content:flex-start;margin-left:-7px}
-.header .logo-icon,.footer .logo-icon{width:clamp(65px,5.6vw,89px);height:auto;position:static;transform:none}
-.header .logo-name,.footer .logo-name{width:clamp(159px,13.4vw,202px);height:auto;filter:brightness(1.13)}
+.header .logo,.footer .logo{width:auto;gap:clamp(10px,.87vw,14px);display:inline-flex;align-items:center;justify-content:flex-start}
+.header .logo-icon,.footer .logo-icon{width:clamp(47px,4.1vw,64px);height:auto;position:static;transform:none}
+.header .logo-name,.footer .logo-name{width:clamp(172px,14.4vw,222px);height:auto}
 .header .logo:hover .logo-icon{transform:none!important;filter:drop-shadow(0 0 12px #f4c57c59)}
 .header.scrolled .logo{transform:scale(.92);transform-origin:left center}
 .logo{transition:transform .35s ease}
@@ -165,9 +165,9 @@ summary::-webkit-details-marker{display:none}
 }
 @media(max-width:620px){
   :root{--bar:66px}
-  .header .logo-icon,.footer .logo-icon{width:62px}
-  .header .logo-name,.footer .logo-name{width:152px}
-  .header .logo,.footer .logo{gap:4px}
+  .header .logo-icon,.footer .logo-icon{width:44px}
+  .header .logo-name,.footer .logo-name{width:clamp(150px,43vw,168px)}
+  .header .logo,.footer .logo{gap:9px}
   .pitch{padding:36px 0 242px}
   .pitch h1{font-size:clamp(34px,10.75vw,57px);line-height:1.08;margin:17px 0}
   .pitch p{font-size:15px;line-height:1.55;max-width:94%;text-shadow:0 2px 6px #030e1d}
