@@ -23,6 +23,7 @@
 <link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css">
+<link rel="stylesheet" href="assets/css/owners.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Подбор морских специалистов рядового состава для судовладельцев и судоходных компаний. Закрываем вакансии за 10–14 дней.","url":"https://crewpoint-hr.github.io/for-owners.html","telephone":"+79522228327","email":"crewpoint_job@mail.ru","serviceType":["Подбор морского персонала","Оформление морских документов","Рекрутинг моряков"],"areaServed":{"@type":"Country","name":"Russia"},"priceRange":"от 20000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79522228327"]}</script>
 </head>
@@ -41,181 +42,326 @@
   <symbol id="building" viewBox="0 0 24 24"><path d="M2 21h20M4 21V5l10-3v19m0-14 6 2v12M8 8h2m-2 4h2m-2 4h2m7-3h.1M17 17h.1"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.6"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 9 3v6q0 7-9 11Q3 18 3 11V5zM8 11l3 3 5-5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
 </svg>
 
 
 <header class="header" id="header">
 <div class="container">
 <a href="index.html" class="logo" aria-label="CrewPoint — на главную"><img src="assets/images/logo-anchor.png" alt="" class="logo-icon" width="54" height="54"><img src="assets/images/logo-text.png" alt="CrewPoint" class="logo-name" height="28"></a>
-<nav class="nav"><a href="#pain">Задачи</a><a href="#how-it-works">Процесс</a><a href="#services">Услуги</a><a href="#tariffs">Тарифы</a><a href="#guarantees">Гарантии</a><a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg btn--sm tg-pulse">Написать в Telegram</a></nav>
+<nav class="nav"><a href="#fleet">Флот</a><a href="#candidates">Анкеты</a><a href="#how-it-works">Проверка</a><a href="#calculator">Калькулятор</a><a href="#tariffs">Тарифы</a><a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg btn--sm tg-pulse">Написать в Telegram</a></nav>
 <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 </div>
 </header>
-<div class="mobile-menu" id="mobileMenu"><a href="index.html">Главная</a><a href="#pain">Задачи</a><a href="#how-it-works">Процесс</a><a href="#services">Услуги</a><a href="#tariffs">Тарифы</a><a href="#guarantees">Гарантии</a><a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg">Написать в Telegram</a></div>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html">Морякам</a><a href="#fleet">Флот</a><a href="#candidates">Анкеты</a><a href="#how-it-works">Проверка</a><a href="#calculator">Калькулятор</a><a href="#tariffs">Тарифы</a><a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg">Написать в Telegram</a></div>
 
 <main>
-<section class="owner-hero">
-<div class="fleet-scene" aria-hidden="true"></div>
-<div class="container">
-<div class="owner-hero-grid">
-<div class="reveal">
-<span class="label">Судовладельцам</span>
-<h1>Подбор экипажа<br><span class="sunlit">за 10–14 дней</span></h1>
-<p class="owner-hero-sub">Подберём моряков рядового состава, проверим документы и согласуем посадку. Оплата после выхода моряка на борт.</p>
-<div class="owner-hero-btns"><a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg btn--lg tg-pulse"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.93 6.89l-1.678 7.91c-.126.558-.454.694-.92.432l-2.54-1.873-1.226 1.18c-.135.136-.25.25-.512.25l.183-2.587 4.716-4.26c.205-.183-.045-.284-.317-.1L8.17 14.664l-2.5-.78c-.544-.17-.554-.544.114-.804l9.745-3.758c.452-.165.848.11.4 1.567z"/></svg>Написать в Telegram</a><a href="#calculator" class="btn btn--outline btn--lg">Рассчитать стоимость</a></div>
-<div class="owner-hero-trust"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Оплата после посадки &nbsp;·&nbsp; <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Гарантия замены 14 дней &nbsp;·&nbsp; <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> По договору</div>
-</div>
-<div class="reveal reveal-d2">
-<div class="kpi-panel glass-card">
-<div class="kpi-panel-header"><span class="kpi-panel-title">База CrewPoint</span><span class="kpi-live"><span class="kpi-live-dot"></span>Актуально</span></div>
-<div class="kpi-grid-inner">
-<div class="kpi-card kpi-card--gold"><div class="kpi-card-val">500+</div><div class="kpi-card-label">Моряков в базе</div><div class="kpi-card-sub">Рядовой состав · Все документы</div></div>
-<div class="kpi-card kpi-card--blue"><div class="kpi-card-val">10–14</div><div class="kpi-card-label">Дней — стандарт</div><div class="kpi-card-sub">Срочно — до 7 дней</div></div>
-<div class="kpi-card kpi-card--green"><div class="kpi-card-val">14 дн</div><div class="kpi-card-label">Гарантия замены</div><div class="kpi-card-sub">Прописана в договоре</div></div>
-<div class="kpi-card kpi-card--orange"><div class="kpi-card-val">4+</div><div class="kpi-card-label">Типа флота</div><div class="kpi-card-sub">Один партнёр для всех</div></div>
-</div>
-<div class="kpi-divider"></div>
-<div class="kpi-bottom"><span class="kpi-bottom-label">Оплата по итогу посадки</span><span class="kpi-bottom-val">от 20 000 ₽</span></div>
-</div>
-</div>
-</div>
-</div>
+<section class="bridge" aria-labelledby="crew-head">
+  <div class="bridge-scene" aria-hidden="true">
+    <img src="assets/images/offshore.webp" width="1860" height="846" fetchpriority="high" alt="">
+  </div>
+  <div class="container bridge-grid">
+    <div class="bridge-intro">
+      <span class="label">Судовладельцам</span>
+      <h1 id="crew-head">Подбор экипажа<br><span class="sunlit">за 10–14 дней</span></h1>
+      <p>Подберём моряков рядового состава, проверим документы и согласуем посадку на ваше судно.</p>
+      <button class="film-link" type="button" aria-haspopup="dialog" id="watchFilm"><span><svg class="symbol" aria-hidden="true"><use href="#play"/></svg></span>Смотреть видео <small>00:16</small></button>
+    </div>
+    <div id="form">
+      <form class="brief" id="request">
+        <h2><svg class="symbol" aria-hidden="true"><use href="#crew"/></svg> Заявка на подбор</h2>
+        <div class="o-field">
+          <label for="vesselType">Тип флота</label>
+          <select id="vesselType" aria-label="Тип флота">
+            <option value="fish" data-fee="20000" data-loss="100000">Рыбопромысловый</option>
+            <option value="crab" data-fee="40000" data-loss="200000">Краболовный</option>
+            <option value="tanker" data-fee="30000" data-loss="150000">Танкеры и перегрузчики</option>
+            <option value="world" data-fee="300" data-loss="300000" data-usd>Международный</option>
+          </select>
+        </div>
+        <div class="o-field">
+          <label for="rating">Должность</label>
+          <select id="rating" aria-label="Должность">
+            <option>Матрос</option><option>Вахтенный матрос</option><option>Моторист</option><option>Матрос-обработчик</option><option>Другая должность</option>
+          </select>
+        </div>
+        <div class="brief-row">
+          <div class="o-field">
+            <label for="berths">Человек</label>
+            <div class="counter">
+              <button type="button" aria-label="Уменьшить количество" data-step="-1"><svg class="symbol" aria-hidden="true"><use href="#minus"/></svg></button>
+              <input type="number" id="berths" min="1" max="999" value="1" inputmode="numeric" required>
+              <button type="button" aria-label="Увеличить количество" data-step="1"><svg class="symbol" aria-hidden="true"><use href="#plus"/></svg></button>
+            </div>
+          </div>
+          <div class="o-field">
+            <label for="boarding">Дата посадки</label>
+            <div class="sailing-date">
+              <input type="date" id="boarding" aria-describedby="dateAdvice">
+              <span aria-hidden="true" id="dateText">Уточним</span><svg class="symbol" aria-hidden="true"><use href="#calendar"/></svg>
+            </div>
+          </div>
+        </div>
+        <label class="expedite">
+          <input type="checkbox" id="urgent" role="switch"><span></span>Срочно, до 7 дней <small>+30%</small>
+        </label>
+        <p id="dateAdvice" hidden></p>
+        <div class="brief-total">Стоимость подбора <output id="estimate" for="vesselType berths urgent" aria-live="polite">от 20 000 ₽</output></div>
+        <button class="btn btn--gold" disabled type="submit" aria-haspopup="dialog">Подготовить заявку <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <noscript><p>Для расчёта включите JavaScript или <a href="https://t.me/DXLR24">напишите нам в Telegram</a>.</p></noscript>
+      </form>
+    </div>
+  </div>
+  <ul class="container commitments" id="advantages">
+    <li><svg class="symbol" aria-hidden="true"><use href="#crew"/></svg><div><b>500+ моряков</b>в базе CrewPoint</div></li>
+    <li><svg class="symbol" aria-hidden="true"><use href="#clock"/></svg><div><b>До 2 часов</b>на ответ по заявке</div></li>
+    <li><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg><div><b>После посадки</b>оплата за подбор</div></li>
+    <li><svg class="symbol" aria-hidden="true"><use href="#shield"/></svg><div><b>14 дней</b>гарантия замены</div></li>
+  </ul>
 </section>
-
-<section class="section bg-navy" id="calculator">
-<div class="container">
-<div class="reveal text-center" style="margin-bottom:48px"><span class="label">Считаем вместе</span><h2 class="title">Сколько стоит <span class="accent">пустая вакансия?</span></h2><p class="subtitle">Введите параметры — покажем реальные потери и сколько вы сэкономите с CrewPoint</p></div>
-<div class="calc-wrap reveal">
-<div class="calc-header"><div class="calc-title">Калькулятор стоимости простоя</div><div class="calc-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Интерактивный расчёт</div></div>
-<div class="calc-fields">
-<div class="calc-field"><label for="calcFleet">Тип флота и потери за день</label><select id="calcFleet" aria-label="Тип флота и потери за день"><option value="100000">Рыбопромысловый (~100 000 ₽/день)</option><option value="200000" selected>Краболовный (~200 000 ₽/день)</option><option value="150000">Танкерный (~150 000 ₽/день)</option><option value="300000">Международный (~300 000 ₽/день)</option></select></div>
-<div class="calc-field"><label>Дней простоя / поиска: <span class="calc-days-display" id="calcDaysDisplay">30 дней</span></label><input type="range" id="calcDays" min="7" max="90" value="30" step="1"></div>
-</div>
-<div class="calc-result-grid" id="calcResults">
-<div class="calc-result-card calc-result-card--loss"><div class="calc-result-label calc-result-label--loss">Потери при самостоятельном поиске</div><span class="calc-result-val calc-result-val--loss" id="calcLoss">6 000 000 ₽</span><div class="calc-result-sub">за 30 дней простоя</div></div>
-<div class="calc-result-card calc-result-card--cost"><div class="calc-result-label calc-result-label--cost">Стоимость CrewPoint</div><span class="calc-result-val calc-result-val--cost" id="calcCost">от 40 000 ₽</span><div class="calc-result-sub">оплата после посадки</div></div>
-<div class="calc-result-card calc-result-card--save"><div class="calc-result-label calc-result-label--save">Ваша экономия</div><span class="calc-result-val calc-result-val--save" id="calcSave">5 960 000 ₽</span><div class="calc-result-sub">разница в вашу пользу</div></div>
-</div>
-<div class="calc-cta"><p>При закрытии вакансии за <strong id="calcOurDays">12 дней</strong> вы сэкономите <strong id="calcSaveInline" class="text-green">5 960 000 ₽</strong> — а наши услуги обойдутся в <strong id="calcCostInline" class="text-gold">от 40 000 ₽</strong>. <a href="https://t.me/DXLR24" target="_blank" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px;margin-left:6px">Обсудить вакансию в Telegram &rarr;</a></p></div>
-</div>
-</div>
+<section class="section flotilla" id="fleet">
+  <div class="container">
+    <div class="o-head reveal">
+      <div><span class="label">Направления</span><h2 class="title">Типы <span class="sunlit">флота</span></h2></div>
+      <div class="rail-nav">
+        <button type="button" aria-controls="vessels" aria-label="Предыдущий тип флота" disabled><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button type="button" aria-controls="vessels" aria-label="Следующий тип флота"><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div class="vessel-rail" id="vessels" role="region" aria-label="Типы флота" tabindex="0">
+      <article class="vessel">
+        <img src="assets/images/fleet-0.webp" width="758" height="502" alt="" loading="lazy">
+        <div>
+          <h3>Рыбопромысловый</h3>
+          <p>Матросы, мотористы, обработчики</p>
+          <a class="text-link" href="#request" data-fleet="fish" aria-label="Выбрать флот — Рыбопромысловый">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="vessel">
+        <img src="assets/images/fleet-1.webp" width="758" height="502" alt="" loading="lazy">
+        <div>
+          <h3>Краболовный</h3>
+          <p>Матросы, матросы-обработчики</p>
+          <a class="text-link" href="#request" data-fleet="crab" aria-label="Выбрать флот — Краболовный">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="vessel">
+        <img src="assets/images/fleet-2.webp" width="758" height="502" alt="" loading="lazy">
+        <div>
+          <h3>Танкеры и перегрузчики</h3>
+          <p>Мотористы, вахтенные матросы</p>
+          <a class="text-link" href="#request" data-fleet="tanker" aria-label="Выбрать флот — Танкеры и перегрузчики">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="vessel">
+        <img src="assets/images/fleet-3.webp" width="758" height="502" alt="" loading="lazy">
+        <div>
+          <h3>Международный</h3>
+          <p>Вахтенные матросы, мотористы</p>
+          <a class="text-link" href="#request" data-fleet="world" aria-label="Выбрать флот — Международный">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
 </section>
-
-<section class="section bg-dark" id="pain">
-<div class="container">
-<div class="reveal text-center"><span class="label">Знакомо?</span><h2 class="title">С чем сталкиваются <span class="accent">судовладельцы</span></h2><p class="subtitle">Каждая из этих проблем — это деньги. Мы решаем все пять.</p></div>
-<div class="pain-grid reveal">
-<div class="pain-card"><div class="pain-x">✕</div><div><h4>Срочная вакансия — кандидатов нет</h4><p>Судно простаивает, рейс срывается. Поиск моряка «с нуля» занимает недели, а потери считаются каждый день.</p></div></div>
-<div class="pain-card"><div class="pain-x">✕</div><div><h4>Кандидат без документов или с просроченными</h4><p>Переоформление — ещё 2–3 месяца. Выход в рейс откладывается, виза горит, план срывается.</p></div></div>
-<div class="pain-card"><div class="pain-x">✕</div><div><h4>Моряк ушёл в первую неделю — и всё сначала</h4><p>Нет проверки мотивации и рекомендаций. Текучка съедает бюджет и время снова и снова.</p></div></div>
-<div class="pain-card"><div class="pain-x">✕</div><div><h4>Агентство взяло предоплату и пропало</h4><p>Или прислали неподходящих, а деньги уже заплачены. Ни гарантий, ни ответственности, ни договора.</p></div></div>
-<div class="pain-card" style="grid-column:1/-1"><div class="pain-x">✕</div><div><h4>Для каждого типа флота — разное агентство</h4><p>Рыболовный — одно, краболовы — другое, танкеры — третье. Каждый раз объяснять требования заново. Нет единого партнёра, нет единых стандартов.</p></div></div>
-</div>
-</div>
+<section class="section roster" id="candidates">
+  <div class="container">
+    <div class="o-head reveal">
+      <div><span class="label">Рядовой состав</span><h2 class="title">Примеры <span class="sunlit">анкет</span></h2></div>
+      <p>Данные условные, портреты созданы ИИ. По вашей заявке менеджер уточнит, кто из моряков свободен к дате посадки.</p>
+    </div>
+    <div class="crew-grid">
+      <article class="crew-profile">
+        <div class="portrait"><img src="assets/images/profile-0.webp" alt="" width="550" height="550" loading="lazy"><span>Пример 01</span></div>
+        <div>
+          <h3>Матрос</h3>
+          <dl><div><dt>Тип судна</dt><dd>Траулер</dd></div><div><dt>Стаж</dt><dd>6 лет</dd></div><div><dt>Готовность</dt><dd>Через 5 дней</dd></div></dl>
+          <details><summary>Навыки</summary><p>Вахта на палубе, швартовные операции и работа с тралом.</p></details>
+          <a class="text-link" href="#request" data-fleet="fish" data-role="Матрос" aria-label="Запросить специалиста — Матрос">Запросить подбор <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="crew-profile">
+        <div class="portrait"><img src="assets/images/profile-1.webp" alt="" width="550" height="550" loading="lazy"><span>Пример 02</span></div>
+        <div>
+          <h3>Моторист</h3>
+          <dl><div><dt>Тип судна</dt><dd>Танкер</dd></div><div><dt>Стаж</dt><dd>12 лет</dd></div><div><dt>Готовность</dt><dd>Через 2 недели</dd></div></dl>
+          <details><summary>Навыки</summary><p>Машинная вахта, обслуживание дизелей и вспомогательных механизмов.</p></details>
+          <a class="text-link" href="#request" data-fleet="tanker" data-role="Моторист" aria-label="Запросить специалиста — Моторист">Запросить подбор <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="crew-profile">
+        <div class="portrait"><img src="assets/images/profile-2.webp" alt="" width="550" height="550" loading="lazy"><span>Пример 03</span></div>
+        <div>
+          <h3>Вахтенный матрос</h3>
+          <dl><div><dt>Тип судна</dt><dd>Контейнеровоз</dd></div><div><dt>Стаж</dt><dd>3 года</dd></div><div><dt>Готовность</dt><dd>Через 10 дней</dd></div></dl>
+          <details><summary>Навыки</summary><p>Ходовая вахта, работа на руле и швартовка. Английский для работы в смешанном экипаже.</p></details>
+          <a class="text-link" href="#request" data-fleet="world" data-role="Вахтенный матрос" aria-label="Запросить специалиста — Вахтенный матрос">Запросить подбор <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="crew-profile">
+        <div class="portrait"><img src="assets/images/profile-3.webp" alt="" width="550" height="550" loading="lazy"><span>Пример 04</span></div>
+        <div>
+          <h3>Матрос-обработчик</h3>
+          <dl><div><dt>Тип судна</dt><dd>Краболов</dd></div><div><dt>Стаж</dt><dd>8 лет</dd></div><div><dt>Готовность</dt><dd>Через неделю</dd></div></dl>
+          <details><summary>Навыки</summary><p>Постановка и выборка ловушек, сортировка и обработка улова.</p></details>
+          <a class="text-link" href="#request" data-fleet="crab" data-role="Матрос-обработчик" aria-label="Запросить специалиста — Матрос-обработчик">Запросить подбор <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
 </section>
-
-<section class="section bg-navy" id="how-it-works">
-<div class="container">
-<div class="reveal text-center"><span class="label">Процесс</span><h2 class="title">От заявки до <span class="accent">моряка на борту</span></h2><p class="subtitle">Прозрачный процесс — знаете, что происходит на каждом шаге</p></div>
-<div class="timeline reveal">
-<div class="tl-step tl-step--odd"><div class="tl-node"><div class="tl-dot tl-dot--1">01</div><div class="tl-time">День 1</div></div><div class="tl-left"><div class="tl-card"><h4>Принимаем заявку</h4><p>Вы оставляете заявку или пишете в Telegram. Мы перезваниваем в течение 2 часов. Уточняем требования: тип флота, должность, сроки, особые пожелания.</p><span class="tl-tag tl-tag--blue">Бесплатно</span></div></div><div class="tl-right"></div></div>
-<div class="tl-step tl-step--even"><div class="tl-node"><div class="tl-dot tl-dot--2">02</div><div class="tl-time">День 2–3</div></div><div class="tl-right"><div class="tl-card"><h4>Подбор из базы</h4><p>Ищем по собственной базе 500+ моряков, которые прошли через нашу платформу. Проверяем документы, квалификацию и рекомендаций с предыдущих рейсов.</p><span class="tl-tag tl-tag--gold">База 500+ моряков</span></div></div><div class="tl-left"></div></div>
-<div class="tl-step tl-step--odd"><div class="tl-node"><div class="tl-dot tl-dot--3">03</div><div class="tl-time">День 3–5</div></div><div class="tl-left"><div class="tl-card"><h4>Представляем кандидатов</h4><p>Отправляем вам 2–3 проверенных кандидата с резюме, фото документов и краткой характеристикой. Организуем собеседование удобным способом.</p><span class="tl-tag tl-tag--purple">Резюме + документы</span></div></div><div class="tl-right"></div></div>
-<div class="tl-step tl-step--even"><div class="tl-node"><div class="tl-dot tl-dot--4">04</div><div class="tl-time">День 7–10</div></div><div class="tl-right"><div class="tl-card"><h4>Документы и логистика</h4><p>Если нужно — организуем оформление недостающих документов: STCW, УЛМ, мореходная книжка. Контролируем сроки, проверяем комплектность, отправляем курьером в нужный порт.</p><span class="tl-tag tl-tag--cyan">14 дней вместо 5 месяцев</span></div></div><div class="tl-left"></div></div>
-<div class="tl-step tl-step--odd"><div class="tl-node"><div class="tl-dot tl-dot--5">05</div><div class="tl-time">День 10–14</div></div><div class="tl-left"><div class="tl-card"><h4>Моряк на борту. Оплата.</h4><p>Моряк садится на судно — вы оплачиваете услугу. Не раньше. Гарантия замены действует 14 дней: если кандидат не подошёл — заменим бесплатно.</p><span class="tl-tag tl-tag--green">Оплата по факту посадки</span></div></div><div class="tl-right"></div></div>
-</div>
-</div>
+<section class="section verification" id="how-it-works">
+  <div class="container">
+    <div class="o-head reveal">
+      <div><span class="label">Как мы работаем</span><h2 class="title">От проверки <span class="sunlit">до посадки</span></h2></div>
+      <p>Сначала согласуем должность, порт и дату выхода. Затем проверим каждого кандидата и передадим вам анкеты для собеседования.</p>
+    </div>
+    <div class="verification-grid" id="pain">
+      <div class="stages">
+        <button type="button" aria-pressed="true" aria-controls="checkItems" data-period="День 1–2" data-items="Удостоверение личности моряка|Мореходная книжка|Срок действия свидетельств ПДНВ (STCW)">
+          <span>01</span><span><b>Документы моряка</b><small>Сверяем комплект документов и сроки действия по реестрам. Если чего-то не хватает, согласуем оформление.</small></span><svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="checkItems" data-period="День 2–3" data-items="Стаж в нужной должности|Типы судов и оборудование|Рекомендации из предыдущих рейсов">
+          <span>02</span><span><b>Опыт и квалификация</b><small>Сопоставляем предыдущие рейсы с условиями вакансии. Уточняем навыки и запрашиваем рекомендации.</small></span><svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="checkItems" data-period="День 3–5" data-items="Резюме и копии документов|Условия контракта и срок рейса|Готовность к дате посадки">
+          <span>03</span><span><b>Собеседование</b><small>Передаём вам две или три анкеты. Организуем разговор с кандидатами, а вы выбираете специалиста.</small></span><svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="checkItems" data-period="День 7–14" data-items="Порт, время и маршрут до судна|Оригиналы документов перед выездом|Подтверждение посадки от судовладельца">
+          <span>04</span><span><b>Выход на борт</b><small>Согласуем логистику, проверяем комплектность документов и получаем подтверждение посадки.</small></span><svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+      </div>
+      <div class="checklist" aria-live="polite" aria-atomic="true">
+        <div class="paper-top"><svg class="symbol" aria-hidden="true"><use href="#document"/></svg> <span>Лист проверки</span><b id="stageNumber">01 / 04</b></div>
+        <h3 id="stageTitle">Документы моряка</h3>
+        <ul id="checkItems">
+          <li>Удостоверение личности моряка</li><li>Мореходная книжка</li><li>Срок действия свидетельств ПДНВ (STCW)</li>
+        </ul>
+        <div class="paper-foot"><svg class="symbol" aria-hidden="true"><use href="#wheel"/></svg> <span>CrewPoint</span><span id="stagePeriod">День 1–2</span></div>
+      </div>
+    </div>
+  </div>
 </section>
-
-<section class="section bg-dark" id="advantages">
-<div class="container">
-<div class="reveal text-center"><span class="label">Почему CrewPoint</span><h2 class="title">Не агентство — <span class="accent">технологичный партнёр</span></h2><p class="subtitle">У нас нет офиса аренды в порту и менеджеров «на окладе». Только платформа, база и результат.</p></div>
-<div class="guarantee-grid reveal" style="margin-top:56px">
-<div class="g-item glass-card"><div class="g-check">&#10003;</div><div><h4>Собственная база — не биржа труда</h4><p>500+ моряков, которые прошли через нашу программу подготовки. Мы знаем каждого — характеристики, рекомендации, готовность к выходу.</p></div></div>
-<div class="g-item glass-card"><div class="g-check">&#10003;</div><div><h4>Закрываем вакансию за 10–14 дней</h4><p>Стандартный срок — 14 дней. Срочный подбор — до 7. Без простоев флота и срывов рейсов.</p></div></div>
-<div class="g-item glass-card"><div class="g-check">&#10003;</div><div><h4>Документы в порядке до посадки</h4><p>УЛМ, STCW, мореходная книжка — всё проверено. Если чего-то не хватает — организуем оформление за 14 дней.</p></div></div>
-<div class="g-item glass-card"><div class="g-check">&#10003;</div><div><h4>Один партнёр — все типы флота</h4><p>Рыбопромысловый, краболовный, танкерный, перегрузчики, международный. Один контакт, одни стандарты.</p></div></div>
-<div class="g-item glass-card"><div class="g-check">&#10003;</div><div><h4>Оплата после посадки на судно</h4><p>Основная оплата — только когда моряк сел на борт. Никакой предоплаты за обещания.</p></div></div>
-<div class="g-item glass-card"><div class="g-check">&#10003;</div><div><h4>Гарантия замены 14 дней в договоре</h4><p>Если моряк не подошёл в первые 14 дней рейса — предоставим замену за наш счёт. Это обязательство, не обещание.</p></div></div>
-</div>
-</div>
+<section class="section downtime" id="calculator">
+  <div class="container">
+    <div class="o-head reveal">
+      <div><span class="label">Калькулятор простоя</span><h2 class="title">Сколько стоит <span class="sunlit">простой</span></h2></div>
+      <p>Укажите, сколько стоит день простоя и за сколько дней вы найдёте моряка сами. К расходам с CrewPoint добавим стоимость подбора.</p>
+    </div>
+    <div class="comparison">
+      <div class="scenario">
+        <div class="o-field">
+          <label for="costFleet">Тип флота</label>
+          <select id="costFleet" aria-label="Тип флота для расчёта"></select>
+        </div>
+        <div class="o-field">
+          <label for="dailyCost">Потери за сутки, ₽</label>
+          <input type="number" id="dailyCost" inputmode="numeric" min="0" max="1000000000" step="1" required value="100000">
+        </div>
+        <div class="o-field" id="exchange" hidden>
+          <label for="rate">Ваш курс доллара, ₽ за 1 $</label>
+          <input type="number" id="rate" inputmode="decimal" min="0.0001" max="100000" step="0.0001" placeholder="Введите курс для сравнения">
+        </div>
+        <div class="days-field">
+          <label for="ownDays">Самостоятельно <output id="ownTerm" for="ownDays">30 дней</output></label>
+          <input id="ownDays" type="range" min="0" max="90" value="30">
+        </div>
+        <div class="days-field">
+          <label for="agencyDays">С CrewPoint <output id="agencyTerm" for="agencyDays">12 дней</output></label>
+          <input id="agencyDays" type="range" min="10" max="14" value="12">
+        </div>
+        <div class="current-order"><span id="countLabel"></span><a class="text-link" href="#request">Изменить заявку <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      </div>
+      <div class="cost-result">
+        <div class="cost-line"><span>Самостоятельно</span><strong id="ownTotal"></strong></div>
+        <div class="cost-bar" aria-hidden="true"><i id="ownBar"></i></div>
+        <div class="cost-line"><span>С CrewPoint</span><strong id="agencyTotal"></strong></div>
+        <div class="cost-bar" aria-hidden="true"><i id="agencyBar"></i></div>
+        <p id="costDetails"></p>
+        <div class="difference" aria-live="polite" aria-atomic="true">
+          <span id="balanceLabel"></span>
+          <strong id="balance"></strong>
+        </div>
+        <a class="btn btn--gold" href="#request">К заявке на подбор <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <p class="o-note">Расчёт для одного судна, которое простаивает всё время поиска. Потери за сутки приведены для примера. Используем минимальный тариф без скидок и дополнительных услуг.</p>
+  </div>
 </section>
-
-<section class="section bg-navy" id="services">
-<div class="container">
-<div class="reveal text-center"><span class="label">Услуги</span><h2 class="title">Три формата работы — <span class="accent">под вашу задачу</span></h2><p class="subtitle">От точечного подбора до полного цикла «под ключ»</p></div>
-<div class="career-branches reveal">
-<div class="branch branch--comfort glass-card tilt-card"><span class="branch-badge badge-blue">Базовый</span><h3>Подбор рядового состава</h3><p class="b-desc">Подбор матросов, мотористов и рядового состава. Проверка документов, квалификации и рекомендаций.</p><ul class="branch-features"><li><span class="ck">&#10003;</span> Поиск по базе 500+ проверенных моряков</li><li><span class="ck">&#10003;</span> Проверка документов и квалификации</li><li><span class="ck">&#10003;</span> Рекомендации с предыдущих рейсов</li><li><span class="ck">&#10003;</span> Организация собеседований</li><li><span class="ck">&#10003;</span> Гарантия замены 14 дней</li><li><span class="ck">&#10003;</span> Оплата после посадки</li></ul><div class="branch-price">от <strong>20 000 ₽</strong> / вакансия</div></div>
-<div class="branch branch--capital glass-card tilt-card"><span class="branch-badge badge-orange">Документы</span><h3>Документы под ключ</h3><p class="b-desc">Кандидат подходит, но нет части документов? Организуем оформление и сопровождение под конкретную задачу — без хождения по инстанциям.</p><ul class="branch-features"><li><span class="ck">&#10003;</span> Подберём нужный пакет под тип судна и должность</li><li><span class="ck">&#10003;</span> Организуем оформление STCW, УЛМ, мореходной книжки</li><li><span class="ck">&#10003;</span> Проверим соответствие требованиям работодателя</li><li><span class="ck">&#10003;</span> Контролируем сроки и комплектность</li><li><span class="ck">&#10003;</span> Отправим готовые документы в нужный порт</li><li><span class="ck">&#10003;</span> 14 дней вместо 5 месяцев</li></ul><div class="branch-price">Сопровождение от <strong>30 000 ₽</strong><div class="branch-price-note">Полный пакет документов рассчитывается отдельно и стартует от 55 000 ₽ — зависит от того, какие документы уже есть у кандидата.</div></div></div>
-<div class="branch branch--global glass-card tilt-card"><span class="branch-badge badge-cyan">Полный цикл</span><h3>Подбор + Документы</h3><p class="b-desc">От заявки до моряка на борту. Подбор, сопровождение оформления документов, логистика — вы получаете готового специалиста.</p><ul class="branch-features"><li><span class="ck">&#10003;</span> Всё из «Подбор» + «Документы»</li><li><span class="ck">&#10003;</span> Логистика до порта посадки</li><li><span class="ck">&#10003;</span> Подготовка к конкретному типу судна</li><li><span class="ck">&#10003;</span> Персональный менеджер на весь цикл</li><li><span class="ck">&#10003;</span> Расширенная гарантия замены</li><li><span class="ck">&#10003;</span> Оплата частями по этапам</li></ul><div class="branch-price">от <strong>50 000 ₽</strong><div class="branch-price-note">Итоговая стоимость зависит от вакансии, срочности и наличия документов. Точную смету согласуем до начала работы.</div></div></div>
-</div>
-</div>
+<section class="section o-rates" id="tariffs">
+  <div class="container">
+    <div class="o-head reveal">
+      <div><span class="label">Тарифы</span><h2 class="title">Стоимость <span class="sunlit">подбора</span></h2></div>
+      <p>За одну закрытую вакансию. Точную сумму согласуем до начала работы. От пяти моряков в месяц предложим индивидуальные условия.</p>
+    </div>
+    <div class="rate-list">
+      <a href="#request" data-fleet="fish">
+        <span><b>Рыбопромысловый</b><small>Траулеры и промысловые суда</small></span><strong>от 20 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="#request" data-fleet="crab">
+        <span><b>Краболовный</b><small>Камчатка и Дальний Восток</small></span><strong>от 40 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="#request" data-fleet="tanker">
+        <span><b>Танкеры и перегрузчики</b><small>Российские порты</small></span><strong>от 30 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="#request" data-fleet="world">
+        <span><b>Международный</b><small>Суда под иностранным флагом</small></span><strong>от 300 $</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </div>
+    <div class="o-contracts" id="services">
+      <div><h3>Дополнительные услуги</h3>
+        <details><summary>Срочный подбор <b>+30%</b></summary><p>Подбор до 7 дней. Возможность посадки в нужный срок подтвердим после уточнения вакансии.</p></details>
+        <details><summary>Сопровождение оформления <b>от 30 000 ₽</b></summary><p>Уточним комплект документов под должность и тип судна, поможем с оформлением УЛМ, мореходной книжки и свидетельств ПДНВ. Полный пакет документов рассчитывается отдельно, от 55 000 ₽.</p></details>
+        <details><summary>Подбор и документы <b>от 50 000 ₽</b></summary><p>Полный цикл с подбором, оформлением документов и организацией поездки в порт посадки. Оплата в два этапа, 50% в начале и 50% по завершении.</p></details>
+      </div>
+      <div id="guarantees"><h3>Условия договора</h3>
+        <details><summary>Когда оплачивать подбор?</summary><p>Стандартный подбор оплачивается после посадки моряка. До старта предоставим договор и реквизиты. График оплаты полного цикла согласуем отдельно.</p></details>
+        <details><summary>Что делать, если моряк не подошёл?</summary><p>Если в первые 14 дней рейса кандидат не подошёл, свяжитесь с нами. Организуем замену за свой счёт. Это условие фиксируем в договоре.</p></details>
+        <details><summary>Как сохранить конфиденциальность?</summary><p>По запросу подпишем соглашение о неразглашении (NDA) до передачи информации о судне и вакансии.</p></details>
+      </div>
+    </div>
+  </div>
 </section>
-
-<section class="section bg-dark" id="tariffs">
-<div class="container">
-<div class="reveal text-center"><span class="label">Прозрачные цены</span><h2 class="title">Тарифы на подбор экипажа</h2><p class="subtitle">Фиксированные ставки. Никаких скрытых комиссий. Основная оплата — после посадки.</p></div>
-<div class="tariff-table reveal">
-<div class="tariff-head"><span>Услуга</span><span>Стоимость</span><span>Оплата</span></div>
-<div class="tariff-row"><div class="tariff-name"><strong>Рыбопромысловый флот</strong><span>Матрос, моторист, рядовой состав</span></div><div class="tariff-price">от 20 000 ₽</div><div><span class="tariff-payment tariff-payment--fact">✓ После посадки</span></div></div>
-<div class="tariff-row tariff-row--hot"><div class="tariff-name"><strong>Краболовный флот</strong><span>Камчатка, путина — повышенный спрос</span></div><div class="tariff-price">от 40 000 ₽</div><div><span class="tariff-payment tariff-payment--fact">✓ После посадки</span></div></div>
-<div class="tariff-row"><div class="tariff-name"><strong>Танкеры / перегрузчики</strong><span>Ближние порты, Россия</span></div><div class="tariff-price">от 30 000 ₽</div><div><span class="tariff-payment tariff-payment--fact">✓ После посадки</span></div></div>
-<div class="tariff-row"><div class="tariff-name"><strong>Международный флот</strong><span>Под иностранным флагом</span></div><div class="tariff-price">от $300</div><div><span class="tariff-payment tariff-payment--fact">✓ После посадки</span></div></div>
-<div class="tariff-row"><div class="tariff-name"><strong>Подбор + оформление документов</strong><span>Полный цикл под ключ</span></div><div class="tariff-price">от 50 000 ₽</div><div><span class="tariff-payment tariff-payment--split">50/50</span></div></div>
-<div class="tariff-row tariff-row--hot"><div class="tariff-name"><strong>Срочный подбор</strong><span>До 7 дней — когда каждый день считается</span></div><div class="tariff-price">+30% к тарифу</div><div><span class="tariff-payment tariff-payment--urgent">⚡ Срочно</span></div></div>
-</div>
-<p class="tariff-note reveal">Индивидуальные условия для компаний от 5 моряков в месяц. <a href="https://t.me/DXLR24" target="_blank">Обсудим в Telegram &rarr;</a></p>
-</div>
+<!-- Заполняйте после согласования фактических данных с партнёром. -->
+<template id="caseTemplate">
+  <article><h3 data-case="fleet"></h3><p data-case="task"></p><strong data-case="result"></strong></article>
+</template>
+<section id="case-studies" class="section container" hidden>
+  <span class="label">Практика CrewPoint</span><h2 class="title">Закрытые вакансии</h2>
+  <div class="case-grid"></div>
 </section>
-
-<section class="section bg-navy" id="guarantees">
-<div class="container">
-<div class="reveal text-center"><span class="label">Гарантии</span><h2 class="title">Работаем на результат — <span class="accent">отвечаем договором</span></h2><p class="subtitle">Каждый пункт прописан в договоре. Не обещания — юридические обязательства.</p></div>
-<div class="guarantee-grid reveal" style="margin-top:56px">
-<div class="g-item"><div class="g-check">&#10003;</div><div><h4>Гарантия замены 14 дней</h4><p>Бесплатная замена в первые 14 дней рейса, если кандидат не подошёл. Прописано в договоре. Без доп. оплат.</p></div></div>
-<div class="g-item"><div class="g-check">&#10003;</div><div><h4>Оплата по факту посадки</h4><p>Основная оплата — только когда моряк сел на борт. Вы платите за результат, а не за «поиск».</p></div></div>
-<div class="g-item"><div class="g-check">&#10003;</div><div><h4>Проверенные кандидаты, не объявления</h4><p>Каждый моряк в базе прошёл через нашу платформу. Документы, квалификация и рекомендации — проверены заранее.</p></div></div>
-<div class="g-item"><div class="g-check">&#10003;</div><div><h4>Официальный договор</h4><p>Предоставим договор и реквизиты до начала работы.</p></div></div>
-<div class="g-item"><div class="g-check">&#10003;</div><div><h4>Документы проверяемы в реестрах</h4><p>Все сертификаты моряков — в государственных реестрах. Покажем, как проверить самостоятельно до посадки.</p></div></div>
-<div class="g-item"><div class="g-check">&#10003;</div><div><h4>NDA по запросу</h4><p>Если требуется конфиденциальность — работаем по соглашению о неразглашении. Ваши данные и условия защищены.</p></div></div>
-</div>
-</div>
+<section class="section partnership" id="early">
+  <div class="container">
+    <span class="label">Первым пяти компаниям</span>
+    <h2 class="title">Скидка 30%<br>на первую вакансию</h2>
+    <p>Партнёрам на старте дадим прямой контакт основателя, ответим в течение часа и закрепим специальный тариф на весь срок сотрудничества.</p>
+    <div class="partner-actions">
+      <a class="btn btn--gold" href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer">Уточнить условия в Telegram <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="tel:+79522228327" class="text-link">+7 (952) 222-83-27</a>
+    </div>
+  </div>
 </section>
-
-<section class="section bg-dark" id="early">
-<div class="container">
-<div class="early-partner reveal">
-<div class="early-partner-header">
-<div class="early-partner-icon">🚢</div>
-<div><h2>Программа первых партнёров — <span class="accent">особые условия</span></h2><p class="early-partner-lead">CrewPoint — молодая платформа. Мы честны: у нас пока нет длинного списка корпоративных клиентов. Зато есть проверенная база, команда и готовность работать на результат. Первым партнёрам — специальные условия и прямой контакт с основателями.</p></div>
-</div>
-<div class="ep-grid">
-<div class="ep-card"><div class="ep-num">01 / ПЕРВЫЙ ПОДБОР</div><h4>Скидка 30% на первую вакансию</h4><p>Для первых 5 компаний-партнёров — снижаем тариф на 30% на первый подбор. Докажем результат делом, а не словами.</p></div>
-<div class="ep-card"><div class="ep-num">02 / ПРИОРИТЕТ</div><h4>Приоритетная обработка заявок</h4><p>Ваши заявки — первые в очереди. Прямая связь с основателем, без менеджеров. Скорость реакции — в течение часа.</p></div>
-<div class="ep-card"><div class="ep-num">03 / ДОЛГОСРОК</div><h4>Индивидуальный тариф навсегда</h4><p>Партнёры, которые начали с нами на старте, фиксируют специальный тариф на весь период сотрудничества.</p></div>
-</div>
-<div class="ep-slots" style="align-items:center">
-<div class="ep-slot ep-slot--open">01</div><div class="ep-slot ep-slot--open">02</div><div class="ep-slot ep-slot--open">03</div><div class="ep-slot ep-slot--open">04</div><div class="ep-slot ep-slot--open">05</div><div class="ep-slots-text">Открыто <strong>5 из 5</strong> слотов — все партнёрские места свободны</div>
-</div>
-</div>
-</div>
-</section>
-
-<section class="section section--sm bg-dark">
-<div class="container">
-<div class="reveal text-center">
-<h2 class="title title--sm">Нужен экипаж? Напишите — <span class="accent">обсудим прямо сейчас</span></h2><p class="subtitle">Ответим в течение часа. Назовём сроки и предложим первых кандидатов.</p>
-<div class="cta-final-wrap">
-<a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg btn--lg tg-pulse"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.93 6.89l-1.678 7.91c-.126.558-.454.694-.92.432l-2.54-1.873-1.226 1.18c-.135.136-.25.25-.512.25l.183-2.587 4.716-4.26c.205-.183-.045-.284-.317-.1L8.17 14.664l-2.5-.78c-.544-.17-.554-.544.114-.804l9.745-3.758c.452-.165.848.11.4 1.567z"/></svg>Написать в Telegram</a>
-<a href="https://wa.me/79522228327" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--lg">WhatsApp</a><a href="tel:+79522228327" class="btn btn--outline btn--lg">Позвонить</a>
-</div>
-</div>
-</div>
-</section>
-
-
-
 </main>
+<dialog id="filmDialog" aria-label="Судно в море" class="o-modal">
+  <button type="button" class="o-close" aria-label="Закрыть видео"><svg class="symbol" aria-hidden="true"><use href="#plus"/></svg></button>
+  <video src="assets/video/sunset-ship.webm" preload="none" muted playsinline controls aria-label="Рыболовное судно на закате"></video>
+</dialog>
+<dialog id="draftDialog" class="o-modal" aria-labelledby="draftTitle">
+  <button type="button" class="o-close" aria-label="Закрыть и вернуться к заявке"><svg class="symbol" aria-hidden="true"><use href="#plus"/></svg></button>
+  <span class="label">Черновик</span><h2 id="draftTitle">Проверьте заявку</h2>
+  <label for="draft">Уточните порт, требования и другие должности прямо в тексте.</label>
+  <textarea id="draft" rows="9" maxlength="850" spellcheck="true"></textarea>
+  <button type="button" id="copyBrief" class="text-link" aria-live="polite">Скопировать текст</button>
+  <p>Выберите мессенджер и подтвердите отправку в чате с менеджером.</p>
+  <div class="draft-actions">
+    <a class="btn btn--gold" id="draftTg" target="_blank" rel="noopener noreferrer">Telegram <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="btn btn--outline" id="draftWa" target="_blank" rel="noopener noreferrer">WhatsApp <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</dialog>
+
 <footer class="footer">
 <div class="container">
 <div class="footer-grid">
@@ -298,7 +444,7 @@
 </div>
 <div class="sheet-toast" id="sheetToast"></div>
 
-<div class="sticky-bar" id="stickyBar"><button class="btn btn--outline" id="stickyContact">Связаться</button><a href="https://t.me/DXLR24" target="_blank" rel="noopener noreferrer" class="btn btn--tg">Написать в Telegram</a></div>
+<div class="sticky-bar" id="stickyBar"><button class="btn btn--outline" id="stickyContact">Связаться</button><a href="#request" class="btn btn--gold">Заявка на подбор</a></div>
 <style>
   /* Фикс для устройств с отключенной анимацией в ОС */
   @media (prefers-reduced-motion: reduce) {
@@ -313,6 +459,7 @@
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/owners.js" defer></script>
 <script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
 </body>
