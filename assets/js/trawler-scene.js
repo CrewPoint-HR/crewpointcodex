@@ -72,7 +72,7 @@ function dusk(seconds) {
   return T.MathUtils.smoothstep(phase,9,21)*(1-T.MathUtils.smoothstep(phase,34,48));
 }
 
-export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background,startTime=0}={}) {
+export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background,startTime=0,lowPower=false}={}) {
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
   renderer.setClearColor(0,0);
   const scene=new T.Scene();
@@ -82,10 +82,12 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     if(!models.has(kind)) models.set(kind,buildTrawler(tour,kind==='crab'));
     return models.get(kind);
   }
-  let {vessel,elements}=model(fleet);
+  // Delay hull construction until the first frame. In software mode a
+  // visitor can read every job or visit the cabin without building a ship.
+  let vessel,elements;
   const wash=foam();
   const water=makeWater();
-  scene.add(vessel,water,wash);
+  scene.add(water,wash);
   const sky=new T.HemisphereLight(0xc5deff,0x7197b8,1.21);
   const key=new T.DirectionalLight(0xfff1d8,1.83);
   key.position.set(-8,9,6);
@@ -98,16 +100,16 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.normalBias=.018;
   key.shadow.bias=-.00043;
-  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.enabled=!lowPower;
   renderer.shadowMap.type=T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
-  vessel.add(key,key.target);
   scene.add(sky,rim);
   // Reuse the map in hull coordinates so shadows stay on the same planks
   // while the ship rolls or travels, without re-baking every frame.
   const localShadow=new T.Matrix4(), inverse=new T.Matrix4();
   function drawShip() {
+    if(!renderer.shadowMap.enabled) return renderer.render(scene,camera);
     const bake=renderer.shadowMap.needsUpdate;
     vessel.updateMatrixWorld(true);
     if(!bake) key.shadow.matrix.multiplyMatrices(localShadow,inverse.copy(vessel.matrixWorld).invert());
@@ -124,22 +126,17 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     destination=Number(kind==='crab');
     if(instant) position=destination;
   }
-  function changeHull(dt,softEntry) {
+  function changeHull(dt) {
     const sign=Math.sign(destination-position);
     if(sign) position+=sign*Math.min(Math.abs(destination-position),dt/.82);
     const kind=position<.5?'fish':'crab';
-    if(kind!==fleet) {
-      scene.remove(vessel);
+    if(!vessel || kind!==fleet) {
+      if(vessel) scene.remove(vessel);
       fleet=kind;
       ({vessel,elements}=model(fleet));
       vessel.add(key,key.target);
       scene.add(vessel);
       renderer.shadowMap.needsUpdate=true;
-      // On slower GPUs let the compositor ease the new view into place.
-      if(softEntry && viewport?.animate) {
-        viewport.animate([{opacity:.15,translate:'3% 0'},{opacity:1,translate:'0 0'}],
-          {duration:420,easing:'ease-out'});
-      }
     }
     const distance=kind==='fish'?-position:1-position;
     const offset=T.MathUtils.smoothstep(Math.abs(distance),0,.5);
@@ -170,7 +167,8 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     progress=instant ? 1 : 0;
   }
   function size(width,lowPower=false) {
-    const resolution=Math.round(lowPower?Math.min(width,870):Math.min(1750,Math.max(660,width*Math.max(1.5,devicePixelRatio))));
+    const ratio=T.MathUtils.clamp(devicePixelRatio,1.25,1.65);
+    const resolution=Math.round(lowPower?Math.min(width,620):Math.min(1440,Math.max(480,width*ratio)));
     renderer.setSize(resolution,Math.round(resolution*3.98/8.1),false);
   }
   // Move the existing camera to a window on the accommodation deck.
@@ -205,7 +203,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     for(let i=0;i<state.length;i++) state[i]=T.MathUtils.lerp(from[i],to[i],u);
     const [heading,pitch,x,y,zoom]=state;
     if(!moving || lowPower) position=destination;
-    changeHull(dt,moving && lowPower);
+    changeHull(dt);
     lighting();
     for(let index=0;index<attributes.length;index++) {
       const name=attributes[index], amount=state[5+index];
@@ -225,7 +223,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
         area.material.emissive.setRGB(.092,.038,.005);
       }
     }
-    const damp=moving?1-Math.exp(-dt*7):1;
+    const damp=moving && !lowPower?1-Math.exp(-dt*7):1;
     px+=(dx-px)*damp;
     py+=(dy-py)*damp;
     const angle=tour ? T.MathUtils.clamp(heading+px,-.31,.77) : T.MathUtils.clamp(heading+px,-.45,1.02);

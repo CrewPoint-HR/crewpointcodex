@@ -53,7 +53,7 @@
   let chosen = 'deck', fleet = 'fish', paused = false;
   let scene, visible = false, loading = false, failed = false;
   let yaw = 0, pitch = 0, pointer = null, drift = 0;
-  let last = 0, raf = 0, settle = 0, samples = 0, duration = 0, powerSave = false;
+  let last = 0, raf = 0, samples = 0, duration = 0, powerSave = false;
   const live = () => scene && !failed && !reduced.matches;
   const isNight = () => live() ? scene.darkness >= .5 : afterDark && (failed || lite || reduced.matches);
   const constrained = () => paused || reduced.matches;
@@ -101,6 +101,7 @@
   }
 
   function render(dt) {
+    if(powerSave && !yaw) return;
     scene.frame(dt,yaw+drift,pitch,!constrained(),powerSave);
     connect(true);
   }
@@ -118,16 +119,17 @@
           powerSave=true;
           pause.hidden=true;
           scene.size(figure.clientWidth,true);
+          present(true);
+          return;
         }
       }
       render(Math.min(.45,period/1000));
       last=now;
     }
-    if(!powerSave || now<settle) raf=requestAnimationFrame(frame);
+    if(!powerSave) raf=requestAnimationFrame(frame);
   }
   function play() {
-    settle=performance.now()+1550;
-    if (!live() || paused || !visible || document.hidden || raf || cabin.open) return;
+    if (powerSave || !live() || paused || !visible || document.hidden || raf || cabin.open) return;
     last=0;
     raf=requestAnimationFrame(frame);
   }
@@ -138,17 +140,19 @@
     pause.hidden=!ready || powerSave;
     tip.hidden=!ready;
     canvas.tabIndex=ready?0:-1;
-    if(!ready) {
+    const photo=!ready || (powerSave && !yaw);
+    tour.classList.toggle('tour-photo',photo);
+    if(ready) {
+      scene.pose(chosen,instant || paused || powerSave);
+      scene.setFleet(fleet,instant || paused || powerSave);
+    }
+    if(photo) {
       figure.style.removeProperty('opacity');
       tour.style.setProperty('--dusk',isNight()?'1':'0');
-      const ship=fleet==='crab'?'crabber':'trawler';
-      const file='assets/images/'+ship+'-'+chosen+(isNight()?'-night':'')+'.webp';
-      if(image.getAttribute('src')!==file) image.src=file;
+      shipPlayback.picture(image,fleet==='crab',chosen,isNight(),!instant && !constrained());
       connect(false);
       return;
     }
-    scene.pose(chosen,instant || paused);
-    scene.setFleet(fleet,instant || paused);
     render(0);
     play();
   }
@@ -159,8 +163,10 @@
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
       const {makeScene}=await import('./trawler-scene.js');
-      scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour});
-      scene.size(figure.clientWidth);
+      if(!visible || reduced.matches || document.hidden || failed) return;
+      powerSave=shipPlayback.software(gl);
+      scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
+      scene.size(figure.clientWidth,powerSave);
       present(true);
       if(cabin.open) enterRoom();
     } catch {
@@ -187,7 +193,7 @@
   function roomSize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if(!w || !h) return;
-    const ratio=powerSave?1:Math.min(2,Math.max(1.35,devicePixelRatio),1450/w);
+    const ratio=powerSave?Math.min(1,660/w):Math.min(2,Math.max(1.35,devicePixelRatio),1450/w);
     scene.renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
   }
   function drawRoom(now) {
@@ -195,7 +201,7 @@
     if(!visit || !cabin.open || document.hidden) return;
     const v=visit;
     const age=Math.max(0,now-v.start);
-    const duration=constrained()?0:approachTime;
+    const duration=constrained() || powerSave?0:approachTime;
     if(age<duration) {
       const t=age/duration;
       scene.approach(t);
@@ -203,10 +209,10 @@
       roomRAF=requestAnimationFrame(drawRoom);
       return;
     }
-    const arrival=constrained()?1:Math.min(1,(age-duration)/460);
+    const arrival=constrained() || powerSave?1:Math.min(1,(age-duration)/460);
     canvas.style.opacity=String(Math.min(1,arrival*2.7));
     const step=(prop,target,ms)=>{
-      const t=constrained()?1:Math.min(1,Math.max(0,(now-v[prop+'Time'])/ms));
+      const t=constrained() || powerSave?1:Math.min(1,Math.max(0,(now-v[prop+'Time'])/ms));
       v[prop]=v[prop+'From']+(target-v[prop+'From'])*smooth(t);
       return t<1;
     };
@@ -225,7 +231,7 @@
     if(prop) {
       visit[prop+'From']=visit[prop];
       // A choice made during the fly-in should still visibly unfold.
-      visit[prop+'Time']=Math.max(performance.now(),visit.start+approachTime);
+      visit[prop+'Time']=Math.max(performance.now(),visit.start+(powerSave?0:approachTime));
     }
     if(!roomRAF) roomRAF=requestAnimationFrame(drawRoom);
   }
@@ -320,7 +326,7 @@
   for(const tab of layouts) tab.addEventListener('click',()=>previewCabin(tab.dataset.beds));
   openCabin.addEventListener('click',()=>{
     if(visit) leaveRoom();
-    if(live()) {
+    if(live() && !powerSave) {
       scene.setFleet(fleet,true);
       render(0);
     }
@@ -410,7 +416,15 @@
 
   function turn(value) {
     yaw=Math.max(-.74,Math.min(.62,value));
-    if(paused) render(0);
+    if(powerSave) {
+      if(!raf) raf=requestAnimationFrame(()=>{
+        raf=0;
+        if(!live() || visit) return;
+        tour.classList.toggle('tour-photo',!yaw);
+        if(yaw) render(0);
+        else connect(false);
+      });
+    } else if(paused) render(0);
     else play();
   }
   canvasHome.addEventListener('keydown',event=>{
@@ -419,16 +433,17 @@
     turn(event.key==='Home'?0:yaw+(event.key==='ArrowRight' ? .12 : -.12));
   });
   canvasHome.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary || event.button!==0) return;
+    if(!live() || !event.isPrimary || event.button!==0) return;
     pointer={x:event.clientX,yaw};
     canvas.setPointerCapture(event.pointerId);
   });
   canvasHome.addEventListener('lostpointercapture',()=>{pointer=null;});
   canvasHome.addEventListener('pointerleave',()=>{drift=pitch=0;});
   canvasHome.addEventListener('pointermove',event=>{
+    if(!live() || (!pointer && (event.pointerType!=='mouse' || powerSave || paused))) return;
     const rect=canvas.getBoundingClientRect();
     if(pointer && event.isPrimary) turn(pointer.yaw+2*(event.clientX-pointer.x)/rect.width);
-    else if(event.pointerType==='mouse' && !powerSave && !paused) {
+    else {
       drift=.15*((event.clientX-rect.left)/rect.width-.5);
       pitch=.075*(.5-(event.clientY-rect.top)/rect.height);
     }
@@ -447,9 +462,13 @@
     scene.size(figure.clientWidth,powerSave);
     render(0);
   }).observe(figure);
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
+  shipPlayback.observe(figure,active=>{
+    visible=active;
     if(visible) {load();play();}
-  }).observe(figure);
+    else if(!powerSave) {
+      cancelAnimationFrame(raf);
+      raf=last=0;
+    }
+  });
   select('deck',true);
 })();

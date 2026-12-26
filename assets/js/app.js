@@ -46,9 +46,8 @@ function updateMobileTotal(){
 }
 function updateControls() {
     const y = window.scrollY;
-    if(header) header.classList.toggle('scrolled',y>80);
-    if(contactTrigger) contactTrigger.classList.toggle('visible',y>400);
-    if(stickyBar) {
+    // Finish viewport reads before changing the fixed header or mobile bar.
+    if(stickyBar && innerWidth<=768) {
         let show = y>600;
         if(show && mapFrame) {
             const bottom = mapFrame.getBoundingClientRect().bottom;
@@ -58,9 +57,11 @@ function updateControls() {
             const rect=formSection.getBoundingClientRect();
             if(rect.top<window.innerHeight && rect.bottom>0) show=false;
         }
-        stickyBar.classList.toggle('visible',show);
         updateMobileTotal();
+        stickyBar.classList.toggle('visible',show);
     }
+    if(header) header.classList.toggle('scrolled',y>80);
+    if(contactTrigger) contactTrigger.classList.toggle('visible',y>400);
     ticking=false;
 }
 window.addEventListener('scroll',function(){

@@ -8,93 +8,149 @@
   const routeBox = qs('.logbook');
   const pause = qs('.soundless');
   let paused = false;
-  let movement;
+  let movement, flightTimer;
   function fitScene() {
     if (intro) qs('.horizon').style.setProperty('--intro-height', intro.offsetHeight + qs('header').offsetHeight + 'px');
   }
   if (intro) {
     fitScene();
     new ResizeObserver(fitScene).observe(intro);
+    let hoverFrame;
     routeBox.addEventListener('pointermove', e => {
       if(e.pointerType !== 'mouse' || reduced.matches) return;
-      const r = routeBox.getBoundingClientRect();
-      routeBox.style.setProperty('--x', e.clientX-r.left+'px');
-      routeBox.style.setProperty('--y', e.clientY-r.top+'px');
+      cancelAnimationFrame(hoverFrame);
+      hoverFrame=requestAnimationFrame(()=>{
+        const r = routeBox.getBoundingClientRect();
+        routeBox.style.setProperty('--x', e.clientX-r.left+'px');
+        routeBox.style.setProperty('--y', e.clientY-r.top+'px');
+      });
     });
   }
+  const films=all('[data-film]');
+  const visibleFilms=new Set();
+  const starts=new Map();
   function updateFilms() {
-    const save = reduced.matches || navigator.connection?.saveData;
-    if (pause) pause.hidden = !!save || mobile.matches;
-    all('[data-film]').forEach(v => {
-      const r = v.getBoundingClientRect();
-      if (save || document.hidden || paused || mobile.matches || r.top >= innerHeight || r.bottom <= 0) {
-        v.pause();
-      } else {
-        if (!v.src) v.src = v.dataset.film;
-        v.play().catch(() => { if (pause && v.matches('.swell')) pause.hidden = true; });
+    const save = reduced.matches || navigator.connection?.saveData || mobile.matches;
+    if (pause) pause.hidden = !!save;
+    for(const video of films) {
+      if(save || document.hidden || paused || !visibleFilms.has(video)) {
+        clearTimeout(starts.get(video));
+        starts.delete(video);
+        video.pause();
+      } else if(video.paused && !starts.has(video)) {
+        // Allow navigation to a section further down the page to finish first.
+        starts.set(video,setTimeout(()=>{
+          starts.delete(video);
+          if (!video.src) video.src=video.dataset.film;
+          video.play().catch(error=>{
+            if(error.name!=='AbortError' && pause && video.matches('.swell')) pause.hidden=true;
+          });
+        },video.src?0:340));
       }
-    });
+    }
   }
   pause?.addEventListener('click', () => {
     paused = !paused;
-    if (paused && movement) movement.progress(1);
+    if (paused) stopFlight();
     pause.setAttribute('aria-pressed',String(paused));
     pause.setAttribute('aria-label',paused?'Возобновить движение':'Приостановить движение');
     pause.querySelector('use').setAttribute('href',paused?'#play':'#pause');
     updateFilms();
   });
-  const visibility = new IntersectionObserver(updateFilms);
-  all('[data-film]').forEach(v => visibility.observe(v));
+  const visibility = new IntersectionObserver(entries=>{
+    for(const entry of entries) {
+      if(entry.isIntersecting) visibleFilms.add(entry.target);
+      else visibleFilms.delete(entry.target);
+    }
+    updateFilms();
+  });
+  films.forEach(v => visibility.observe(v));
   document.addEventListener('visibilitychange',updateFilms);
   [reduced,mobile].forEach(m => m.addEventListener('change',updateFilms));
   document.addEventListener('keydown', e => {
     if (e.key==='Escape' && qs('.mobile-menu.active')) qs('#burgerBtn').click();
   });
-  // Distances on this diagram represent career changes, not sailing directions.
+  // The paths stay in the SVG. Sample their geometry once and animate a separate
+  // layer, so flying over the map does not repaint coastlines, labels or shadows.
   const routes = all('.routes button');
   const courses = all('.courses path');
+  const destinations = all('.destination');
   const marker = qs('.bearing');
-
-  function sail(path) {
-    movement?.kill();
-    marker.setAttribute('visibility','hidden');
-    if (!window.gsap || reduced.matches || paused) return;
+  const tracks = new Map();
+  let selected = 0, inView = false;
+  function track(path) {
+    if (tracks.has(path)) return tracks.get(path);
     const length = path.getTotalLength();
-    const progress = {at:0};
-    movement = gsap.to(progress,{
-      at:length, duration:1.65, ease:'power2.inOut',
-      onUpdate(){
-        const p = path.getPointAtLength(progress.at);
-        const q = path.getPointAtLength(progress.at + 1);
-        const angle = Math.atan2(q.y-p.y, q.x-p.x)*180/Math.PI;
-        marker.setAttribute('visibility','visible');
-        marker.setAttribute('transform', 'translate('+p.x+' '+p.y+') rotate('+angle+')');
-      },
-      onComplete(){marker.setAttribute('visibility','hidden');}
+    const points = Array.from({length:49}, (_,i)=>path.getPointAtLength(length*i/48));
+    const unit = 100/32; // SVG units to percentages of the carrier's width.
+    let heading = 0;
+    const frames = points.map(({x,y},i) => {
+      const prev = points[i-1] || points[i];
+      const next = points[i+1] || points[i];
+      const angle = Math.atan2(next.y-prev.y,next.x-prev.x)*180/Math.PI;
+      // Preserve the short turn through west (180 to -180 degrees).
+      heading += ((angle-heading+540)%360)-180;
+      return {
+        transform:'translate('+(x*unit-50)+'%,'+(y*unit-50)+'%) rotate('+heading+'deg)',
+        opacity:Math.min(1,i/3,(48-i)/4)
+      };
     });
+    const data = {frames,duration:Math.min(1850,1080+length*1.6)};
+    tracks.set(path,data);
+    return data;
+  }
+  function stopFlight() {
+    clearTimeout(flightTimer);
+    movement?.cancel();
+    movement = null;
+  }
+  function sail() {
+    stopFlight();
+    if (!marker?.animate || reduced.matches || paused || document.hidden || !inView) return;
+    const {frames,duration} = track(courses[selected]);
+    movement = marker.animate(frames,{duration,easing:'cubic-bezier(.27,.14,.67,.91)'});
   }
   routes.forEach((button,index) => {
     button.addEventListener('click', () => {
       const current = document.getElementById(button.getAttribute('aria-controls'));
       const outset = current.hidden;
+      selected = index;
       routes.forEach((el,i) => {
         el.setAttribute('aria-pressed',String(i===index));
         document.getElementById(el.getAttribute('aria-controls')).hidden = i!==index;
         courses[i].classList.toggle('active',i===index);
-        all('.destination')[i].setAttribute('visibility',i===index?'visible':'hidden');
+        destinations[i].setAttribute('visibility',i===index?'visible':'hidden');
       });
-      if (outset && window.gsap && !reduced.matches && !paused)
-        gsap.fromTo(current, {opacity:.4,y:5}, {opacity:1,y:0,duration:.38,overwrite:true});
-      sail(courses[index]);
+      if (outset && current.animate && !reduced.matches && !paused)
+        current.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
+          {duration:320,easing:'ease-out'});
+      if (!inView) {
+        const rect=marker.parentElement.getBoundingClientRect();
+        inView=rect.top<innerHeight && rect.bottom>0;
+      }
+      sail();
     });
   });
+  if (marker) {
+    // Don't use a one-shot scroll trigger. A visitor can pass the chart on
+    // the way to the form, or return to it after opening a different section.
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) {
+        inView = false;
+        stopFlight();
+      } else if (!inView && entry.intersectionRatio >= .5) {
+        inView = true;
+        flightTimer = setTimeout(sail,180);
+      }
+    },{threshold:[0,.5]}).observe(marker.parentElement);
+    reduced.addEventListener('change',stopFlight);
+    document.addEventListener('visibilitychange',()=>{
+      if (document.hidden && movement?.playState==='running') movement.pause();
+      else if (movement?.playState==='paused') movement.play();
+    });
+  }
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  if (routes.length) {
-    ScrollTrigger.create({trigger:'.chart',start:'top 78%',once:true,onEnter(){
-      sail(courses[routes.findIndex(btn=>btn.getAttribute('aria-pressed')==='true')]);
-    }});
-  }
   all('.itinerary details').forEach(item => item.addEventListener('toggle', () => {
     if (item.open && !reduced.matches && !paused) {
       gsap.from(item.querySelector('div'),{opacity:0,y:-4,duration:.28});

@@ -18,7 +18,7 @@ body{font-variant-numeric:lining-nums}
 button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:2px solid #ffdc94;outline-offset:4px}
 .header,.header.scrolled{padding:0;border-bottom:1px solid #f1e7d125;background:rgba(5,15,28,.32);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
-.header.scrolled{background:#061322e8;box-shadow:0 10px 40px #020b151f}
+.header.scrolled{transition:background .3s,border-color .3s;background:#061322f5;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 40px #020b151f}
 .header .container{height:var(--bar);display:flex;justify-content:space-between;align-items:center;transition:height .45s var(--edge)}
 .header.scrolled .container{height:70px}
 .header .nav{gap:clamp(19px,2.4vw,42px);margin:0}
@@ -54,7 +54,7 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
 .seascape,.seascape:after,.trawler,.swell{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .seascape{z-index:-1;overflow:hidden}
 .trawler{object-fit:cover;object-position:55% 52%}
-.swell{object-fit:cover;mix-blend-mode:screen;opacity:.13;mask-image:linear-gradient(transparent 73%,black 89%);filter:saturate(.6)}
+.swell{top:auto;height:27%;object-fit:cover;object-position:center bottom;opacity:.14;mask-image:linear-gradient(transparent,black 60%)}
 .seascape:after{content:"";background:
  linear-gradient(90deg,rgba(3,14,28,.89),rgba(4,17,31,.7) 25%,rgba(4,16,30,.25) 43%,transparent 55%,rgba(5,15,28,.15) 74%,rgba(3,13,26,.42)),
  linear-gradient(180deg,#040d1bd1 0%,#04112347 22%,transparent 42%,transparent 72%,#061422b0 84%,#07121f 100%)}
@@ -81,7 +81,7 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
   box-shadow:0 28px 66px -22px #000b1bac,inset 0 1px #ffffff19,inset 0 0 35px #bad7ff07;
   backdrop-filter:blur(23px) saturate(.88);-webkit-backdrop-filter:blur(23px) saturate(.88);overflow:hidden
 }
-.logbook:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(280px circle at var(--x,-300px) var(--y,-300px),#ffe9bd18,transparent);opacity:0;transition:opacity .42s}
+.logbook:after{content:'';position:absolute;left:-280px;top:-280px;width:560px;height:560px;pointer-events:none;background:radial-gradient(circle closest-side,#ffe9bd18,transparent);transform:translate(var(--x,-300px),var(--y,-300px));opacity:0;transition:opacity .42s}
 .logbook:hover:after{opacity:1}
 .logbook:before{content:'';position:absolute;top:0;left:8%;width:72%;height:1px;background:linear-gradient(90deg,transparent,#f1d59d9c,transparent)}
 .rose{position:absolute;width:168px;height:auto;right:-34px;top:-36px;z-index:-1;opacity:.29;pointer-events:none}
@@ -263,18 +263,27 @@ summary::-webkit-details-marker{display:none}
 .chart{position:relative;display:grid;align-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 54% 60%,#123b53,#081726 87%)}
 .chart:after,.chart:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#adc3d611 1px,transparent 1px),linear-gradient(#adc3d611 1px,transparent 1px);background-size:8.33% 100%,100% 12.5%}
 .chart:after{background:radial-gradient(ellipse at 48% 46%,transparent 56%,#061424ac),url(../images/rose.svg) no-repeat 95% 93%/17% auto;opacity:.62;z-index:-1}
-.earth{width:100%;height:auto;overflow:visible;mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent);margin-bottom:5%}
+.route-map{position:relative;width:100%;margin-bottom:5%}
+.earth{display:block;width:100%;height:auto;overflow:visible;mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent)}
 .courses path{stroke:#b7d2ef55;stroke-dasharray:6 6;stroke-linecap:round;stroke-width:1.5;fill:none}
 .courses path.active{stroke:#ffcf77;stroke-width:2.5;stroke-dasharray:4 6}
 .earth text{font:570 19px var(--font-sans);paint-order:stroke;stroke-linejoin:round;stroke-width:6px;stroke:#0c2436;fill:#fff6e3}
 .earth circle{fill:#ffd587;stroke:#402b0f;stroke-width:2;filter:drop-shadow(0 0 7px #ffd283bb)}
 .earth .map-pin circle{fill:#94f3ec}
-.earth .bearing path{fill:#151f2c}
+/* The carrier is 32 units wide in the 800-unit drawing. Only the icon moves. */
+.bearing{position:absolute;left:0;top:0;width:4%;aspect-ratio:1;pointer-events:none;opacity:0}
+.bearing svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 5px #051521aa)}
 .map-caption{position:absolute;left:5%;bottom:7%;display:flex;align-items:center;gap:15px;font-size:14px;color:var(--text-secondary)}
 .map-caption strong{display:block;font:570 24px var(--font-display);color:white;margin-top:3px}
 .map-caption small,.paths small{font:400 15px var(--font-sans);color:var(--text-secondary)}
 .map-caption .symbol{width:35px;height:35px;color:var(--gold)}
-.paths{border-left:var(--fine)}
+/* Let the tallest card set the shared row height. Switching routes then
+   leaves the map in place even when the description wraps differently. */
+.paths{border-left:var(--fine);display:grid;grid-template-columns:minmax(0,1fr)}
+.paths article{grid-area:1/1;transition-property:none}
+@media(min-width:921px){
+  .paths article[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+}
 .paths img{display:block;width:100%;height:clamp(145px,12vw,198px);object-fit:cover;mask-image:linear-gradient(#000 75%,transparent)}
 .paths article>div{padding:14px 7% 32px}
 .paths h3{font:570 clamp(24px,2.1vw,34px)/1.25 var(--font-display);letter-spacing:-.025em;margin-bottom:10px}
@@ -337,7 +346,8 @@ summary::-webkit-details-marker{display:none}
   .routes span{font-size:11px}
   .chart-frame{border-radius:18px}
   .chart{aspect-ratio:1.37}
-  .earth{margin-bottom:12%}
+  .route-map{margin-bottom:12%}
+  .bearing svg{transform:scale(1.48)}
   .earth text{font-size:25px;stroke-width:7px}
   .paths article:not([hidden]){display:block}
   .paths article>div{padding:6px 6% 24px}

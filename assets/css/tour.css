@@ -57,6 +57,8 @@ button.tour-stop:hover {border-color:var(--gold);}
 .tour-render img {pointer-events:none;}
 .tour-render canvas,.tour-3d .tour-render img {visibility:hidden;}
 .tour-3d .tour-render canvas {visibility:visible;cursor:grab;touch-action:pan-y;}
+.tour-photo .tour-render img {visibility:visible;}
+.tour-photo .tour-render canvas {opacity:0;}
 .tour-3d .tour-render canvas:active {cursor:grabbing;}
 .tour-lines,.tour-points {pointer-events:none;overflow:visible;}
 .tour-lines :is(circle,path) {transition:none!important;}

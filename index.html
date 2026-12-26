@@ -318,24 +318,31 @@
       </div>
       <div class="plot">
         <div class="chart" aria-hidden="true">
-          <svg viewBox="0 0 800 480" class="earth">
-            <image href="assets/images/coast.svg" width="800" height="480"/>
-            <g class="courses">
-              <path class="active" d="M568 236 Q348 38 189 228"/>
-              <path d="M568 236 Q641 288 675 181"/>
-              <path d="M568 236 Q285 355 174 279"/>
-            </g>
-            <g class="map-pin" transform="translate(568,236)"><circle r="7"/><text x="-12" y="30" text-anchor="end">Владивосток</text></g>
-            <g class="destination">
-              <circle cx="189" cy="228" r="7"/><text x="170" y="259" text-anchor="middle">Новороссийск</text>
-              <circle cx="174" cy="94" r="4"/><text x="190" y="99">Мурманск</text>
-              <circle cx="161" cy="144" r="4"/><circle cx="122" cy="172" r="4"/>
-            </g>
-            <g class="destination" visibility="hidden"><circle cx="675" cy="181" r="7"/><text x="765" y="155" text-anchor="end">Камчатка</text></g>
-            <g class="destination" visibility="hidden"><circle cx="174" cy="279" r="7"/><text x="174" y="257" text-anchor="middle">Кипр</text>
-              <circle cx="61" cy="140" r="4"/><text x="77" y="145">Норвегия</text></g>
-            <g class="bearing" visibility="hidden"><circle r="15"/><path d="M10 0 -7-6 -4 0 -7 6Z"/></g>
-          </svg>
+          <div class="route-map">
+            <svg viewBox="0 0 800 480" class="earth">
+              <image href="assets/images/coast.svg" width="800" height="480"/>
+              <g class="courses">
+                <path class="active" d="M568 236 Q348 38 189 228"/>
+                <path d="M568 236 Q641 288 675 181"/>
+                <path d="M568 236 Q285 355 174 279"/>
+              </g>
+              <g class="map-pin" transform="translate(568,236)"><circle r="7"/><text x="-12" y="30" text-anchor="end">Владивосток</text></g>
+              <g class="destination">
+                <circle cx="189" cy="228" r="7"/><text x="170" y="259" text-anchor="middle">Новороссийск</text>
+                <circle cx="174" cy="94" r="4"/><text x="190" y="99">Мурманск</text>
+                <circle cx="161" cy="144" r="4"/><circle cx="122" cy="172" r="4"/>
+              </g>
+              <g class="destination" visibility="hidden"><circle cx="675" cy="181" r="7"/><text x="765" y="155" text-anchor="end">Камчатка</text></g>
+              <g class="destination" visibility="hidden"><circle cx="174" cy="279" r="7"/><text x="174" y="257" text-anchor="middle">Кипр</text>
+                <circle cx="61" cy="140" r="4"/><text x="77" y="145">Норвегия</text></g>
+            </svg>
+            <div class="bearing">
+              <svg viewBox="0 0 32 32" width="32" height="32">
+                <circle cx="16" cy="16" r="15" fill="#ffda91" stroke="#573d18" stroke-width="1.5"/>
+                <path fill="#102338" d="M27 16c0-1-2-1.6-4-1.6h-4L13 6h-2l3 8.4-5 .4-2.5-3H5L6 16l-1 4.2h1.5l2.5-3 5 .4-3 8.4h2l6-8.4h4c2 0 4-.6 4-1.6Z"/>
+              </svg>
+            </div>
+          </div>
           <div class="map-caption"><svg class="symbol"><use href="#ship"/></svg><div>Матрос · Первый рейс<strong>≈ 150 000 ₽ <small>/ мес.</small></strong></div></div>
         </div>
         <div class="paths" aria-live="polite">
@@ -579,6 +586,7 @@
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
+<script src="assets/js/ship-playback.js" defer></script>
 <script src="assets/js/tour.js" defer></script>
 </body>
 </html>

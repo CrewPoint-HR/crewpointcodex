@@ -37,7 +37,7 @@
   let profile,active=false,visible=false,loading=false,failed=false,paused=false;
   let scene,frameId=0,last=0,dx=0,dy=0,dragX=0,start=null;
   let width=0,height=0,tagX=0,tagY=0;
-  let budgetSamples=0,slowTime=0,lowPower=false,settleAt=0;
+  let budgetSamples=0,slowTime=0,lowPower=false;
   function placeTag() {
     if(!profile?.tag) return;
     const inset=tag.offsetWidth/2+6;
@@ -55,6 +55,7 @@
     path.setAttribute('d','M'+x+' '+y+' L'+tagX+' '+(y+sign*bend)+' V'+tagY);
   }
   function render(dt) {
+    if(lowPower && !dragX) return;
     scene.frame(dt,dx+dragX,dy,!paused && !reduced.matches,lowPower);
     if(profile.anchor) mark(scene.project(profile.anchor));
   }
@@ -73,54 +74,51 @@
           lowPower=true;
           pause.hidden=true;
           scene.size(width,true);
-          settleAt=now+800;
+          showPose(true);
+          return;
         }
       }
       render(Math.min(.45,interval/1000));
       last=now;
     }
-    if(!lowPower || now < settleAt) frameId=requestAnimationFrame(tick);
+    frameId=requestAnimationFrame(tick);
   }
   function schedule() {
     if(frameId) cancelAnimationFrame(frameId);
     frameId=0;
     last=0;
-    settleAt=performance.now()+1500;
-    if(scene && visible && active && !failed && !document.hidden && !paused && !reduced.matches) {
+    if(!lowPower && scene && visible && active && !failed && !document.hidden && !paused && !reduced.matches) {
       frameId=requestAnimationFrame(tick);
     }
-  }
-  function showStill() {
-    const ship=fleet.value==='crab'?'crabber':'trawler';
-    const night=afterDark && (failed || lite || reduced.matches);
-    const source='assets/images/'+ship+'-'+profile.name+(night?'-night':'')+'.webp';
-    view.style.removeProperty('opacity');
-    hero.style.setProperty('--dusk',night?'1':'0');
-    if(still.getAttribute('src')!==source) still.src=source;
-    root.classList.remove('trawl-live');
-    view.removeAttribute('tabindex');
-    view.setAttribute('aria-hidden','true');
-    drag.hidden=pause.hidden=true;
-    mark(profile.photo);
   }
   function fallback() {
     failed=true;
     schedule();
-    showStill();
+    if(active) showPose(true);
   }
   function showPose(instant=false) {
-    if(!scene || failed || reduced.matches) {
-      showStill();
-      return;
+    const ready=!!scene && !failed && !reduced.matches;
+    const photo=!ready || (lowPower && !dragX);
+    root.classList.toggle('trawl-live',ready);
+    root.classList.toggle('trawl-photo',photo);
+    if(ready) {
+      scene.setFleet(fleet.value,instant || paused || lowPower);
+      scene.pose(profile.name,instant || paused || lowPower);
+      view.removeAttribute('aria-hidden');
+      view.tabIndex=0;
+    } else {
+      view.removeAttribute('tabindex');
+      view.setAttribute('aria-hidden','true');
     }
-    scene.setFleet(fleet.value,instant || paused);
-    scene.pose(profile.name,instant || paused);
-    render(0);
-    root.classList.add('trawl-live');
-    view.removeAttribute('aria-hidden');
-    view.tabIndex=0;
-    drag.hidden=false;
-    pause.hidden=lowPower;
+    drag.hidden=!ready;
+    pause.hidden=!ready || lowPower;
+    if(photo) {
+      const night=ready?scene.darkness>=.5:afterDark && (failed || lite || reduced.matches);
+      view.style.removeProperty('opacity');
+      hero.style.setProperty('--dusk',night?'1':'0');
+      shipPlayback.picture(still,fleet.value==='crab',profile.name,night,!instant && !paused && !reduced.matches);
+      mark(profile.photo);
+    } else render(0);
     schedule();
   }
   function resize() {
@@ -130,7 +128,8 @@
     placeTag();
     if(scene && !failed && !reduced.matches) {
       scene.size(width,lowPower);
-      render(0);
+      if(lowPower && !dragX) mark(profile.photo);
+      else render(0);
     } else mark(profile.photo);
   }
   async function load() {
@@ -140,8 +139,9 @@
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
       const {makeScene}=await import('./trawler-scene.js');
-      if(!active) return;
-      scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero});
+      if(!active || !visible || document.hidden || reduced.matches || failed) return;
+      lowPower=shipPlayback.software(gl);
+      scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
       scene.size(width,lowPower);
       showPose(true);
     } catch {
@@ -156,8 +156,8 @@
     dots.forEach((dot,i)=>{ dot.hidden=i>=Math.min(amount,5); });
     status.textContent=[vesselName.textContent,tag.querySelector('span').textContent,text].filter(Boolean).join(', ');
     placeTag();
-    if(!scene || failed || reduced.matches) mark(profile.photo);
-    else if(paused || lowPower) render(0);
+    if(!scene || failed || reduced.matches || (lowPower && !dragX)) mark(profile.photo);
+    else if(profile.anchor && (paused || lowPower)) mark(scene.project(profile.anchor));
   }
   function changePose(instant=false) {
     if(!active) return;
@@ -191,9 +191,14 @@
   }
   function nudge() {
     if(paused) render(0);
-    else if(lowPower) {
-      settleAt=performance.now()+800;
-      if(!frameId) schedule();
+    else if(lowPower && !frameId) {
+      frameId=requestAnimationFrame(()=>{
+        frameId=0;
+        if(!active || failed || reduced.matches) return;
+        root.classList.toggle('trawl-photo',!dragX);
+        if(dragX) render(0);
+        else mark(profile.photo);
+      });
     }
   }
   view.addEventListener('keydown',event=>{
@@ -231,11 +236,11 @@
     schedule();
   });
   new ResizeObserver(resize).observe(view);
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
-    load();
+  shipPlayback.observe(view,show=>{
+    visible=show;
+    if(visible) load();
     schedule();
-  }).observe(view);
+  });
   canvas.addEventListener('webglcontextlost',fallback);
   reduced.addEventListener('change',()=>{
     if(!active) return;
@@ -266,7 +271,6 @@
   document.getElementById('request').addEventListener('click',event=>{
     if(event.target.closest('[data-step]')) quantity();
   });
-  document.addEventListener('visibilitychange',schedule);
   window.addEventListener('pageshow',changeFleet);
   changeFleet();
 })();
