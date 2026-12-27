@@ -151,12 +151,18 @@
   }
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  all('.itinerary details').forEach(item => item.addEventListener('toggle', () => {
-    if (item.open && !reduced.matches && !paused) {
-      gsap.from(item.querySelector('div'),{opacity:0,y:-4,duration:.28});
-    }
-    ScrollTrigger.refresh();
-  }));
+  // Refresh only if expanding a step actually pushed the next section down.
+  if (intro) {
+    const hero = qs('.horizon');
+    let height = hero.offsetHeight, refresh;
+    new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.height);
+      if (next === height) return;
+      height = next;
+      clearTimeout(refresh);
+      refresh = setTimeout(() => ScrollTrigger.refresh(),100);
+    }).observe(hero);
+  }
   const media = gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)', () => {
     if (intro) {
@@ -170,14 +176,17 @@
         .from('.enrol',{opacity:0,y:8},.05)
         .from('.pitch h1 span',{opacity:0,y:22,stagger:.09},.12)
         .from('.pitch p,.voyage-actions',{opacity:0,y:12,stagger:.08},.33)
+        .from('.tour-entry',{opacity:0,duration:.55},.78)
         .from('.logbook',{opacity:0,y:18},.31)
-        .from('.rose',{rotation:-32,duration:1.65},.36)
         .from('.itinerary details',{opacity:0,x:12,stagger:.1,duration:.5},.47)
         .from('.itinerary details',{'--draw':0,stagger:.12,duration:.55},.54)
         .from('.facts>div,.deck-links',{opacity:0,y:10,stagger:.07,duration:.5},.6);
     }
   });
   if(intro) media.add('(min-width: 921px) and (prefers-reduced-motion: no-preference)', () => {
-    gsap.to('.trawler',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.horizon',start:'top top',end:'bottom top',scrub:.5}});
+    gsap.to('.trawler,.tour-entry',{
+      y:()=>qs('.trawler').offsetHeight*.06,ease:'none',
+      scrollTrigger:{trigger:'.horizon',start:'top top',end:'bottom top',scrub:.5,invalidateOnRefresh:true}
+    });
   });
 })();
