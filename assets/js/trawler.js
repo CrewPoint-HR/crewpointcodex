@@ -51,9 +51,10 @@
   pin.before(line);
 
   let profile,active=false,visible=false,loading=false,failed=false,paused=false;
-  let scene,frameId=0,last=0,dx=0,dy=0,dragX=0,start=null;
+  let scene,frameId=0,dx=0,dy=0,dragX=0,start=null;
   let width=0,height=0,tagX=0,tagY=0;
-  let budgetSamples=0,slowTime=0,lowPower=false;
+  const clock=shipPlayback.clock();
+  let lowPower=false;
   function placeTag() {
     if(!profile?.tag) return;
     const inset=tag.offsetWidth/2+6;
@@ -75,34 +76,24 @@
     scene.frame(dt,dx+dragX,dy,!paused && !reduced.matches,lowPower);
     if(profile.anchor && scene.fleet===fleet.value) mark(scene.project(profile.anchor));
   }
+  function resizeShip() {
+    clock.size(scene,width,lowPower);
+  }
+  function savePower() {
+    lowPower=true;
+    resizeShip();
+    showPose(true);
+  }
   function tick(now) {
     frameId=0;
     if(!visible || !active || document.hidden || !scene || failed || reduced.matches || paused) return;
-    if(!last) last=now-34;
-    const interval=now-last;
-    if(interval>=31) {
-      // On slow renderers keep 3D interaction but drop continuous bobbing.
-      if (budgetSamples<14) {
-        budgetSamples++;
-        slowTime+=Math.min(300,interval);
-        if((budgetSamples===6 && slowTime>1050) || (budgetSamples===14 && slowTime>1540)) {
-          budgetSamples=14;
-          lowPower=true;
-          pause.hidden=true;
-          scene.size(width,true);
-          showPose(true);
-          return;
-        }
-      }
-      render(Math.min(.45,interval/1000));
-      last=now;
-    }
-    frameId=requestAnimationFrame(tick);
+    clock.step(now,render,resizeShip,savePower);
+    if(!lowPower) frameId=requestAnimationFrame(tick);
   }
   function schedule() {
     if(frameId) cancelAnimationFrame(frameId);
     frameId=0;
-    last=0;
+    clock.reset();
     if(!lowPower && scene && visible && active && !failed && !document.hidden && !paused && !reduced.matches) {
       frameId=requestAnimationFrame(tick);
     }
@@ -143,7 +134,7 @@
     height=view.clientHeight;
     placeTag();
     if(scene && !failed && !reduced.matches) {
-      scene.size(width,lowPower);
+      resizeShip();
       if(lowPower && !dragX) mark(profile.photo);
       else render(0);
     } else mark(profile.photo);
@@ -154,11 +145,11 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
-      const {makeScene}=await import('./trawler-scene.js?v=bridge2');
+      const {makeScene}=await import('./trawler-scene.js?v=refresh1');
       if(!active || !visible || document.hidden || reduced.matches || failed) return;
       lowPower=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
-      scene.size(width,lowPower);
+      resizeShip();
       showPose(true);
     } catch {
       fallback();

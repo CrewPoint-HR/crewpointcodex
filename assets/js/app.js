@@ -448,7 +448,7 @@ $$('.sheet-util-btn[data-copy]').forEach(function(btn){btn.addEventListener('cli
 // ══════════════════════════════════════
 
 function initGlow(){
-    if (!matchMedia('(any-hover: hover)').matches) return;
+    if (document.body.classList.contains('compact-motion') || !matchMedia('(any-hover: hover)').matches) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     for (const card of $$('.logbook, .p-card, .branch, .g-item, .review-card')) {
         const mask = document.createElement('span');
@@ -466,7 +466,7 @@ function initGlow(){
             mask.classList.add('active');
         }
         card.addEventListener('pointermove',event=>{
-            if(event.pointerType!=='mouse' || reduced.matches || (x===event.clientX && y===event.clientY)) return;
+            if(event.pointerType!=='mouse' || document.body.classList.contains('compact-motion') || reduced.matches || (x===event.clientX && y===event.clientY)) return;
             x=event.clientX;
             y=event.clientY;
             if(!frame) frame=requestAnimationFrame(move);

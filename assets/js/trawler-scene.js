@@ -201,9 +201,9 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     to=[...angles[name],...attributes.map(key=>key===name?1:0)];
     progress=instant ? 1 : 0;
   }
-  function size(width,lowPower=false) {
+  function size(width,lowPower=false,ceiling=1440) {
     const ratio=T.MathUtils.clamp(devicePixelRatio,1.25,1.65);
-    const resolution=Math.round(lowPower?Math.min(width,620):Math.min(1440,Math.max(480,width*ratio)));
+    const resolution=Math.round(lowPower?Math.min(width,620):Math.min(ceiling,Math.max(480,width*ratio)));
     renderer.setSize(resolution,Math.round(resolution*3.98/8.1),false);
   }
   // Move the existing camera to a window on the accommodation deck.
