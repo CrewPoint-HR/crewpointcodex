@@ -173,7 +173,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js?v=world1');
+      const {makeScene}=await import('./trawler-scene.js?v=bridge2');
       if(!visible || reduced.matches || document.hidden || failed) return;
       powerSave=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});

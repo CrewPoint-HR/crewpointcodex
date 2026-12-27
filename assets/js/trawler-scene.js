@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js';
-import { buildTrawler } from './trawler-model.js?v=world1';
+import { buildTrawler } from './trawler-model.js?v=bridge2';
 import { buildTanker } from './tanker-model.js?v=world1';
 import { buildContainer } from './container-model.js';
 import { makeWater } from './trawler-water.js';

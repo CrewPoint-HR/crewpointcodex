@@ -74,7 +74,8 @@ window.shipPlayback = (() => {
   };
   function picture(image,fleet,station,night,animate) {
     const ship=prefixes[fleet];
-    const src='assets/images/'+ship+'-'+station+(night?'-night':'')+'.webp';
+    const version=fleet==='fish'||fleet==='crab'?'?v=bridge2':'';
+    const src='assets/images/'+ship+'-'+station+(night?'-night':'')+'.webp'+version;
     const previous=image.getAttribute('src');
     if(previous===src) return;
     image.src=src;

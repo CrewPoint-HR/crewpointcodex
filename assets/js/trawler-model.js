@@ -103,28 +103,33 @@ export function buildTrawler(tour=false,crab=false) {
     }
   }
   // Polygonal wheelhouse with canted glazing and wraparound bridge wings.
-  box(steel,-2.55,2.852,0,3.17,.085,3.04);
+  box(steel,-2.55,2.838,0,3.17,.057,3.04);
   box(white,-2.55,2.909,0,3.14,.085,3.04);
   const wheel=[[-4.03,-.89],[-3.57,-1.41],[-1.62,-1.41],[-1.27,-1.02],
     [-1.27,1.02],[-1.62,1.41],[-3.57,1.41],[-4.03,.89]];
   const pane=(a,b,t,y,k)=>[-2.6+(2.6+a[0]+(b[0]-a[0])*t)*k,y,(a[1]+(b[1]-a[1])*t)*k];
+  // Wind the walls outwards so the shadow bias points away from the bridge.
+  const roof=wheel.map(p=>pane(p,p,0,3.54,1.07));
   for(let i=0;i<wheel.length;i++) {
     const a=wheel[i],b=wheel[(i+1)%wheel.length];
+    const wall=(color,lo,hi,y0,k0,y1,k1)=>face(color,
+      pane(a,b,lo,y0,k0),pane(a,b,lo,y1,k1),pane(a,b,hi,y1,k1),pane(a,b,hi,y0,k0));
     const count=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.36);
-    face(ivory,pane(a,b,0,2.94,.965),pane(a,b,1,2.94,.965),pane(a,b,1,3.11,.965),pane(a,b,0,3.11,.965));
+    wall(ivory,0,1,2.94,.965,3.11,.965);
     for(let j=0;j<count;j++) {
       const lo=j/count,hi=(j+1)/count;
-      face(j%3===0?0x2a5061:glass,pane(a,b,lo,3.11,.965),pane(a,b,hi,3.11,.965),pane(a,b,hi,3.45,1.03),pane(a,b,lo,3.45,1.03));
+      wall(j%3===0?0x2a5061:glass,lo,hi,3.11,.965,3.45,1.03);
       tube(ivory,.02,pane(a,b,lo,3.1,.965),pane(a,b,lo,3.45,1.03));
       tube(0x608096,.012,pane(a,b,lo,3.34,1.014),pane(a,b,hi,3.34,1.014));
     }
-    face(white,pane(a,b,0,3.44,1.07),pane(a,b,1,3.44,1.07),pane(a,b,1,3.54,1.07),pane(a,b,0,3.54,1.07));
-    face(lead,pane(a,b,0,3.54,1.07),pane(a,b,1,3.54,1.07),[-2,3.54,0],[-3.2,3.54,0]);
+    wall(white,0,1,3.45,1.03,3.44,1.07);
+    wall(white,0,1,3.44,1.07,3.54,1.07);
     tube(navy,.025,pane(a,b,0,3.488,1.072),pane(a,b,1,3.488,1.072));
   }
-  box(lead,-2.58,3.54,0,2.11,.02,2.37);
+  // Span the octagon with three adjacent, upward-facing strips.
+  for(let i=0;i<3;i++) face(lead,roof[i],roof[7-i],roof[6-i],roof[i+1]);
   for (const s of [-1,1]) {
-    rail([-3.55,3.55,s*1.44],[-1.6,3.55,s*1.44],.14);
+    rail([-3.55,3.54,s*1.44],[-1.6,3.54,s*1.44],.14);
     box(steel,-2.12,3.63,s*.71,.33,.23,.33);
     ball(white,-2.13,3.88,s*.71,.23,.253,.23);
     ball(s===1?0x63d6a5:orange,-3.6,3.64,s*1.42,.066);

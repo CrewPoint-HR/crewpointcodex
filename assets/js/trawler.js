@@ -154,7 +154,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
-      const {makeScene}=await import('./trawler-scene.js?v=world1');
+      const {makeScene}=await import('./trawler-scene.js?v=bridge2');
       if(!active || !visible || document.hidden || reduced.matches || failed) return;
       lowPower=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
