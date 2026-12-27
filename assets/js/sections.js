@@ -2,7 +2,7 @@
 // follow the finger need a scrubbed GSAP timeline.
 (() => {
   'use strict';
-  if (document.body.classList.contains('light-motion') || !window.IntersectionObserver || !Element.prototype.animate) return;
+  if (!window.IntersectionObserver || !Element.prototype.animate) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 920px)');
   const pause = document.querySelector('.soundless');
@@ -30,15 +30,7 @@
         if (!group.size && running.get(block)===group) running.delete(block);
       };
     }
-    if (document.body.classList.contains('compact-motion')) {
-      // Keep the title reveal. Photos, cards and full-width backdrops stay
-      // in the page surface rather than moving on large independent layers.
-      if (!document.body.classList.contains('slow-scroll')) {
-        from(block.querySelector('h2'),'translateY(22px)',520,0,.25);
-      }
-    } else {
-      scenes.get(block)(block,from,narrow.matches);
-    }
+    scenes.get(block)(block,from,narrow.matches);
     if (group.size) running.set(block,group);
   }
   function finish(block) {
@@ -205,9 +197,8 @@
           .from('.form-intro',{x:-40,opacity:0,duration:.84},.16);
       });
     }
-    const compact=document.body.classList.contains('compact-motion');
     for (const block of scenes.keys()) {
-      if (tracked.has(block) || (compact && !block.querySelector('h2'))) continue;
+      if (tracked.has(block)) continue;
       // Package switches have their own animation in packages.js.
       if (block.matches('.pricing-panel:not(.active)')) continue;
       enter.observe(block);
@@ -218,7 +209,6 @@
   document.addEventListener('pointerdown',event=>{
     if (event.target.closest('button,a,input,select,summary,canvas')) settle(event);
   },{passive:true});
-  window.addEventListener('motionchange',configure);
   narrow.addEventListener('change',configure);
   reduced.addEventListener('change',configure);
   pause?.addEventListener('click',configure);

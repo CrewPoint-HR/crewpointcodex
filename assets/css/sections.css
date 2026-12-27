@@ -78,26 +78,3 @@
     to{transform:translateY(1.8%) scale(1.04)}
   }
 }
-
-/* An opaque bar can occlude the scrolling tiles underneath it. */
-.compact-motion .header,.compact-motion .header.scrolled {
-  background:#061322;
-  box-shadow:none;
-  transition:none;
-  transform:none;
-  will-change:auto;
-}
-.compact-motion .header .container,.compact-motion .header.scrolled .container {
-  height:min(70px,var(--bar));
-  transform:none;
-  transition:none;
-}
-.compact-motion .header .logo,.compact-motion .contact-trigger,
-.compact-motion .header .nav a:not(.btn)::after {transition:none}
-.compact-motion .contact-trigger-dot {animation:none}
-.compact-motion :is(.swell,.glow-effect) {display:none}
-.compact-motion .tide {display:none}
-.light-motion *,.light-motion *::before,.light-motion *::after {
-  transition-duration:0s!important;
-  animation:none!important;
-}

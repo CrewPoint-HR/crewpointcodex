@@ -14,14 +14,12 @@
     fitScene();
     new ResizeObserver(fitScene).observe(intro);
   }
-  const compact = () => document.body.classList.contains('compact-motion');
-  const light = document.body.classList.contains('light-motion');
   const films=all('[data-film]');
   const visibleFilms=new Set();
   const starts=new Map();
   let scrolling=false, scrollEnd;
   function updateFilms() {
-    const save = compact() || reduced.matches || navigator.connection?.saveData || mobile.matches;
+    const save = reduced.matches || navigator.connection?.saveData || mobile.matches;
     if (pause) pause.hidden = !!save;
     for(const video of films) {
       if(save || scrolling || document.hidden || paused || !visibleFilms.has(video)) {
@@ -45,7 +43,6 @@
   // while passing through its section, including on anchor navigation.
   if (films.length) {
     window.addEventListener('scroll',()=>{
-      if (compact()) return;
       if (!scrolling) {
         scrolling=true;
         updateFilms();
@@ -108,7 +105,7 @@
   const initial = routes.find(route=>route.getAttribute('aria-controls')===requested);
   if (initial) chooseRoute(initial);
 
-  if (!intro || light || !window.gsap || !window.ScrollTrigger) return;
+  if (!intro || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   // The same curve drives the painted wake and the vessel. Refit it when a
   // paragraph wraps, without measuring the page during scroll.
@@ -207,7 +204,7 @@
   const nativeDrift = () => timelines && !mobile.matches;
   function syncSky() {
     sky?.revert();
-    const enabled = !compact() && !paused && !mobile.matches && !reduced.matches;
+    const enabled = !paused && !mobile.matches && !reduced.matches;
     document.body.classList.toggle('native-drift',enabled && timelines);
     sky = enabled && !timelines ? gsap.context(parallax) : null;
   }
@@ -215,14 +212,10 @@
     syncSky();
     passage?.revert();
     passage = null;
-    if (!compact() && !paused && !reduced.matches && qs('#voyageLeg') && CSS.supports('offset-path','path("M0 0L1 1")')) {
+    if (!paused && !reduced.matches && qs('#voyageLeg') && CSS.supports('offset-path','path("M0 0L1 1")')) {
       passage = gsap.context(animatePassage);
     }
   }
-  window.addEventListener('motionchange',()=>{
-    updateFilms();
-    syncMotion();
-  });
   syncMotion();
   mobile.addEventListener('change',syncMotion);
   reduced.addEventListener('change',syncMotion);

@@ -54,8 +54,7 @@
   let chosen = 'deck', fleet = 'fish', paused = false;
   let scene, visible = false, loading = false, failed = false;
   let yaw = 0, pitch = 0, pointer = null, drift = 0;
-  const clock=shipPlayback.clock();
-  let raf = 0, powerSave = false;
+  let last = 0, raf = 0, samples = 0, duration = 0, powerSave = false;
   const live = () => scene && !failed && !reduced.matches;
   const isNight = () => live() ? scene.darkness >= .5 : afterDark && (failed || lite || reduced.matches);
   const constrained = () => paused || reduced.matches;
@@ -117,23 +116,32 @@
     scene.frame(dt,yaw+drift,pitch,!constrained(),powerSave);
     connect(true);
   }
-  function resizeShip() {
-    clock.size(scene,figure.clientWidth,powerSave);
-  }
-  function savePower() {
-    powerSave=true;
-    resizeShip();
-    present(true);
-  }
   function frame(now) {
     raf=0;
     if(!live() || !visible || document.hidden || paused || cabin.open) return;
-    clock.step(now,render,resizeShip,savePower);
+    const period=last ? now-last : 34;
+    if(period>=31) {
+      // Preserve direct manipulation on slow GPUs, drop background movement.
+      if(samples<14) {
+        samples++;
+        duration+=Math.min(period,300);
+        if((samples===6 && duration>1050) || (samples===14 && duration>1540)) {
+          samples=14;
+          powerSave=true;
+          pause.hidden=true;
+          scene.size(figure.clientWidth,true);
+          present(true);
+          return;
+        }
+      }
+      render(Math.min(.45,period/1000));
+      last=now;
+    }
     if(!powerSave) raf=requestAnimationFrame(frame);
   }
   function play() {
     if (powerSave || !live() || paused || !visible || document.hidden || raf || cabin.open) return;
-    clock.reset();
+    last=0;
     raf=requestAnimationFrame(frame);
   }
 
@@ -165,11 +173,11 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js?v=refresh1');
+      const {makeScene}=await import('./trawler-scene.js?v=bridge2');
       if(!visible || reduced.matches || document.hidden || failed) return;
-      powerSave=document.body.classList.contains('light-motion') || shipPlayback.software(gl);
+      powerSave=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
-      resizeShip();
+      scene.size(figure.clientWidth,powerSave);
       present(true);
       if(cabin.open) enterRoom();
     } catch {
@@ -247,7 +255,7 @@
     canvas.setAttribute('aria-label',shipLabel);
     if(canvas.parentElement!==canvasHome) canvasHome.append(canvas);
     if(live()) {
-      resizeShip();
+      scene.size(figure.clientWidth,powerSave);
       render(0);
       play();
     }
@@ -523,7 +531,7 @@
   document.addEventListener('visibilitychange',()=>{if(visit) refreshRoom();else play();});
   new ResizeObserver(()=>{
     if(!live() || visit) return;
-    resizeShip();
+    scene.size(figure.clientWidth,powerSave);
     render(0);
   }).observe(figure);
   shipPlayback.observe(figure,active=>{
@@ -532,7 +540,7 @@
     if(visible) {load();play();}
     else if(!powerSave) {
       cancelAnimationFrame(raf);
-      raf=0;
+      raf=last=0;
     }
   });
   const requestedStation=new URLSearchParams(location.search).get('station');

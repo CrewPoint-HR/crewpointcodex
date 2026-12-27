@@ -33,43 +33,6 @@ window.shipPlayback = (() => {
     document.addEventListener('visibilitychange',settle);
   }
 
-  // Keep the frame deadline aligned with display refresh (also at 50/120 Hz).
-  // Only shrink the canvas after sustained misses, never on a single model load.
-  function clock() {
-    const handheld=matchMedia('(pointer:coarse)');
-    let last, due, samples=0, slow=0, stalled=0, ceiling=1440;
-    function reset() {
-      last=due=undefined;
-      samples=slow=stalled=0;
-    }
-    function size(scene,width,lowPower) {
-      scene.size(width,lowPower,ceiling);
-    }
-    function step(now,draw,resize,fallback) {
-      const ms=1000/(handheld.matches?30:60);
-      if(due!==undefined && now<due-1) return;
-      const elapsed=last===undefined ? ms : now-last;
-      last=now;
-      due=due===undefined || now-due>ms*.5 ? now+ms : due+ms;
-      if(elapsed>100) stalled++;
-      if(elapsed>ms*1.45) slow++;
-      samples++;
-      if((stalled>=5 && samples<=10) || stalled>=10) {
-        fallback();
-        return;
-      }
-      if(samples===30) {
-        if(slow>=12 && ceiling>800) {
-          ceiling=ceiling===1440 ? 1050 : 800;
-          resize();
-        }
-        samples=slow=stalled=0;
-      }
-      draw(Math.min(.45,elapsed/1000));
-    }
-    return {step,size,reset};
-  }
-
   // Software WebGL can block scrolling for hundreds of milliseconds per draw.
   // Reserve those renders for direct manipulation and the interior view.
   function software(gl) {
@@ -139,5 +102,5 @@ window.shipPlayback = (() => {
         {duration:switching?400:240,easing:'ease-out'});
     }).catch(()=>{});
   }
-  return {observe,clock,software,picture,names,layouts,requested};
+  return {observe,software,picture,names,layouts,requested};
 })();
