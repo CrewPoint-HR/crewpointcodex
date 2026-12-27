@@ -47,7 +47,7 @@
 @media(min-width:921px) and (prefers-reduced-motion:no-preference) {
   .horizon.in-view :is(.hero-copy,.logbook,.tide,.watch,.tour-entry),
   .tour-layout.in-view :is(.tour-figure,.tour-info),
-  .chart-frame.in-view :is(.chart,.paths),
+  .chart-frame.in-view :is(.routes button,.paths),
   .pricing-panel.in-view .p-card,
   .reviews-grid.in-view .review-card {will-change:transform}
 }

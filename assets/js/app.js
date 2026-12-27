@@ -50,8 +50,8 @@ function updateControls() {
     if(stickyBar && innerWidth<=768) {
         let show = y>600;
         if(show && mapFrame) {
-            const bottom = mapFrame.getBoundingClientRect().bottom;
-            if(bottom>0 && bottom<window.innerHeight+120) show=false;
+            const rect = mapFrame.getBoundingClientRect();
+            if(rect.top<window.innerHeight && rect.bottom>0) show=false;
         }
         if(show && formSection) {
             const rect=formSection.getBoundingClientRect();

@@ -22,18 +22,20 @@
 <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/marine.css?v=voyage2">
+<link rel="stylesheet" href="assets/css/marine.css?v=career1">
 <link rel="stylesheet" href="assets/css/tour.css?v=world1">
 <link rel="stylesheet" href="assets/css/ship-route.css">
 <link rel="stylesheet" href="assets/css/passage.css">
-<link rel="stylesheet" href="assets/css/sections.css?v=glide1">
-<noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
+<link rel="stylesheet" href="assets/css/sections.css?v=career1">
+<link rel="stylesheet" href="assets/css/career.css?v=career1">
+<noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.atlas .chart-frame{display:block}.atlas .paths{gap:20px}.atlas .paths article{grid-area:auto;visibility:visible;pointer-events:auto}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Карьерная платформа для морских специалистов. Документы за 14 дней, карьерный консалтинг, три пути развития.","url":"https://crewpoint-hr.github.io/","telephone":"+79930728324","priceRange":"65000₽ - 270000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","reviewCount":"500","bestRating":"5"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"Пакеты услуг","itemListElement":[{"@type":"Offer","name":"Сопровождение (Документы)","price":"65000","priceCurrency":"RUB","description":"Полное сопровождение в получении морских документов за 14 дней"},{"@type":"Offer","name":"Старт карьеры","price":"120000","priceCurrency":"RUB","description":"Документы + персональный карьерный консалтинг и подготовка к собеседованиям"},{"@type":"Offer","name":"Карьера PRO","price":"240000","priceCurrency":"RUB","description":"Старт + повышение до вахтенного матроса, ближние порты"}]},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79930728324"]}</script>
 </head>
 <body class="index">
 <svg class="marks" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+  <symbol id="location-pin" viewBox="0 0 20 24"><path d="M10 22C8 20 2 13 2 9a8 8 0 1116 0c0 4-6 11-8 13Z"/><circle cx="10" cy="9" r="2.6"/></symbol>
   <symbol id="map" viewBox="0 0 24 24"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
   <symbol id="headset" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v5a5 5 0 0 1-5 5h-3M5 11h2v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 0h-2v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/><rect x="10" y="20" width="4" height="2" rx="1"/></symbol>
   <symbol id="document" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 8h2m-2 5h8m-8 4h6"/></symbol>
@@ -377,75 +379,129 @@
     </details>
   </div>
 </section>
-<section class="section atlas" id="career">
+<section class="section atlas" id="career" aria-labelledby="career-heading">
   <div class="container">
     <div class="atlas-intro">
       <div><span class="label">Карьерная карта</span>
-        <h2 class="title">Один старт. <span class="sunlit">Три пути</span></h2></div>
-      <p>Первый рейс из Владивостока даёт начальный стаж. Через 1–2 месяца в море можно планировать следующий шаг.</p>
+        <h2 class="title" id="career-heading">После <span class="sunlit">первого рейса</span></h2>
+      </div>
+      <p>Первый рейс из Владивостока даёт начальный плавстаж. Через 1–2 месяца в море можно планировать следующий шаг.</p>
     </div>
     <div class="chart-frame">
-      <div class="routes" role="group" aria-label="Выберите направление">
-        <button aria-pressed="true" aria-controls="comfort"><span>01</span> Комфорт<small>Вахтенный матрос</small></button>
-        <button aria-pressed="false" aria-controls="capital"><span>02</span> Капитал<small>Краболовный флот</small></button>
-        <button aria-pressed="false" aria-controls="global"><span>03</span> Global<small>Международный флот</small></button>
+      <div class="routes" role="group" aria-label="Сравнить направления">
+        <button type="button" aria-pressed="true" aria-controls="comfort" id="pick-watch">
+          <img alt="" src="assets/images/tanker-general.webp" loading="lazy" decoding="async" width="1250" height="614">
+          <span class="route-summary">
+            <b>Вахтенный матрос</b>
+            <span class="route-pay">150–200 тыс. ₽ <small>/ мес.</small></span>
+            <span class="route-focus">Вахта на мостике</span>
+          </span>
+          <svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="capital" id="pick-crab">
+          <img alt="" src="assets/images/crabber-general.webp" loading="lazy" decoding="async" width="1250" height="614">
+          <span class="route-summary">
+            <b>Краболовный флот</b>
+            <span class="route-pay">300–500 тыс. ₽ <small>/ мес.</small></span>
+            <span class="route-focus">Путина на Камчатке</span>
+          </span>
+          <svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="global" id="pick-world">
+          <img alt="" src="assets/images/container-general.webp" loading="lazy" decoding="async" width="1250" height="614">
+          <span class="route-summary">
+            <b>Международный флот</b>
+            <span class="route-pay">2 000–5 000 $ <small>/ мес.</small></span>
+            <span class="route-focus">Работа под иностранным флагом</span>
+          </span>
+          <svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
       </div>
-      <div class="plot">
-        <div class="chart" aria-hidden="true">
-          <div class="route-map">
-            <svg viewBox="0 0 800 480" class="earth">
-              <image href="assets/images/coast.svg" width="800" height="480"/>
-              <g class="courses">
-                <path class="active" d="M568 236 Q348 38 189 228"/>
-                <path d="M568 236 Q641 288 675 181"/>
-                <path d="M568 236 Q285 355 174 279"/>
-              </g>
-              <g class="map-pin" transform="translate(568,236)"><circle r="7"/><text x="-12" y="30" text-anchor="end">Владивосток</text></g>
-              <g class="destination">
-                <circle cx="189" cy="228" r="7"/><text x="170" y="259" text-anchor="middle">Новороссийск</text>
-                <circle cx="174" cy="94" r="4"/><text x="190" y="99">Мурманск</text>
-                <circle cx="161" cy="144" r="4"/><circle cx="122" cy="172" r="4"/>
-              </g>
-              <g class="destination" visibility="hidden"><circle cx="675" cy="181" r="7"/><text x="765" y="155" text-anchor="end">Камчатка</text></g>
-              <g class="destination" visibility="hidden"><circle cx="174" cy="279" r="7"/><text x="174" y="257" text-anchor="middle">Кипр</text>
-                <circle cx="61" cy="140" r="4"/><text x="77" y="145">Норвегия</text></g>
+      <div class="paths" aria-live="polite" aria-atomic="true">
+        <article id="comfort" aria-labelledby="pick-watch">
+          <div class="region">
+            <img class="region-photo" alt="" src="assets/images/bridge-officer.webp" loading="lazy" decoding="async">
+            <svg class="region-map" viewBox="0 0 720 270" aria-hidden="true">
+              <image href="assets/images/career-watch.svg" width="720" height="270"/>
+              <g class="port" transform="translate(505.2 40.7)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="17" y="6" text-anchor="start">Мурманск</text></g>
+              <g class="port" transform="translate(493.1 112.1)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="17" y="6" text-anchor="start">Санкт-Петербург</text></g>
+              <g class="port" transform="translate(451.1 153.0)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="-17" y="6" text-anchor="end">Калининград</text></g>
+              <g class="port" transform="translate(525.3 231.8)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="17" y="6" text-anchor="start">Новороссийск</text></g>
             </svg>
-            <div class="bearing">
-              <svg viewBox="0 0 32 32" width="32" height="32">
-                <circle cx="16" cy="16" r="15" fill="#ffda91" stroke="#573d18" stroke-width="1.5"/>
-                <path fill="#102338" d="M27 16c0-1-2-1.6-4-1.6h-4L13 6h-2l3 8.4-5 .4-2.5-3H5L6 16l-1 4.2h1.5l2.5-3 5 .4-3 8.4h2l6-8.4h4c2 0 4-.6 4-1.6Z"/>
-              </svg>
+            <div class="region-label"><svg class="symbol" aria-hidden="true"><use href="#location-pin"/></svg>Порты посадки<span class="region-names">, Мурманск, Санкт-Петербург, Калининград, Новороссийск</span></div>
+          </div>
+          <div class="route-details">
+            <div>
+              <h3>Танкеры и перегрузчики</h3>
+              <p>Наблюдаете за обстановкой, докладываете помощнику капитана и выполняете команды на руле.</p>
+            </div>
+            <dl class="route-terms">
+              <div><dt>После первого рейса</dt><dd>Подтвердить плавстаж и получить свидетельство вахтенного матроса.</dd></div>
+              <div><dt>Повышение квалификации</dt><dd>120 000 ₽</dd></div>
+            </dl>
+            <div class="route-links">
+              <a class="route-cta" href="details.html#path-comfort">Условия работы <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a href="?vessel=tanker&amp;station=bridge#tour" data-show-ship="tanker">На судне <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
           </div>
-          <div class="map-caption"><svg class="symbol"><use href="#ship"/></svg><div>Матрос · Первый рейс<strong>≈ 150 000 ₽ <small>/ мес.</small></strong></div></div>
-        </div>
-        <div class="paths" aria-live="polite">
-          <article id="comfort">
-            <img src="assets/images/bridge-officer.webp" loading="lazy" alt="Моряк на открытой палубе">
-            <div><h3>Вахтенный матрос</h3><strong>150–200 тыс. ₽ <small>/ мес.</small></strong>
-            <p>Вахта на мостике танкера или перегрузчика. Порты посадки ближе к дому для моряков из европейской части России.</p>
-            <dl><dt>Порты</dt><dd>Новороссийск, Санкт-Петербург, Мурманск, Калининград</dd><dt>Повышение</dt><dd>120 000 ₽ после набора стажа</dd></dl>
-            <a class="text-link" href="details.html#path-comfort">Условия работы <svg class="symbol"><use href="#arrow"/></svg></a></div>
-          </article>
-          <article id="capital" hidden>
-            <img src="assets/images/crab-boat.webp" loading="lazy" alt="Краболовное судно">
-            <div><h3>Краболовный флот</h3><strong>300–500 тыс. ₽ <small>/ мес.</small></strong>
-            <p>Сезонный промысел на Камчатке. Путина длится 2–3 месяца. Важно быть готовым к тяжёлой физической работе.</p>
-            <dl><dt>Порт</dt><dd>Петропавловск-Камчатский</dd><dt>Сопровождение</dt><dd>150 000 ₽ при наличии стажа</dd></dl>
-            <a class="text-link" href="details.html#path-capital">Условия работы <svg class="symbol"><use href="#arrow"/></svg></a></div>
-          </article>
-          <article id="global" hidden>
-            <img src="assets/images/international-vessel.webp" loading="lazy" alt="Судно международного флота">
-            <div><h3>Международный флот</h3><strong>2 000–5 000 $ <small>/ мес.</small></strong>
-            <p>Посадка в портах Европы и Азии. Потребуется квалификация вахтенного матроса и английский для работы в экипаже.</p>
-            <dl><dt>Флаги</dt><dd>Норвегия, Кипр, Панама, Маршалловы Острова</dd><dt>Сопровождение</dt><dd>По индивидуальному расчёту</dd></dl>
-            <a class="text-link" href="details.html#path-global">Условия работы <svg class="symbol"><use href="#arrow"/></svg></a></div>
-          </article>
-        </div>
+        </article>
+        <article id="capital" aria-labelledby="pick-crab" hidden>
+          <div class="region">
+            <img class="region-photo" alt="" src="assets/images/crab-boat.webp" loading="lazy" decoding="async">
+            <svg class="region-map" viewBox="0 0 720 270" aria-hidden="true">
+              <image href="assets/images/career-crab.svg" width="720" height="270"/>
+              <g class="port" transform="translate(501.2 158.5)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="16" y="-4" text-anchor="start">Петропавловск-<tspan x="16" dy="21">Камчатский</tspan></text></g>
+              <text class="sea-name" x="321" y="107">ОХОТСКОЕ</text><text class="sea-name" x="344" y="127">МОРЕ</text>
+            </svg>
+            <div class="region-label"><svg class="symbol" aria-hidden="true"><use href="#location-pin"/></svg>Порт посадки<span class="region-names">, Петропавловск-Камчатский</span></div>
+          </div>
+          <div class="route-details">
+            <div>
+              <h3>Промысел краба</h3>
+              <p>Поднимаете ловушки и сортируете улов на открытой палубе. Путина длится 2–3 месяца, работа физически тяжёлая.</p>
+            </div>
+            <dl class="route-terms">
+              <div><dt>После первого рейса</dt><dd>Подтвердить стаж хотя бы одного рейса и заранее согласовать дату выхода.</dd></div>
+              <div><dt>Сопровождение при наличии стажа</dt><dd>150 000 ₽</dd></div>
+            </dl>
+            <div class="route-links">
+              <a class="route-cta" href="details.html#path-capital">Условия работы <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a href="?vessel=crab&amp;station=deck#tour" data-show-ship="crab">На судне <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+        </article>
+        <article id="global" aria-labelledby="pick-world" hidden>
+          <div class="region">
+            <img class="region-photo" alt="" src="assets/images/international-vessel.webp" loading="lazy" decoding="async">
+            <svg class="region-map" viewBox="0 0 720 270" aria-hidden="true">
+              <image href="assets/images/career-world.svg" width="720" height="270"/>
+              <g class="port" transform="translate(355.3 32.7)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="17" y="6" text-anchor="start">Норвегия</text></g>
+              <g class="port" transform="translate(400.3 113.9)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="17" y="5" text-anchor="start">Пирей</text></g>
+              <g class="port" transform="translate(492.1 158.4)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="16" y="5" text-anchor="start">Джебель-Али</text></g>
+              <g class="port" transform="translate(634.8 240.0)"><circle r="11" fill="#ffca66" fill-opacity=".14" stroke="#ffca66" stroke-opacity=".45"/><circle r="4.4" fill="#ffda8e" stroke="#fff4d3"/><text x="-17" y="5" text-anchor="end">Сингапур</text></g>
+            </svg>
+            <div class="region-label"><svg class="symbol" aria-hidden="true"><use href="#location-pin"/></svg>Примеры направлений<span class="region-names">, Норвегия, Пирей, Джебель-Али, Сингапур</span></div>
+          </div>
+          <div class="route-details">
+            <div>
+              <h3>Международный экипаж</h3>
+              <p>Среди наших клиентов есть компании из Норвегии. Обязанности, порт посадки и валюта выплат зависят от контракта.</p>
+            </div>
+            <dl class="route-terms">
+              <div><dt>Перед собеседованием</dt><dd>Нужны свидетельство вахтенного матроса, международные сертификаты и английский.</dd></div>
+              <div><dt>Сопровождение</dt><dd>Индивидуально</dd></div>
+            </dl>
+            <div class="route-links">
+              <a class="route-cta" href="details.html#path-global">Условия работы <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a href="?vessel=container&amp;station=bridge#tour" data-show-ship="world">На судне <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
-    <div class="chart-note"><p>Линии показывают возможные переходы между местами работы. Зарплаты ориентировочные и зависят от контракта.</p>
-      <a class="text-link" href="details.html#calc">Рассчитать доход <svg class="symbol"><use href="#arrow"/></svg></a>
+    <div class="chart-note">
+      <p>Доход указан за месяц в море. Ставка, порт посадки и даты рейса зависят от контракта.</p>
+      <a href="details.html#calc">Рассчитать доход <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </div>
 </section>
@@ -672,12 +728,12 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/js/app.js?v=passage1" defer></script>
+<script src="assets/js/app.js?v=career1" defer></script>
 <script src="assets/js/packages.js" defer></script>
 <script src="assets/js/select.js?v=glide1" defer></script>
-<script src="assets/js/marine.js?v=glide1" defer></script>
-<script src="assets/js/sections.js?v=glide1" defer></script>
+<script src="assets/js/marine.js?v=career1" defer></script>
+<script src="assets/js/sections.js?v=career1" defer></script>
 <script src="assets/js/ship-playback.js?v=world1" defer></script>
-<script src="assets/js/tour.js?v=world1" defer></script>
+<script src="assets/js/tour.js?v=career1" defer></script>
 </body>
 </html>

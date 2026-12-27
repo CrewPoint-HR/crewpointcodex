@@ -8,7 +8,6 @@
   const routeBox = qs('.logbook');
   const pause = qs('.soundless');
   let paused = false;
-  let movement, flightTimer;
   function fitScene() {
     if (intro) qs('.horizon').style.setProperty('--intro-height', intro.offsetHeight + qs('header').offsetHeight + 'px');
   }
@@ -68,7 +67,6 @@
   }
   pause?.addEventListener('click', () => {
     paused = !paused;
-    if (paused) stopFlight();
     pause.setAttribute('aria-pressed',String(paused));
     pause.setAttribute('aria-label',paused?'Возобновить движение':'Приостановить движение');
     pause.querySelector('use').setAttribute('href',paused?'#play':'#pause');
@@ -87,85 +85,37 @@
   document.addEventListener('keydown', e => {
     if (e.key==='Escape' && qs('.mobile-menu.active')) qs('#burgerBtn').click();
   });
-  // The paths stay in the SVG. Sample their geometry once and animate a separate
-  // layer, so flying over the map does not repaint coastlines, labels or shadows.
-  const routes = all('.routes button');
-  const courses = all('.courses path');
-  const destinations = all('.destination');
-  const marker = qs('.bearing');
-  const tracks = new Map();
-  let selected = 0, inView = false;
-  function track(path) {
-    if (tracks.has(path)) return tracks.get(path);
-    const length = path.getTotalLength();
-    const points = Array.from({length:49}, (_,i)=>path.getPointAtLength(length*i/48));
-    const unit = 100/32; // SVG units to percentages of the carrier's width.
-    let heading = 0;
-    const frames = points.map(({x,y},i) => {
-      const prev = points[i-1] || points[i];
-      const next = points[i+1] || points[i];
-      const angle = Math.atan2(next.y-prev.y,next.x-prev.x)*180/Math.PI;
-      // Preserve the short turn through west (180 to -180 degrees).
-      heading += ((angle-heading+540)%360)-180;
-      return {
-        transform:'translate('+(x*unit-50)+'%,'+(y*unit-50)+'%) rotate('+heading+'deg)',
-        opacity:Math.min(1,i/3,(48-i)/4)
-      };
-    });
-    const data = {frames,duration:Math.min(1850,1080+length*1.6)};
-    tracks.set(path,data);
-    return data;
+  // Career choices work independently of GSAP and the 3D renderer.
+  const routes = all('#career .routes button');
+  function chooseRoute(button) {
+    if (button.getAttribute('aria-pressed')==='true') return;
+    for (const route of routes) {
+      const current = route===button;
+      route.setAttribute('aria-pressed',String(current));
+      document.getElementById(route.getAttribute('aria-controls')).hidden = !current;
+    }
+    const url = new URL(location.href);
+    const choice = button.getAttribute('aria-controls');
+    if (url.hash==='#career' && url.searchParams.get('career')!==choice && url.protocol!=='file:') {
+      url.searchParams.set('career',choice);
+      history.replaceState(history.state,'',url);
+    }
   }
-  function stopFlight() {
-    clearTimeout(flightTimer);
-    movement?.cancel();
-    movement = null;
-  }
-  function sail() {
-    stopFlight();
-    if (!marker?.animate || reduced.matches || paused || document.hidden || !inView) return;
-    const {frames,duration} = track(courses[selected]);
-    movement = marker.animate(frames,{duration,easing:'cubic-bezier(.27,.14,.67,.91)'});
-  }
-  routes.forEach((button,index) => {
-    button.addEventListener('click', () => {
-      const current = document.getElementById(button.getAttribute('aria-controls'));
-      const outset = current.hidden;
-      selected = index;
-      routes.forEach((el,i) => {
-        el.setAttribute('aria-pressed',String(i===index));
-        document.getElementById(el.getAttribute('aria-controls')).hidden = i!==index;
-        courses[i].classList.toggle('active',i===index);
-        destinations[i].setAttribute('visibility',i===index?'visible':'hidden');
-      });
-      if (outset && current.animate && !reduced.matches && !paused)
-        current.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],
-          {duration:320,easing:'ease-out'});
-      if (!inView) {
-        const rect=marker.parentElement.getBoundingClientRect();
-        inView=rect.top<innerHeight && rect.bottom>0;
-      }
-      sail();
+  routes.forEach((button,index)=>{
+    button.addEventListener('click',()=>chooseRoute(button));
+    button.addEventListener('keydown',event=>{
+      const n = routes.length;
+      const next = {ArrowUp:(index+n-1)%n,ArrowDown:(index+1)%n,Home:0,End:n-1}[event.key];
+      if (next===undefined) return;
+      event.preventDefault();
+      routes[next].focus();
+      chooseRoute(routes[next]);
     });
   });
-  if (marker) {
-    // Don't use a one-shot scroll trigger. A visitor can pass the chart on
-    // the way to the form, or return to it after opening a different section.
-    new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        inView = false;
-        stopFlight();
-      } else if (!inView && entry.intersectionRatio >= .5) {
-        inView = true;
-        flightTimer = setTimeout(sail,180);
-      }
-    },{threshold:[0,.5]}).observe(marker.parentElement);
-    reduced.addEventListener('change',stopFlight);
-    document.addEventListener('visibilitychange',()=>{
-      if (document.hidden && movement?.playState==='running') movement.pause();
-      else if (movement?.playState==='paused') movement.play();
-    });
-  }
+  const requested = new URLSearchParams(location.search).get('career');
+  const initial = routes.find(route=>route.getAttribute('aria-controls')===requested);
+  if (initial) chooseRoute(initial);
+
   if (!intro || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   // The same curve drives the painted wake and the vessel. Refit it when a

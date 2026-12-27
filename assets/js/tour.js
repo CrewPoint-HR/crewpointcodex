@@ -391,7 +391,7 @@
   const descriptions=all('[data-crab],[data-tanker],[data-world]').map(node=>({node,original:[...node.childNodes]}));
   const vessels=all('[data-vessel]');
   const cabinNames={fish:'на траулере',crab:'на краболове',tanker:'на танкере',world:'на контейнеровозе'};
-  function chooseVessel(button,first=false) {
+  function chooseVessel(button,first=false,station=chosen) {
     fleet=button.dataset.vessel;
     for(const other of vessels) other.setAttribute('aria-pressed',String(other===button));
     for(const {node,original} of descriptions) {
@@ -419,11 +419,31 @@
     cabin.querySelector('#cabinTitle').textContent='Каюты '+cabinNames[fleet];
     // Keep the same position when available. Never equate fish processing
     // with a pumpman's training or carry the wrong role into an application.
-    select(stations.some(s=>s.key===chosen)?chosen:'deck',first);
+    select(stations.some(s=>s.key===station)?station:'deck',first);
   }
   for(const button of vessels) {
     button.addEventListener('click',()=>{
       if(fleet!==button.dataset.vessel) chooseVessel(button);
+    });
+  }
+  // Keep the draft and cabin choice intact when coming back from the career map.
+  // Modified clicks still open the link in a new tab with the same station.
+  for(const link of document.querySelectorAll('#career [data-show-ship]')) {
+    link.addEventListener('click',event=>{
+      if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const button=vessels.find(el=>el.dataset.vessel===link.dataset.showShip);
+      if(!button) return;
+      event.preventDefault();
+      const params=new URL(link.href).searchParams;
+      chooseVessel(button,true,params.get('station'));
+      if(location.hash==='#tour') tour.scrollIntoView();
+      else location.hash='tour';
+      // Preserve campaign parameters and the selected role on reload.
+      if(location.protocol!=='file:') {
+        const url=new URL(location.href);
+        for(const [key,value] of params) url.searchParams.set(key,value);
+        history.replaceState(history.state,'',url);
+      }
     });
   }
   const specialty={pump:'tanker',reefer:'world'};
@@ -523,5 +543,6 @@
       raf=last=0;
     }
   });
-  chooseVessel(vessels.find(button=>button.dataset.vessel===shipPlayback.requested) || vessels[0],true);
+  const requestedStation=new URLSearchParams(location.search).get('station');
+  chooseVessel(vessels.find(button=>button.dataset.vessel===shipPlayback.requested) || vessels[0],true,requestedStation);
 })();

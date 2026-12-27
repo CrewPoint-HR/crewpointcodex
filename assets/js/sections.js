@@ -58,15 +58,13 @@
     tl.from(block,{x:small?34:88,opacity:.35,duration:.95});
   });
 
-  // Unfold the map around its centre. The plane and geographical labels
-  // share a single parent, so their relative positions never change.
+  // Move the comparison and map separately without animating a clipping mask.
   scene('.chart-frame',(tl,block,small)=>{
-    tl.from(block,{clipPath:'inset(0% 41% 0% 41%)',duration:1.02,ease:'power3.inOut'},0)
-      .from('.routes button',{yPercent:-95,stagger:.08,duration:.64},.26);
-    if (!small) tl.from('.paths',{xPercent:55,opacity:0,duration:.72},.38);
+    tl.from('.routes button',{opacity:0,x:small?0:-54,y:small?24:0,stagger:.09,duration:.64},0);
+    if (!small) tl.from('.paths',{x:58,opacity:0,duration:.75},.14);
   });
   scene('.paths',(tl,block,small)=>{
-    if (small) tl.from(block,{y:48,opacity:0,duration:.7});
+    if (small) tl.from(block,{y:32,opacity:0,duration:.65});
   });
 
   // On wide screens deal the cards from the centre of the row. When stacked,

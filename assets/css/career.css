@@ -1,0 +1,159 @@
+/* Career paths. The selected panel and the comparison share a baseline. */
+.atlas {
+  padding:clamp(42px,4.2vw,72px) 0;
+  background:radial-gradient(ellipse at 12% 22%,#132e43,transparent 64%),#071524;
+  color:#f8fafc;line-height:1.5;border-block:var(--fine);
+}
+.atlas-intro,.chart-note,.route-links {
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
+}
+.atlas-intro {margin-bottom:30px;align-items:end;}
+.atlas-intro .label {font:600 12px/1.45 var(--font-mono);letter-spacing:.09em;margin-bottom:16px;}
+.atlas-intro .title,.route-details h3,.route-summary b,.route-pay,.route-terms div+div dd {
+  font:720 clamp(36px,4vw,65px)/1.2 var(--font-display);letter-spacing:-.045em;
+}
+.atlas-intro .title {margin:0;}
+.atlas p {color:#c3d2df;text-wrap:pretty;}
+.atlas-intro p {width:39%;max-width:465px;font-size:clamp(15px,1.19vw,18px);}
+.chart-frame {
+  display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:clamp(22px,3vw,46px);
+}
+.routes {display:grid;grid-template-rows:repeat(3,1fr);gap:13px;}
+.routes button {
+  position:relative;display:grid;grid-template-columns:33% 1fr 17px;align-items:center;gap:3%;
+  border:var(--fine);border-radius:18px;overflow:hidden;padding:17px 4% 17px 1.8%;
+  text-align:left;cursor:pointer;color:white;background:linear-gradient(110deg,#17344caa,#0d2336);
+  font:inherit;transition:border-color .3s;
+}
+.routes button:hover {border-color:#f6d496a8;}
+.routes button[aria-pressed=true] {
+  border-color:#eec477;
+  background:radial-gradient(ellipse at 18% 76%,#40525455,transparent 54%),linear-gradient(112deg,#253846,#252e34);
+  box-shadow:inset 0 0 25px #ffe19509;
+}
+.routes img {display:block;width:100%;height:auto;margin-top:4%;}
+.routes .symbol {width:18px;height:18px;color:#8299ac;}
+.routes button[aria-pressed=true] .symbol {color:var(--gold);}
+.route-summary {display:grid;gap:9px;}
+.route-summary b {font-size:clamp(18px,1.56vw,24px);letter-spacing:-.035em;}
+.route-pay {
+  font-size:clamp(18px,1.55vw,24px);letter-spacing:-.025em;color:#ffda96;
+  font-variant-numeric:tabular-nums;
+}
+.route-summary small,.route-focus {font:400 14px/1.35 var(--font-sans);color:#bcd0e1;letter-spacing:0;}
+
+/* Use the tallest description to size the shared row, even on phones. */
+.paths {
+  display:grid;grid-template-columns:minmax(0,1fr);
+  border-radius:21px;overflow:hidden;border:var(--fine);background:linear-gradient(155deg,#1a374f,#0d2134 85%);
+}
+.paths article {display:flex;flex-direction:column;grid-area:1/1;min-width:0;transition-property:none;}
+.paths article[hidden] {display:flex!important;visibility:hidden;pointer-events:none;}
+.region {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 60% 40%,#153c52,#081e31);
+}
+.region-photo {
+  position:absolute;inset:0 auto 0 0;width:58%;height:100%;object-fit:cover;object-position:70% 50%;
+  mask-image:linear-gradient(90deg,black 44%,transparent 98%);
+}
+#capital .region-photo {object-position:40% center;}
+#global .region-photo {object-position:67% center;}
+.region-map {
+  width:100%;height:auto;display:block;position:relative;
+  mask-image:linear-gradient(90deg,transparent 30%,black 49%);
+}
+.region-map text {
+  font:560 17px var(--font-sans);fill:white;paint-order:stroke;stroke-width:4px;
+  stroke:#0b2336;stroke-linejoin:round;
+}
+.region-map .sea-name {font:500 12px var(--font-mono);letter-spacing:.2em;fill:#87a8bc;stroke:none;}
+.region-label {
+  display:flex;align-items:center;gap:8px;position:absolute;bottom:0;left:0;width:64%;
+  background:radial-gradient(ellipse at bottom left,#061525 0%,#061525aa 33%,transparent 71%);
+  padding:46px 5% 18px;font:600 11px/1.45 var(--font-mono);letter-spacing:.09em;
+  text-shadow:0 1px 5px #021322;text-transform:uppercase;
+}
+.region-label .symbol {width:17px;height:20px;color:var(--gold);}
+.region-names {position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);}
+.route-details {display:flex;flex-direction:column;flex:1;padding:clamp(22px,2.25vw,34px) 5%;gap:18px;}
+.route-details h3 {font-size:clamp(25px,2.25vw,36px);}
+.route-details p {margin-top:8px;}
+.route-terms {display:grid;grid-template-columns:1.5fr 1fr;gap:6%;border-top:var(--fine);padding-top:19px;}
+.route-terms dt {font-size:14px;line-height:1.35;color:#a9bed0;}
+.route-terms dd {margin:8px 0 0;color:#e6eef4;font-size:15px;}
+.route-terms div+div dd {margin-top:9px;font-size:21px;letter-spacing:-.03em;color:#fff;}
+.route-links {margin-top:auto;justify-content:flex-start;gap:30px;}
+.atlas a {
+  display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+  color:var(--gold);font-weight:530;font-size:15px;
+}
+.atlas a .symbol {width:19px;height:19px;transition:transform .25s;}
+.atlas a:hover .symbol {transform:translateX(3px);}
+.atlas .route-cta {padding:14px 25px;border-radius:32px;background:var(--brass);color:#071725;}
+.atlas .route-cta .symbol,.chart-note a .symbol {rotate:-45deg;}
+.chart-note {margin-top:22px;}
+.chart-note p {font-size:14px;color:#a5b8c9;width:70%;}
+@media(max-width:1120px) {
+  .atlas .container {width:92%;}
+  .chart-frame {grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:17px;}
+  .routes button {grid-template-columns:29% 1fr 14px;}
+  .route-focus {font-size:13px;}
+  .region-label {font-size:10px;padding-bottom:12px;}
+}
+@media(max-width:920px) {
+  .atlas {padding:42px 0;}
+  .atlas .container {width:min(90%,680px);}
+  .atlas-intro {display:block;margin-bottom:20px;}
+  .atlas-intro p {width:100%;max-width:none;margin-top:12px;}
+  .chart-frame {display:block;}
+  .routes {gap:8px;margin-bottom:15px;}
+  .routes button {grid-template-columns:24% 1fr 15px;padding:12px 4% 12px 1.5%;border-radius:13px;}
+  .routes img {max-width:104px;justify-self:center;}
+  .route-summary {gap:5px;}
+  .route-focus {display:none;}
+  .route-terms {grid-template-columns:1fr;gap:13px;}
+  .route-terms div+div dd {margin-top:4px;font-size:18px;}
+  .chart-note {display:block;}
+  .chart-note p {width:auto;margin-bottom:10px;}
+  .route-details {gap:16px;padding:21px 6%;}
+}
+@media(max-width:560px) {
+  .atlas {font-size:15px;}
+  .atlas-intro .title {font-size:clamp(26px,7.5vw,40px);}
+  .atlas-intro .label {font-size:11px;margin-bottom:10px;}
+  .route-summary b,.route-pay {font-size:clamp(14px,4.15vw,19px);}
+  .route-summary small {font-size:12px;}
+  .routes button {grid-template-columns:23% 1fr 13px;}
+  .region-map {width:146%;max-width:none;margin-left:-46%;mask-image:linear-gradient(90deg,transparent 30%,#000 45%);}
+  .region-photo {width:42%;object-position:79% center;}
+  .region-map .sea-name {display:none;}
+  #global .region-photo {object-position:23% center;}
+  .region-label {font-size:9px;letter-spacing:.04em;padding:22px 5% 9px;}
+  .region-label .symbol {width:12px;height:15px;}
+  .route-details h3 {font-size:23px;}
+  .route-links {gap:13px;justify-content:space-between;}
+  .route-links a {font-size:14px;gap:7px;}
+  .atlas .route-cta {padding:13px 16px;}
+  .paths {border-radius:16px;}
+}
+@media(max-width:350px) {
+  .route-links {flex-wrap:wrap;}
+  .route-summary b {font-size:13px;}
+  .region-map text {font-size:18px;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .routes img {transition:transform .7s cubic-bezier(.2,.7,.24,1);}
+  .routes button[aria-pressed=true] img,.routes button:hover img {transform:scale(1.08) translateY(-5%);}
+  .paths article:not([hidden]) .region-photo {animation:atlas-glide .9s cubic-bezier(.17,.8,.2,1) backwards;}
+  .paths article:not([hidden]) .region-map {animation:atlas-fade .62s ease-out backwards;}
+  .paths article:not([hidden]) .port {animation:atlas-fade .4s var(--delay,.14s) backwards;}
+  .region-map .port:nth-of-type(2) {--delay:.23s;}
+  .region-map .port:nth-of-type(3) {--delay:.32s;}
+  .region-map .port:nth-of-type(4) {--delay:.41s;}
+  .paths article:not([hidden]) .route-details {animation:atlas-rise .45s ease-out backwards;}
+  @keyframes atlas-glide {from{transform:scale(1.14);opacity:0}}
+  @keyframes atlas-fade {from{opacity:0}}
+  @keyframes atlas-rise {from{transform:translateY(10px);opacity:0}}
+}
+body:has(.soundless[aria-pressed=true]) .atlas :is(.region-photo,.region-map,.port,.route-details) {animation:none;}
