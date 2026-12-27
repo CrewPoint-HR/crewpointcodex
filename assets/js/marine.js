@@ -231,10 +231,17 @@
     pause?.addEventListener('click',()=>tl.progress(1),{once:true});
   }
   function parallax() {
-    gsap.to('.trawler,.tour-entry',{
-      y:()=>qs('.trawler').offsetHeight*.06,ease:'none',
-      scrollTrigger:{trigger:'.horizon',start:'top top',end:'bottom top',scrub:.5,invalidateOnRefresh:true}
+    // All four layers follow native scroll. No pinning or extra scroll distance.
+    const transition = gsap.timeline({
+      defaults:{ease:'power1.inOut'},
+      scrollTrigger:{trigger:'.horizon',start:'top top',end:'bottom 22%',scrub:true}
     });
+    transition.to('.hero-copy',{x:'-4vw',y:-64,duration:.62},.06)
+      .to('.logbook',{x:'4vw',duration:.62},.06)
+      .to('.seascape',{scale:1.18,transformOrigin:'54% 76%',duration:1},0)
+      .to('.hero-stage',{yPercent:-9,duration:.86},.1)
+      .fromTo('.tide',{y:0,yPercent:101},{y:0,yPercent:0,duration:.66},.05)
+      .fromTo('.tide path[pathLength]',{strokeDashoffset:1},{strokeDashoffset:0,duration:.72},.12);
   }
   let passage, sky;
   function syncSky() {
@@ -254,9 +261,9 @@
   reduced.addEventListener('change',syncMotion);
   pause?.addEventListener('click',syncMotion);
 
-  // Opening a step or changing roles can shift the entire passage on mobile.
+  // Accordion, package and role changes move the start of later scenes.
   let refit;
-  const above = [qs('.horizon'),qs('#tour')];
+  const above = all('.horizon,#tour,#how,#career,#pricing,#trust,#reviews');
   let height = above.reduce((sum,el)=>sum+el.offsetHeight,0);
   const observer = new ResizeObserver(()=>{
     const next = above.reduce((sum,el)=>sum+el.offsetHeight,0);

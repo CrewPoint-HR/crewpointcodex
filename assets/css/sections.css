@@ -1,0 +1,18 @@
+/* The first scene and its shoreline share the original viewport height. */
+.hero-stage {position:relative}
+.horizon {background:#07121f}
+.tide {
+  pointer-events:none;position:absolute;inset:auto 0 -1px;width:100%;
+  height:min(13vw,14svh,148px);transform:translateY(101%);
+}
+@media (max-width:920px) {
+  .hero-copy {display:contents}
+  .tide {display:none}
+}
+.index :is(#how,#career,#pricing,#trust,#reviews,#form) {overflow-x:clip}
+.index .p-card,.index .review-card {transition:box-shadow .3s,border-color .3s}
+.index .p-card:hover {transform:none}
+.index .tour-jobs button {transition:background .22s,color .22s,border-color .22s}
+/* Solid backs keep the text on adjacent cards separate while they spread out. */
+.index .p-card {background-color:#0f2234}
+.index .p-card--popular {z-index:1;background-color:#0f2030}

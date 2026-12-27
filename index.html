@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="assets/css/marine.css?v=voyage2">
 <link rel="stylesheet" href="assets/css/tour.css">
 <link rel="stylesheet" href="assets/css/passage.css">
+<link rel="stylesheet" href="assets/css/sections.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Карьерная платформа для морских специалистов. Документы за 14 дней, карьерный консалтинг, три пути развития.","url":"https://crewpoint-hr.github.io/","telephone":"+79930728324","priceRange":"65000₽ - 270000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","reviewCount":"500","bestRating":"5"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"Пакеты услуг","itemListElement":[{"@type":"Offer","name":"Сопровождение (Документы)","price":"65000","priceCurrency":"RUB","description":"Полное сопровождение в получении морских документов за 14 дней"},{"@type":"Offer","name":"Старт карьеры","price":"120000","priceCurrency":"RUB","description":"Документы + персональный карьерный консалтинг и подготовка к собеседованиям"},{"@type":"Offer","name":"Карьера PRO","price":"240000","priceCurrency":"RUB","description":"Старт + повышение до вахтенного матроса, ближние порты"}]},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79930728324"]}</script>
 </head>
@@ -67,59 +68,72 @@
 
 <main>
 <section class="horizon" aria-labelledby="headline">
-  <div class="seascape" aria-hidden="true">
-    <img class="trawler" src="assets/images/pacific.webp" width="1672" height="941" fetchpriority="high" alt="">
-    <video class="swell" muted loop playsinline preload="none" data-film="assets/video/sea-loop12.webm"></video>
+  <div class="hero-stage">
+    <div class="seascape" aria-hidden="true">
+      <img class="trawler" src="assets/images/pacific.webp" width="1672" height="941" fetchpriority="high" alt="">
+      <video class="swell" muted loop playsinline preload="none" data-film="assets/video/sea-loop12.webm"></video>
+    </div>
+    <div class="container forecastle">
+      <div class="pitch">
+        <div class="hero-copy">
+          <div class="enrol"><i></i>Набор открыт</div>
+          <h1 id="headline"><span>От нуля до</span> <span class="sunlit">карьеры в море</span> <span>за 1 месяц</span></h1>
+          <p>Поможем оформить морские документы, подготовим к&nbsp;собеседованию и&nbsp;порекомендуем вас судоходным компаниям.</p>
+          <div class="voyage-actions">
+            <a class="btn btn--gold" href="#form">Начать карьеру <svg class="symbol"><use href="#arrow"/></svg></a>
+            <a class="btn btn--outline" href="#career"><svg class="symbol"><use href="#map"/></svg>Карьерная карта</a>
+          </div>
+        </div>
+        <a class="tour-entry" href="#tour" aria-label="Перейти к 3D-экскурсии по судну">
+          <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+          Судно в 3D
+          <svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
+        </a>
+      </div>
+      <div class="logbook">
+        <img class="rose" width="160" height="160" src="assets/images/rose.svg" alt="">
+        <h2>Ваш путь в море</h2>
+        <div class="itinerary">
+          <details name="stage">
+            <summary><i><svg class="symbol"><use href="#headset"/></svg></i><span>Консультация<small>Бесплатно, 15 минут</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
+            <div>Разберём ваш опыт, подходящие должности и&nbsp;расходы перед первым рейсом. <a href="#form">Оставить заявку</a></div>
+          </details>
+          <details name="stage">
+            <summary><i><svg class="symbol"><use href="#document"/></svg></i><span>Морские документы<small>Основной пакет за 14 дней</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
+            <div>Ещё около двух недель уйдёт на удостоверение личности моряка и мореходную книжку. Медкомиссию и дактилоскопию вы проходите лично. <a href="#how">Все этапы</a></div>
+          </details>
+          <details name="stage">
+            <summary><i><svg class="symbol"><use href="#ship"/></svg></i><span>Первый рейс<small>Подготовка и подбор вакансий</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
+            <div>Подготовим резюме и порекомендуем вас партнёрам. Месяц — ориентир на подготовку. Дату посадки определяет судовладелец. <a href="#pricing">Выбрать пакет</a></div>
+          </details>
+          <details name="stage">
+            <summary><i><svg class="symbol"><use href="#wheel"/></svg></i><span>Карьерный рост<small>Три направления на выбор</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
+            <div>После первого рейса можно повысить квалификацию, пойти на краболовный флот или рассмотреть международные контракты. <a href="#career">Сравнить направления</a></div>
+          </details>
+        </div>
+      </div>
+      <div class="watch">
+        <div class="facts">
+          <div><svg class="symbol"><use href="#crew"/></svg><div><strong>500+</strong><span>моряков с нами</span></div></div>
+          <div><svg class="symbol"><use href="#calendar"/></svg><div><strong>14 дней</strong><span>на основной пакет</span></div></div>
+          <div><svg class="symbol"><use href="#star"/></svg><div><strong>4,9</strong><span>средняя оценка</span></div></div>
+        </div>
+        <div class="deck-links">
+          <button class="soundless" type="button" aria-label="Приостановить движение" aria-pressed="false" hidden><svg class="symbol"><use href="#pause"/></svg></button>
+          <a class="for-fleet" href="for-owners.html"><svg class="symbol"><use href="#building"/></svg>Судовладельцам <svg class="symbol"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="container forecastle">
-    <div class="pitch">
-      <div class="enrol"><i></i>Набор открыт</div>
-      <h1 id="headline"><span>От нуля до</span> <span class="sunlit">карьеры в море</span> <span>за 1 месяц</span></h1>
-      <p>Поможем оформить морские документы, подготовим к&nbsp;собеседованию и&nbsp;порекомендуем вас судоходным компаниям.</p>
-      <div class="voyage-actions">
-        <a class="btn btn--gold" href="#form">Начать карьеру <svg class="symbol"><use href="#arrow"/></svg></a>
-        <a class="btn btn--outline" href="#career"><svg class="symbol"><use href="#map"/></svg>Карьерная карта</a>
-      </div>
-      <a class="tour-entry" href="#tour" aria-label="Перейти к 3D-экскурсии по судну">
-        <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
-        Судно в 3D
-        <svg class="symbol" aria-hidden="true"><use href="#chevron"/></svg>
-      </a>
-    </div>
-    <div class="logbook">
-      <img class="rose" width="160" height="160" src="assets/images/rose.svg" alt="">
-      <h2>Ваш путь в море</h2>
-      <div class="itinerary">
-        <details name="stage">
-          <summary><i><svg class="symbol"><use href="#headset"/></svg></i><span>Консультация<small>Бесплатно, 15 минут</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
-          <div>Разберём ваш опыт, подходящие должности и&nbsp;расходы перед первым рейсом. <a href="#form">Оставить заявку</a></div>
-        </details>
-        <details name="stage">
-          <summary><i><svg class="symbol"><use href="#document"/></svg></i><span>Морские документы<small>Основной пакет за 14 дней</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
-          <div>Ещё около двух недель уйдёт на удостоверение личности моряка и мореходную книжку. Медкомиссию и дактилоскопию вы проходите лично. <a href="#how">Все этапы</a></div>
-        </details>
-        <details name="stage">
-          <summary><i><svg class="symbol"><use href="#ship"/></svg></i><span>Первый рейс<small>Подготовка и подбор вакансий</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
-          <div>Подготовим резюме и порекомендуем вас партнёрам. Месяц — ориентир на подготовку. Дату посадки определяет судовладелец. <a href="#pricing">Выбрать пакет</a></div>
-        </details>
-        <details name="stage">
-          <summary><i><svg class="symbol"><use href="#wheel"/></svg></i><span>Карьерный рост<small>Три направления на выбор</small></span><svg class="symbol"><use href="#chevron"/></svg></summary>
-          <div>После первого рейса можно повысить квалификацию, пойти на краболовный флот или рассмотреть международные контракты. <a href="#career">Сравнить направления</a></div>
-        </details>
-      </div>
-    </div>
-    <div class="watch">
-      <div class="facts">
-        <div><svg class="symbol"><use href="#crew"/></svg><div><strong>500+</strong><span>моряков с нами</span></div></div>
-        <div><svg class="symbol"><use href="#calendar"/></svg><div><strong>14 дней</strong><span>на основной пакет</span></div></div>
-        <div><svg class="symbol"><use href="#star"/></svg><div><strong>4,9</strong><span>средняя оценка</span></div></div>
-      </div>
-      <div class="deck-links">
-        <button class="soundless" type="button" aria-label="Приостановить движение" aria-pressed="false" hidden><svg class="symbol"><use href="#pause"/></svg></button>
-        <a class="for-fleet" href="for-owners.html"><svg class="symbol"><use href="#building"/></svg>Судовладельцам <svg class="symbol"><use href="#arrow"/></svg></a>
-      </div>
-    </div>
-  </div>
+  <svg class="tide" viewBox="0 0 1600 150" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#07121f" d="M0 35C385 44 490 170 933 108S1360 10 1600 24V150H0Z"/>
+    <g fill="none" stroke-width="1.5">
+      <path stroke="#bce0ff" opacity=".22" d="M0 21C360 28 535 169 948 96S1391 0 1600 10"/>
+      <path stroke="#f8d48f" opacity=".75" pathLength="1" stroke-dasharray="1" d="M0 35C385 44 490 170 933 108S1360 10 1600 24"/>
+      <path stroke="#a9c8e3" opacity=".22" d="M0 48C375 54 525 181 940 120S1380 22 1600 38"/>
+      <path stroke="#a9c8e3" opacity=".12" d="M0 65C375 70 550 193 946 132S1390 36 1600 51"/>
+    </g>
+  </svg>
 </section>
 
 <section class="section ship-tour" id="tour" aria-labelledby="tour-heading">
@@ -274,12 +288,12 @@
 <section class="section journey" id="how">
   <div class="container">
     <div class="passage">
-      <figure class="deckhand reveal">
+      <figure class="deckhand">
         <img src="assets/images/deckhand.webp" alt="Моряк у борта промыслового судна" loading="lazy" width="1122" height="1402">
         <figcaption><span>Первая должность</span><strong>Матрос</strong><span>Рыболовный флот · Владивосток</span></figcaption>
       </figure>
       <div class="preparation">
-        <div class="reveal"><span class="label">Как это работает</span>
+        <div><span class="label">Как это работает</span>
         <h2 class="title">До первого <span class="sunlit">рейса</span></h2></div>
         <template id="voyageLeg">
           <i class="voyage-leg" aria-hidden="true">
@@ -309,7 +323,7 @@
         <a class="text-link" href="details.html#faq">Частые вопросы <svg class="symbol"><use href="#arrow"/></svg></a>
       </div>
     </div>
-    <details class="compare reveal">
+    <details class="compare">
       <summary><svg class="symbol"><use href="#document"/></svg>Что я могу сделать сам и в чём поможет CrewPoint?<svg class="symbol"><use href="#chevron"/></svg></summary>
       <table>
         <thead><tr><th>Этап</th><th>Самостоятельно</th><th>С CrewPoint</th></tr></thead>
@@ -325,12 +339,12 @@
 </section>
 <section class="section atlas" id="career">
   <div class="container">
-    <div class="atlas-intro reveal">
+    <div class="atlas-intro">
       <div><span class="label">Карьерная карта</span>
         <h2 class="title">Один старт. <span class="sunlit">Три пути</span></h2></div>
       <p>Первый рейс из Владивостока даёт начальный стаж. Через 1–2 месяца в море можно планировать следующий шаг.</p>
     </div>
-    <div class="chart-frame reveal">
+    <div class="chart-frame">
       <div class="routes" role="group" aria-label="Выберите направление">
         <button aria-pressed="true" aria-controls="comfort"><span>01</span> Комфорт<small>Вахтенный матрос</small></button>
         <button aria-pressed="false" aria-controls="capital"><span>02</span> Капитал<small>Краболовный флот</small></button>
@@ -402,8 +416,8 @@
 
 <section class="section bg-navy" id="pricing">
 <div class="container">
-<div class="reveal text-center"><span class="label">Прозрачные цены</span><h2 class="title">Выберите свой пакет</h2><p class="subtitle">Выберите свой опыт и цель, чтобы увидеть подходящий пакет.</p></div>
-<div class="assistance reveal"><div class="pricing-tabs" id="pricingTabs"><button class="pricing-tab active" data-tab="newbie">Первый раз в море</button><button class="pricing-tab" data-tab="experienced">Уже был в рейсе</button></div>
+<div class="text-center"><span class="label">Прозрачные цены</span><h2 class="title">Выберите свой пакет</h2><p class="subtitle">Выберите свой опыт и цель, чтобы увидеть подходящий пакет.</p></div>
+<div class="assistance"><div class="pricing-tabs" id="pricingTabs"><button class="pricing-tab active" data-tab="newbie">Первый раз в море</button><button class="pricing-tab" data-tab="experienced">Уже был в рейсе</button></div>
 <div class="goal"><label for="goal">Ваша цель</label><select id="goal" aria-label="Ваша цель">
   <option value="">Все пакеты</option>
   <option value="docs">Получить документы</option>
@@ -415,7 +429,7 @@
   <span>Сравнить пакеты</span>
 </button></div>
 <p class="advice" role="status"></p>
-<div class="pricing-panel active reveal" id="panelNewbie">
+<div class="pricing-panel active" id="panelNewbie">
 <div class="p-card">
 <h3>Документы</h3><p class="p-desc">Полное сопровождение в получении морских документов</p>
 <div class="p-amount">65 000 <span>₽</span></div><p class="p-note">единоразовая оплата</p>
@@ -470,19 +484,19 @@
     <tfoot></tfoot>
   </table>
 </div>
-<p class="pricing-note reveal">Повышение до вахтенного матроса (120 000 ₽), краболовный флот Камчатки (150 000 ₽) и международный флот — доступны для всех моряков с цензом. <a href="details.html#calc" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px">Калькулятор окупаемости, подробные карьерные пути и FAQ &rarr;</a></p>
+<p class="pricing-note">Повышение до вахтенного матроса (120 000 ₽), краболовный флот Камчатки (150 000 ₽) и международный флот — доступны для всех моряков с цензом. <a href="details.html#calc" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px">Калькулятор окупаемости, подробные карьерные пути и FAQ &rarr;</a></p>
 </div>
 </section>
 
 <section class="section" id="trust">
   <div class="container diligence">
-    <div class="reveal">
+    <div>
       <span class="label">Гарантии</span>
       <h2 class="title">Что проверить<br><span class="sunlit">до оплаты</span></h2>
       <p>Попросите у менеджера договор и график платежей. Сверьте реквизиты и убедитесь, что в договоре перечислены все нужные услуги.</p>
       <a class="btn btn--outline" href="https://t.me/CrewPoint_HR" target="_blank" rel="noopener"><svg class="symbol"><use href="#document"/></svg>Запросить договор</a>
     </div>
-    <div class="registry reveal">
+    <div class="registry">
       <div><svg class="symbol"><use href="#building"/></svg><div>
         <h3>Реквизиты ИП</h3>
         <p data-entrepreneur>Запросите у менеджера ФИО, ИНН и ОГРНИП для сверки с договором.</p>
@@ -506,8 +520,8 @@
 
 <section class="section bg-navy" id="reviews">
 <div class="container">
-<div class="reveal text-center"><span class="label">Отзывы</span><h2 class="title">Истории <span class="sunlit">моряков</span></h2></div>
-<div class="reviews-grid reveal">
+<div class="text-center"><span class="label">Отзывы</span><h2 class="title">Истории <span class="sunlit">моряков</span></h2></div>
+<div class="reviews-grid">
 <div class="review-card"><div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="review-text">«Ребята взяли на себя всю бюрократию — записали в учебный центр, помогли с заявлениями, оформили УЛМ и мореходную книжку. Я только прошёл медкомиссию и дактилоскопию лично. Через месяц всё было готово, помогли подготовиться к собеседованию и порекомендовали компании — подписал контракт. Да, первый рейс — Владивосток, но зато теперь получаю повышение до вахтенного.»</p><div class="review-author"><div class="review-avatar review-avatar--blue">АС</div><div><div class="review-name">Алексей С.</div><div class="review-role">Матрос, г. Владивосток</div></div></div></div>
 <div class="review-card"><div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="review-text">«Сначала помогли с документами, подготовили к собеседованиям и порекомендовали компаниям. После 2 месяцев ценза — организовали повышение до вахтенного. Теперь через них же готовлюсь к собеседованиям на танкеры, порт посадки — Новороссийск. Это небо и земля по сравнению с началом.»</p><div class="review-author"><div class="review-avatar review-avatar--purple">ДМ</div><div><div class="review-name">Дмитрий М.</div><div class="review-role">Вахтенный матрос, г. Новороссийск</div><span class="review-badge rb-purple">Прошёл повышение</span></div></div></div>
 <div class="review-card"><div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="review-text">«После первого рейса во Владивостоке решил идти на краболовы. CrewPoint подготовили к собеседованию и порекомендовали крабодобывающей компании на Камчатке. Первая путина — 3 месяца, заработал больше, чем за полгода обычной работы. Тяжело, но деньги того стоят.»</p><div class="review-author"><div class="review-avatar review-avatar--orange">СВ</div><div><div class="review-name">Сергей В.</div><div class="review-role">Краболов, Камчатка</div><span class="review-badge rb-orange">Краболовный флот</span></div></div></div>
@@ -522,11 +536,11 @@
 <section class="section cta bg-dark" id="form">
 <div class="cta-video-bg"><video data-film="assets/video/sunset-ship.webm" loop muted playsinline preload="none" poster="assets/images/video-poster.jpg" aria-hidden="true"></video><div class="cta-video-overlay"></div></div>
 <div class="container">
-<div class="reveal form-intro"><span class="label">Бесплатная консультация</span>
+<div class="form-intro"><span class="label">Бесплатная консультация</span>
 <h2 class="title">Обсудим ваш <span class="sunlit">рейс</span></h2>
 <p>Оставьте имя и телефон. В рабочее время перезвоним в течение 15 минут, уточним ваш опыт и рассчитаем стоимость подготовки.</p>
 <a class="text-link" href="tel:+79930728324">+7 (993) 072-83-24</a></div>
-<form class="cta-form reveal" id="ctaForm" novalidate>
+<form class="cta-form" id="ctaForm" novalidate>
      <!-- HONEYPOT: скрыто от людей, видно ботам -->
 <div style="position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden" aria-hidden="true" tabindex="-1">
   <input type="text" id="formWebsite" name="website" autocomplete="off" tabindex="-1">
@@ -621,7 +635,8 @@
 <script src="assets/js/app.js?v=passage1" defer></script>
 <script src="assets/js/packages.js" defer></script>
 <script src="assets/js/select.js" defer></script>
-<script src="assets/js/marine.js?v=passage1" defer></script>
+<script src="assets/js/marine.js?v=sections1" defer></script>
+<script src="assets/js/sections.js" defer></script>
 <script src="assets/js/ship-playback.js" defer></script>
 <script src="assets/js/tour.js" defer></script>
 </body>
