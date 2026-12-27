@@ -149,44 +149,121 @@
       else if (movement?.playState==='paused') movement.play();
     });
   }
-  if (!window.gsap || !window.ScrollTrigger) return;
+  if (!intro || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  // Refresh only if expanding a step actually pushed the next section down.
-  if (intro) {
-    const hero = qs('.horizon');
-    let height = hero.offsetHeight, refresh;
-    new ResizeObserver(([entry]) => {
-      const next = Math.round(entry.contentRect.height);
-      if (next === height) return;
-      height = next;
-      clearTimeout(refresh);
-      refresh = setTimeout(() => ScrollTrigger.refresh(),100);
-    }).observe(hero);
-  }
-  const media = gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference)', () => {
-    if (intro) {
-      gsap.from('.voyage-steps li:not(:last-child)', {
-        '--line':0,stagger:1,ease:'none',duration:1,
-        scrollTrigger:{trigger:'.voyage-steps',start:'top 73%',end:'bottom 68%',scrub:.4}
+  // The same curve drives the painted wake and the vessel. Refit it when a
+  // paragraph wraps, without measuring the page during scroll.
+  function animatePassage() {
+    const steps = all('.voyage-steps li');
+    const template = qs('#voyageLeg');
+    const legs = steps.map((step,i) => {
+      const lamp = document.createElement('i');
+      lamp.className = 'port-light';
+      lamp.setAttribute('aria-hidden','true');
+      step.prepend(lamp);
+      if (i===steps.length-1) return {lamp};
+      const leg = template.content.firstElementChild.cloneNode(true);
+      const ship = leg.querySelector('.leg-ship');
+      const wake = leg.querySelector('.leg-wake');
+      step.append(leg);
+      return {lamp,leg,ship,wake};
+    });
+    const fit = () => {
+      const heights = legs.map(({leg})=>leg?.offsetHeight);
+      legs.forEach(({leg,ship},i)=>{
+        if (!leg) return;
+        const h = heights[i];
+        const bend = i%2 ? 24 : -24;
+        const d = 'M22 0 C'+(22+bend)+' '+h*.34+' '+(22-bend)+' '+h*.66+' 22 '+h;
+        leg.querySelector('.leg-course').setAttribute('d',d);
+        leg.querySelector('.leg-wake').setAttribute('d',d);
+        ship.style.offsetPath = 'path("'+d+'")';
       });
-      const tl = gsap.timeline({defaults:{ease:'power3.out',duration:.74}});
-      tl.from('.header .logo-icon',{clipPath:'inset(0 49% 0 49%)',duration:.9})
-        .from('.header .logo-name',{opacity:.68,x:-10},.13)
-        .from('.enrol',{opacity:0,y:8},.05)
-        .from('.pitch h1 span',{opacity:0,y:22,stagger:.09},.12)
-        .from('.pitch p,.voyage-actions',{opacity:0,y:12,stagger:.08},.33)
-        .from('.tour-entry',{opacity:0,duration:.55},.78)
-        .from('.logbook',{opacity:0,y:18},.31)
-        .from('.itinerary details',{opacity:0,x:12,stagger:.1,duration:.5},.47)
-        .from('.itinerary details',{'--draw':0,stagger:.12,duration:.55},.54)
-        .from('.facts>div,.deck-links',{opacity:0,y:10,stagger:.07,duration:.5},.6);
-    }
-  });
-  if(intro) media.add('(min-width: 921px) and (prefers-reduced-motion: no-preference)', () => {
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    steps.forEach(step=>observer.observe(step));
+    const route = gsap.timeline({
+      defaults:{ease:'none'},
+      scrollTrigger:{trigger:steps[0],endTrigger:steps.at(-1),start:'top 80%',end:'top 61%',scrub:.32}
+    });
+    steps.forEach((step,i)=>{
+      const {lamp,leg,ship,wake} = legs[i];
+      const at = 'port'+i;
+      route.addLabel(at,i)
+        .from(lamp,{opacity:0,scale:.48,duration:.22,ease:'power2.out'},at)
+        .fromTo(step,{'--ink':'#ffe2ae'},{'--ink':'#152336',duration:.16},at)
+        .from(step.querySelector('div span'),{x:-9,opacity:.7,duration:.3},at);
+      if (!leg) return;
+      route.fromTo(wake,{strokeDashoffset:1},{strokeDashoffset:0,duration:.86},at+'+=.14')
+        .fromTo(ship,{offsetDistance:'0%'},{offsetDistance:'100%',duration:.86},at+'+=.14')
+        .fromTo(ship,{opacity:0},{opacity:1,duration:.12},at+'+=.17')
+        .to(ship,{opacity:0,duration:.12},at+'+=.85');
+    });
+    gsap.fromTo('.deckhand img',{scale:1.11,yPercent:-3},{
+      scale:1.04,yPercent:1.8,ease:'none',
+      scrollTrigger:{trigger:'.passage',start:'top bottom',end:'bottom top',scrub:.45}
+    });
+    gsap.from('.deckhand figcaption > *',{
+      y:18,opacity:0,stagger:.08,duration:.64,ease:'power3.out',
+      scrollTrigger:{trigger:'.deckhand',start:'bottom 112%',once:true}
+    });
+    return () => {
+      observer.disconnect();
+      legs.forEach(({lamp,leg})=>{lamp.remove();leg?.remove();});
+    };
+  }
+  // The intro plays once. Rebuilding scroll effects on a preference change
+  // should neither replay this sequence nor reset the visitor's scroll position.
+  if (!reduced.matches) {
+    const tl = gsap.timeline({defaults:{ease:'power3.out',duration:.74}});
+    tl.from('.header .logo-icon',{clipPath:'inset(0 49% 0 49%)',duration:.9})
+      .from('.header .logo-name',{opacity:.68,x:-10},.13)
+      .from('.enrol',{opacity:0,y:8},.05)
+      .from('.pitch h1 span',{opacity:0,y:22,stagger:.09},.12)
+      .from('.pitch p,.voyage-actions',{opacity:0,y:12,stagger:.08},.33)
+      .from('.tour-entry',{opacity:0,duration:.55},.78)
+      .from('.logbook',{opacity:0,y:18},.31)
+      .from('.itinerary details',{opacity:0,x:12,stagger:.1,duration:.5},.47)
+      .from('.itinerary details',{'--draw':0,stagger:.12,duration:.55},.54)
+      .from('.facts>div,.deck-links',{opacity:0,y:10,stagger:.07,duration:.5},.6);
+    reduced.addEventListener('change',()=>tl.progress(1),{once:true});
+    pause?.addEventListener('click',()=>tl.progress(1),{once:true});
+  }
+  function parallax() {
     gsap.to('.trawler,.tour-entry',{
       y:()=>qs('.trawler').offsetHeight*.06,ease:'none',
       scrollTrigger:{trigger:'.horizon',start:'top top',end:'bottom top',scrub:.5,invalidateOnRefresh:true}
     });
+  }
+  let passage, sky;
+  function syncSky() {
+    sky?.revert();
+    sky = !paused && !mobile.matches && !reduced.matches ? gsap.context(parallax) : null;
+  }
+  function syncMotion() {
+    syncSky();
+    passage?.revert();
+    passage = null;
+    if (!paused && !reduced.matches && qs('#voyageLeg') && CSS.supports('offset-path','path("M0 0L1 1")')) {
+      passage = gsap.context(animatePassage);
+    }
+  }
+  syncMotion();
+  mobile.addEventListener('change',syncSky);
+  reduced.addEventListener('change',syncMotion);
+  pause?.addEventListener('click',syncMotion);
+
+  // Opening a step or changing roles can shift the entire passage on mobile.
+  let refit;
+  const above = [qs('.horizon'),qs('#tour')];
+  let height = above.reduce((sum,el)=>sum+el.offsetHeight,0);
+  const observer = new ResizeObserver(()=>{
+    const next = above.reduce((sum,el)=>sum+el.offsetHeight,0);
+    if (next === height) return;
+    height = next;
+    clearTimeout(refit);
+    refit = setTimeout(()=>ScrollTrigger.refresh(),130);
   });
+  above.forEach(el=>observer.observe(el));
 })();

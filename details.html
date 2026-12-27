@@ -23,6 +23,7 @@
 <link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css">
+<link rel="stylesheet" href="assets/css/earnings.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Это легально? Документы настоящие?","acceptedAnswer":{"@type":"Answer","text":"Да, полностью легально. Мы организуем экспресс-обучение в аккредитованных учебных центрах. Каждый сертификат регистрируется в государственных реестрах."}},{"@type":"Question","name":"Почему через вас дешевле, чем напрямую в учебных центрах?","acceptedAnswer":{"@type":"Answer","text":"Мы направляем в учебные центры большой поток клиентов ежемесячно и работаем на партнёрских условиях с оптовыми ценами."}},{"@type":"Question","name":"Вы даёте 100% гарантию, что я уйду в рейс?","acceptedAnswer":{"@type":"Answer","text":"Мы подготовим вас к собеседованиям, составим профессиональное CV и порекомендуем проверенным компаниям-партнёрам. Помощь в поиске вакансий бесплатна для наших клиентов."}},{"@type":"Question","name":"Какой карьерный путь выбрать?","acceptedAnswer":{"@type":"Answer","text":"Зависит от приоритетов. Комфорт — вахтенный матрос (150-200K). Максимальный заработок — краболовный флот Камчатки (300-500K). Международная карьера — суда под иностранным флагом ($2000-5000)."}},{"@type":"Question","name":"Нужно ли платить всё сразу?","acceptedAnswer":{"@type":"Answer","text":"Нет. Мы работаем с поэтапной оплатой. Вы платите за документы и карьерный консалтинг по мере получения конкретного результата. Помощь в поиске вакансий — бесплатно."}}]}</script>
 </head>
@@ -262,10 +263,40 @@
         <p class="travel-hint">Укажите 0 ₽, если билеты оплачивает работодатель.</p>
       </div>
       <div class="ledger" id="breakdown">
-        <div id="figures" aria-live="polite" aria-atomic="true">
-          <div class="ledger-caption"><h3 id="netLabel">Останется за контракт</h3><span id="netShare"></span></div>
-          <strong id="calcProfit"></strong>
-          <p id="netNote"></p>
+        <div id="figures">
+          <div aria-live="polite" aria-atomic="true">
+            <div class="ledger-caption"><h3 id="netLabel">Останется за контракт</h3><span id="netShare"></span></div>
+            <strong id="calcProfit"></strong>
+            <p id="netNote"></p>
+          </div>
+          <div id="balanceGraph" hidden>
+            <div class="balance-heading">
+              <label for="balanceMonth">Баланс по месяцам</label>
+              <span class="month-value" aria-hidden="true"></span>
+            </div>
+            <div class="balance-plot">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gainTint" x2="0" y2="1">
+                    <stop stop-color="#f5ca80" stop-opacity=".33"/><stop offset="1" stop-color="#f5ca80" stop-opacity=".025"/>
+                  </linearGradient>
+                  <linearGradient id="costTint" x2="0" y2="1">
+                    <stop stop-color="#f59e85" stop-opacity=".025"/><stop offset="1" stop-color="#f59e85" stop-opacity=".3"/>
+                  </linearGradient>
+                </defs>
+                <path class="below-fill" fill="url(#costTint)"/>
+                <path class="above-fill" fill="url(#gainTint)"/>
+                <path class="below-line" stroke="#ffae90"/>
+                <path class="above-line" stroke="#ffd58c"/>
+              </svg>
+              <span class="balance-zero" aria-hidden="true">0 ₽</span>
+              <span class="balance-cross" aria-hidden="true"></span>
+              <span class="balance-cursor" aria-hidden="true"></span>
+              <div class="balance-ticks" aria-hidden="true"></div>
+              <input type="range" id="balanceMonth" min="0" step="1" aria-describedby="monthHelp">
+            </div>
+            <span id="monthHelp"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 8-4 4 4 4m14-8 4 4-4 4M1 12h7m8 0h7"/><circle cx="12" cy="12" r="4"/></svg>Выберите месяц на графике</span>
+          </div>
           <div class="pay-split" aria-hidden="true">
             <i id="shareBalance"></i><i id="sharePackage"></i><i id="shareTrip"></i>
           </div>
@@ -274,7 +305,7 @@
             <div><dt id="planCost"></dt><dd id="calcInvestment"></dd></div>
             <div><dt>Дорога</dt><dd id="travelCost"></dd></div>
           </dl>
-          <div class="payback-row">
+          <div class="payback-row" aria-live="polite">
             <svg class="symbol" aria-hidden="true"><use href="#calendar"/></svg>
             <div><h4 id="payback"></h4><p id="paybackText"></p></div>
           </div>
@@ -439,7 +470,8 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/js/app.js" defer></script>
+<script src="assets/js/earnings.js" defer></script>
+<script src="assets/js/app.js?v=passage1" defer></script>
 <script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
 </body>

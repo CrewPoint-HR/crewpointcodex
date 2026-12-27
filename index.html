@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css?v=voyage2">
 <link rel="stylesheet" href="assets/css/tour.css">
+<link rel="stylesheet" href="assets/css/passage.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Карьерная платформа для морских специалистов. Документы за 14 дней, карьерный консалтинг, три пути развития.","url":"https://crewpoint-hr.github.io/","telephone":"+79930728324","priceRange":"65000₽ - 270000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","reviewCount":"500","bestRating":"5"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"Пакеты услуг","itemListElement":[{"@type":"Offer","name":"Сопровождение (Документы)","price":"65000","priceCurrency":"RUB","description":"Полное сопровождение в получении морских документов за 14 дней"},{"@type":"Offer","name":"Старт карьеры","price":"120000","priceCurrency":"RUB","description":"Документы + персональный карьерный консалтинг и подготовка к собеседованиям"},{"@type":"Offer","name":"Карьера PRO","price":"240000","priceCurrency":"RUB","description":"Старт + повышение до вахтенного матроса, ближние порты"}]},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79930728324"]}</script>
 </head>
@@ -280,6 +281,20 @@
       <div class="preparation">
         <div class="reveal"><span class="label">Как это работает</span>
         <h2 class="title">До первого <span class="sunlit">рейса</span></h2></div>
+        <template id="voyageLeg">
+          <i class="voyage-leg" aria-hidden="true">
+            <svg width="44" height="100%">
+              <path class="leg-course" stroke-dasharray="2 5"/>
+              <path class="leg-wake" pathLength="1" stroke-dasharray="1"/>
+            </svg>
+            <svg class="leg-ship" width="20" height="32" viewBox="0 0 20 32">
+              <path d="M4 1 1 10M16 1l3 9M8 0 7 5m5-5 1 5" fill="none" stroke="#ffe4b1" stroke-linecap="round"/>
+              <path d="M4 7h12v12q0 6-6 12-6-6-6-12Z" fill="#f7c772" stroke="#ffecbf"/>
+              <path d="M6 9h8v8H6zm0 10h8l-1 3H7Z" fill="#10273a"/>
+              <path d="M7 10h6v4H7z" fill="#fff3d5"/>
+            </svg>
+          </i>
+        </template>
         <ol class="voyage-steps">
           <li><div><h3>Знакомство</h3><span>15 минут</span></div>
             <p>Бесплатно обсудим ваш опыт, требования к медосмотру и пожелания по зарплате. Вместе выберем должность и составим список документов.</p></li>
@@ -390,11 +405,15 @@
 <div class="reveal text-center"><span class="label">Прозрачные цены</span><h2 class="title">Выберите свой пакет</h2><p class="subtitle">Выберите свой опыт и цель, чтобы увидеть подходящий пакет.</p></div>
 <div class="assistance reveal"><div class="pricing-tabs" id="pricingTabs"><button class="pricing-tab active" data-tab="newbie">Первый раз в море</button><button class="pricing-tab" data-tab="experienced">Уже был в рейсе</button></div>
 <div class="goal"><label for="goal">Ваша цель</label><select id="goal" aria-label="Ваша цель">
-  <option value="">Сравнить все пакеты</option>
+  <option value="">Все пакеты</option>
   <option value="docs">Получить документы</option>
   <option value="start">Уйти в первый рейс</option>
   <option value="pro">Стать вахтенным матросом</option>
-</select></div></div>
+</select></div>
+<button class="compare-plans" type="button" hidden aria-pressed="false" aria-controls="planTable">
+  <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16M3 10h18"/></svg>
+  <span>Сравнить пакеты</span>
+</button></div>
 <p class="advice" role="status"></p>
 <div class="pricing-panel active reveal" id="panelNewbie">
 <div class="p-card">
@@ -439,6 +458,17 @@
 <ul class="p-features"><li><span class="ck">&#10003;</span> Аудит всех текущих документов</li><li><span class="ck">&#10003;</span> <strong>Продление или переоформление всего что нужно</strong></li><li><span class="ck">&#10003;</span> <strong>Персональный карьерный план под ваш профиль</strong></li><li><span class="ck">&#10003;</span> <strong>Подготовка к собеседованиям + обновление CV</strong></li><li><span class="ck">&#10003;</span> <strong>Рекомендация работодателям-партнёрам (бесплатно)</strong></li><li><span class="ck">&#10003;</span> Персональный менеджер</li></ul>
 <div class="p-inst"><p>Поэтапная оплата: <strong>2 платежа — 40 000 + 40 000 ₽</strong></p></div><a href="#form" data-choice="full" class="btn btn--outline btn--full">Выбрать пакет <svg class="symbol"><use href="#arrow"/></svg></a>
 </div>
+</div>
+<div id="planTable" hidden>
+  <div class="plan-tools">
+    <h3>Что входит в стоимость</h3>
+    <label><input type="checkbox" role="switch" id="differences"><span>Только отличия</span></label>
+  </div>
+  <table aria-label="Сравнение пакетов">
+    <thead></thead>
+    <tbody></tbody>
+    <tfoot></tfoot>
+  </table>
 </div>
 <p class="pricing-note reveal">Повышение до вахтенного матроса (120 000 ₽), краболовный флот Камчатки (150 000 ₽) и международный флот — доступны для всех моряков с цензом. <a href="details.html#calc" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px">Калькулятор окупаемости, подробные карьерные пути и FAQ &rarr;</a></p>
 </div>
@@ -588,9 +618,10 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/js/app.js" defer></script>
+<script src="assets/js/app.js?v=passage1" defer></script>
+<script src="assets/js/packages.js" defer></script>
 <script src="assets/js/select.js" defer></script>
-<script src="assets/js/marine.js?v=voyage2" defer></script>
+<script src="assets/js/marine.js?v=passage1" defer></script>
 <script src="assets/js/ship-playback.js" defer></script>
 <script src="assets/js/tour.js" defer></script>
 </body>

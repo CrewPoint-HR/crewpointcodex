@@ -1,0 +1,71 @@
+/* The native range covers the plot so the keyboard and touch affordances agree. */
+#balanceGraph {margin:18px 0;color:#e7eff8;font-size:14px;line-height:1.4;user-select:none}
+.balance-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.balance-heading label {font-weight:550}
+.month-value {font-weight:520;color:var(--gold-light);font-variant-numeric:tabular-nums}
+.month-value.negative {color:#ffb49a}
+.balance-plot {
+  position:relative;height:clamp(114px,8.5vw,135px);margin:11px 13px 31px 34px;
+  background:linear-gradient(#afc9e21a 1px,transparent 1px) top/100% 25%;
+  border-bottom:1px solid #afc9e22a;
+}
+.balance-plot svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.balance-plot path[stroke] {fill:none;stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.balance-zero {
+  position:absolute;left:-34px;right:0;transform:translateY(-50%);pointer-events:none;
+  display:flex;gap:10px;align-items:center;color:#d7e2ed;font-size:12px;font-weight:500;
+}
+.balance-zero::after {content:"";flex:1;border-top:1px dashed #c6d5e08c}
+.balance-cross {
+  position:absolute;transform:translate(-50%,-50%);height:11px;width:11px;
+  border-radius:50%;background:#0c2033;border:2px solid #ffdb91;box-shadow:0 0 0 5px #ffcd7226;
+}
+.balance-cross::before {
+  position:absolute;content:attr(data-caption);right:6px;bottom:10px;
+  padding:2px 6px;border-radius:5px;white-space:nowrap;
+  color:#ffdc9c;background:#0c2238f0;font-size:12px;font-weight:500;
+}
+.balance-cross.near-start::before {right:auto;left:-12px;bottom:15px}
+.balance-cross.near-end::before {bottom:auto;top:13px}
+.balance-cursor {position:absolute;top:0;bottom:0;width:1px;background:#e5edfb3b}
+.balance-cursor::after {
+  content:"";position:absolute;top:var(--point);left:0;transform:translate(-50%,-50%);
+  width:12px;height:12px;background:var(--dot,#ffdc94);border:2px solid #192c40;
+  border-radius:50%;box-shadow:0 0 0 4px #ffdb9633;transition:box-shadow .2s;
+}
+.balance-plot:is(:hover,:focus-within) .balance-cursor {background:#f9da9773}
+.balance-plot:is(:hover,:focus-within) .balance-cursor::after {box-shadow:0 0 0 7px #ffdb962b}
+.balance-ticks span {
+  position:absolute;top:calc(100% + 5px);translate:-50% 0;white-space:nowrap;
+  color:#adc2d5;font-size:12px;font-variant-numeric:tabular-nums;
+}
+.balance-ticks span:last-child {translate:calc(-100% + 12px) 0}
+.balance-ticks span.selected {color:#ffdb93}
+#balanceMonth {
+  appearance:none;position:absolute;inset:0 auto auto -9px;height:calc(100% + 23px);width:calc(100% + 18px);
+  border:0;background:none;padding:0;margin:0;cursor:crosshair;touch-action:pan-y;
+}
+#balanceMonth::-webkit-slider-thumb {appearance:none;width:18px;height:18px;background:transparent}
+#balanceMonth::-moz-range-thumb {width:18px;height:18px;background:transparent;border:none}
+#balanceMonth::-moz-range-track {background:transparent}
+#balanceMonth:focus-visible {outline-offset:2px;border-radius:6px}
+#monthHelp {display:flex;align-items:center;gap:7px;color:#b0c6da;font-size:12px}
+#monthHelp .symbol {width:18px;height:18px;color:#ffd792}
+.month-value.inspecting {text-decoration:underline;text-underline-offset:4px;text-decoration-color:#edc37980}
+.balance-cross {z-index:1;pointer-events:none}
+#calc .ledger {padding-block:clamp(22px,2.15vw,36px)}
+#calc .estimate-inputs {align-self:center}
+#calc .pay-split {height:6px;margin:19px 0 8px}
+#calc .ledger dl {margin-bottom:13px}
+#calc .ledger dl div {padding-block:9px}
+#calc .ledger .btn {margin-top:18px}
+#calc .payback-row {padding:13px 15px}
+@media (max-width:1179px) {
+  #balanceGraph {font-size:13px}
+}
+@media (max-width:480px) {
+  .balance-heading {display:grid;gap:3px}
+  .month-value {font-size:15px}
+  .balance-cross::before {font-size:11px}
+  .balance-plot {height:126px}
+}

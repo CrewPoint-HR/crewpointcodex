@@ -113,51 +113,21 @@ if (faqList) {
 }
 
 // ══════════════════════════════════════
-// PRICING TABS
-// ══════════════════════════════════════
-
-const pricingTabs = $('#pricingTabs');
-if (pricingTabs) {
-    const goal = $('#goal');
-    const choices = {
-        newbie: [['docs','Получить документы'],['start','Уйти в первый рейс'],['pro','Стать вахтенным матросом']],
-        experienced: [['renew','Продлить документы'],['contract','Найти новый контракт'],['full','Продлить и найти контракт']]
-    };
-    function recommend() {
-        const panel = $('.pricing-panel.active');
-        const selected = goal.value && $('[data-choice="'+goal.value+'"]',panel).closest('.p-card');
-        $$('.p-card').forEach(card=>card.classList.toggle('recommended',card===selected));
-        $('.advice').textContent = selected ? 'Вам подойдёт «'+$('h3',selected).textContent+'»' : '';
-        if (selected && window.matchMedia('(max-width:920px)').matches) {
-            selected.scrollIntoView({block:'start'});
-        }
-    }
-    function selectGroup(tab) {
-        $$('.pricing-tab').forEach(t=>{
-            t.classList.toggle('active', t===tab);
-            t.setAttribute('aria-pressed',String(t===tab));
-        });
-        const panelId = tab.dataset.tab==='newbie' ? 'panelNewbie' : 'panelExperienced';
-        $$('.pricing-panel').forEach(p=>p.classList.toggle('active',p.id===panelId));
-        goal.replaceChildren(new Option('Сравнить все пакеты',''));
-        choices[tab.dataset.tab].forEach(([key,title])=>goal.add(new Option(title,key)));
-        recommend();
-    }
-    $$('.pricing-tab').forEach(tab=>tab.addEventListener('click',()=>selectGroup(tab)));
-    goal.addEventListener('change',recommend);
-    selectGroup($('.pricing-tab.active'));
-}
-$$('[data-choice]').forEach(link=>link.addEventListener('click',()=>{
+// All package links, including the comparison table.
+document.addEventListener('click',event=>{
+    const link = event.target.closest('[data-choice]');
+    if (!link) return;
     const field = $('#formPackage');
     if (field) {
         field.value = link.dataset.choice;
         field.dispatchEvent(new Event('change', {bubbles:true}));
     }
-}));
+});
 
 // The contract length is measured in paid months. Charge each expense once.
 const estimate = $('#calc');
 if (estimate) {
+    const graph = window.createEarningsGraph?.($('#balanceGraph'));
     const rate = $('#incomeRate');
     const term = $('#incomeTerm');
     const fare = $('#incomeTravel');
@@ -203,6 +173,7 @@ if (estimate) {
         const [salary,months,travel] = fields.map(read);
         const invalid = [salary,months,travel].some(Number.isNaN);
         $('#figures').hidden = invalid;
+        $('#balanceGraph').hidden = invalid || !graph;
         $('#calcNoResult').hidden = !invalid;
         updateMobileTotal();
         if (invalid) {
@@ -214,6 +185,7 @@ if (estimate) {
         const net = gross-expense;
         const days = Math.ceil(expense*30/salary);
         const loss = net < 0;
+        graph?.update({salary,months,expense,days});
         const share = Math.min(99.9, Math.round(net*1000/gross)/10).toLocaleString('ru-RU');
         $('#figures').classList.toggle('shortfall',loss);
         setText('netLabel',loss?'Не хватит до окупаемости':'Останется за контракт');
