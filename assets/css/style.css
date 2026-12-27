@@ -47,8 +47,6 @@ body{font-family:var(--font-sans);color:var(--text-secondary);background:var(--b
   position: relative;
   border: none;
   background: rgba(255, 255, 255, 0.03); /* Матовое стекло база */
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   /* Объем: тонкий светлый блик сверху, мягкая тень снизу */
   box-shadow: 
     inset 0 1.5px 1px rgba(255, 255, 255, 0.15),
@@ -778,13 +776,14 @@ body{font-family:var(--font-sans);color:var(--text-secondary);background:var(--b
 .sheet{position:fixed;bottom:0;left:0;right:0;z-index:1501;transform:translateY(100%);opacity:0;transition:transform .55s cubic-bezier(0.32,0.72,0,1),opacity .35s var(--ease);pointer-events:none;will-change:transform,opacity}
 .sheet.open{transform:translateY(0);opacity:1;pointer-events:all}
 .sheet-inner{background:rgba(17,24,32,0.92);backdrop-filter:blur(40px) saturate(180%);border-top:1px solid rgba(255,255,255,0.08);border-radius:20px 20px 0 0;padding:0 24px 32px;max-width:600px;margin:0 auto;position:relative;overflow:hidden}
-.sheet-inner::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sheet-shimmer 3s ease infinite}
+.sheet.open .sheet-inner::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sheet-shimmer 3s ease infinite}
 @keyframes sheet-shimmer{0%,100%{opacity:.4}50%{opacity:.8}}
 .sheet-handle{display:flex;justify-content:center;padding:12px 0 8px;cursor:grab}
 .sheet-handle-bar{width:36px;height:4px;border-radius:100px;background:rgba(255,255,255,0.15);transition:background .3s var(--ease)}
 .sheet-handle:hover .sheet-handle-bar{background:rgba(255,255,255,0.3)}
 .sheet-status{text-align:center;padding:4px 0 20px}
 .sheet-status-text{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)}
+.sheet:not(.open) .sheet-status-dot{animation:none}
 .sheet-status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse-dot 2s ease infinite}
 .sheet-messengers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .sheet-msg-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:16px;text-decoration:none;transition:all .35s var(--ease);opacity:0;transform:translateY(12px)}
@@ -915,13 +914,14 @@ body{font-family:var(--font-sans);color:var(--text-secondary);background:var(--b
   .reveal{opacity:1;transform:none;transition:none}
 }
 
-.glow-card{isolation:isolate}
-.glow-effect{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .5s var(--ease);background:radial-gradient(600px circle at var(--glow-x,50%) var(--glow-y,50%),rgba(201,168,76,0.07),transparent 40%)}
-.glow-card:hover .glow-effect{opacity:1}
-.branch--comfort .glow-effect{background:radial-gradient(600px circle at var(--glow-x,50%) var(--glow-y,50%),rgba(88,166,255,0.06),transparent 40%)}
-.branch--capital .glow-effect{background:radial-gradient(600px circle at var(--glow-x,50%) var(--glow-y,50%),rgba(245,158,11,0.06),transparent 40%)}
-.branch--global .glow-effect{background:radial-gradient(600px circle at var(--glow-x,50%) var(--glow-y,50%),rgba(34,211,238,0.06),transparent 40%)}
-.p-card--premium .glow-effect{background:radial-gradient(600px circle at var(--glow-x,50%) var(--glow-y,50%),rgba(167,139,250,0.06),transparent 40%)}
+/* Clip only the moving light. Badges can still overhang the card. */
+.glow-card{position:relative;isolation:isolate}
+.glow-effect{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .32s var(--ease)}
+.glow-effect > span{position:absolute;top:-240px;left:-240px;width:480px;height:480px;background:radial-gradient(closest-side,var(--light,#c9a84c12),transparent);transform:translate(-100%,-100%)}
+.glow-effect.active{opacity:1}
+.branch--comfort .glow-effect{--light:#58a6ff0f}
+.branch--capital .glow-effect{--light:#f59e0b0f}
+.branch--global .glow-effect,.p-card--premium .glow-effect{--light:#a78bfa0f}
 
 @property --border-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
 @supports(background:conic-gradient(from 0deg,red,blue)){
@@ -1000,9 +1000,9 @@ body{font-family:var(--font-sans);color:var(--text-secondary);background:var(--b
 .tilt-card.p-card:hover{transform:perspective(800px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-4px)}
 
 .nav a:not(.btn){position:relative;padding-bottom:4px}
-.nav a:not(.btn)::after{content:'';position:absolute;bottom:-2px;left:50%;width:0;height:2px;background:var(--gold);border-radius:100px;transform:translateX(-50%);transition:width .4s var(--ease),opacity .4s var(--ease);opacity:0}
+.nav a:not(.btn)::after{content:'';position:absolute;bottom:-2px;left:50%;width:20px;height:2px;background:var(--gold);border-radius:100px;transform:translateX(-50%) scaleX(0);transition:transform .32s var(--ease),opacity .32s var(--ease);opacity:0}
 .nav a:not(.btn).nav-active{color:var(--gold)}
-.nav a:not(.btn).nav-active::after{width:20px;opacity:1}
+.nav a:not(.btn).nav-active::after{transform:translateX(-50%) scaleX(1);opacity:1}
 
 .btn{position:relative;overflow:hidden}
 .btn-ripple{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);animation:ripple-expand .7s var(--ease-out) forwards;z-index:0}

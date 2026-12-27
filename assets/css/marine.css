@@ -22,10 +22,10 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
 .header .container{height:var(--bar);display:flex;justify-content:space-between;align-items:center;transition:height .45s var(--edge)}
 .header.scrolled .container{height:70px}
 .header .nav{gap:clamp(19px,2.4vw,42px);margin:0}
-.header .nav a:not(.btn){color:#f3f5f8;font-size:clamp(13px,1vw,15px);padding:4px 0;letter-spacing:-.12px}
+.header .nav a:not(.btn){color:#f3f5f8;font-size:clamp(13px,1vw,15px);padding:4px 0;letter-spacing:-.12px;transition:none}
 .header .nav a:not(.btn):hover,.header .nav a.nav-active{color:var(--gold-light)}
 .header .nav a:not(.btn):after{height:1px}
-.header .nav a:not(.btn):hover:after{width:100%;opacity:1}
+.header .nav a:not(.btn):hover:after{transform:translateX(-50%) scaleX(2.4);opacity:1}
 .header .logo,.footer .logo{width:auto;gap:clamp(10px,.87vw,14px);display:inline-flex;align-items:center;justify-content:flex-start}
 .header .logo-icon,.footer .logo-icon{width:clamp(47px,4.1vw,64px);height:auto;position:static;transform:none}
 .header .logo-name,.footer .logo-name{width:clamp(172px,14.4vw,222px);height:auto}
@@ -38,8 +38,8 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
   border:1px solid #e6bb77;transition:box-shadow .3s,transform .3s var(--edge);animation:none
 }
 .btn--gold:hover,.header .nav .btn--gold:hover{transform:translateY(-2px);box-shadow:0 9px 36px #eeba5e47,inset 0 1px #fff9e0}
-.btn--gold:before,.header .nav .btn--gold:before{content:'';position:absolute;top:-30%;left:-55%;height:160%;width:32%;background:linear-gradient(90deg,transparent,#fff8e486,transparent);transform:skewX(-20deg);transition:left .7s ease;opacity:1;pointer-events:none}
-.btn--gold:hover:before,.header .nav .btn--gold:hover:before{left:135%}
+.btn--gold:before,.header .nav .btn--gold:before{content:'';position:absolute;top:-30%;left:-55%;height:160%;width:32%;background:linear-gradient(90deg,transparent,#fff8e486,transparent);filter:none;transform:skewX(-20deg);transition:transform .7s ease;opacity:1;pointer-events:none}
+.btn--gold:hover:before,.header .nav .btn--gold:hover:before{transform:translateX(600%) skewX(-20deg)}
 .btn--gold:after,.btn--outline:after,.btn--outline:before{display:none}
 .header .nav .btn{padding:12px 23px;font-size:14px}
 .header .nav .btn .symbol,.for-fleet .symbol:last-child{width:18px;height:18px;transform:rotate(-45deg);stroke-width:1.8}
@@ -91,8 +91,7 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
   box-shadow:0 28px 66px -22px #000b1bac,inset 0 1px #ffffff19,inset 0 0 35px #bad7ff07;
   backdrop-filter:blur(23px) saturate(.88);-webkit-backdrop-filter:blur(23px) saturate(.88);overflow:hidden
 }
-.logbook:after{content:'';position:absolute;left:-280px;top:-280px;width:560px;height:560px;pointer-events:none;background:radial-gradient(circle closest-side,#ffe9bd18,transparent);transform:translate(var(--x,-300px),var(--y,-300px));opacity:0;transition:opacity .42s}
-.logbook:hover:after{opacity:1}
+.logbook .glow-effect{--light:#ffe9bd18;z-index:1}
 .logbook:before{content:'';position:absolute;top:0;left:8%;width:72%;height:1px;background:linear-gradient(90deg,transparent,#f1d59d9c,transparent)}
 .rose{position:absolute;width:168px;height:auto;right:-34px;top:-36px;z-index:-1;opacity:.29;pointer-events:none}
 .logbook h2{color:#fffcf4;font:620 clamp(28px,2.15vw,34px)/1.2 var(--font-display);letter-spacing:-.025em;margin:0 0 16px}

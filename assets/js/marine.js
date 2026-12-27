@@ -5,7 +5,6 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 920px)');
   const intro = qs('.pitch');
-  const routeBox = qs('.logbook');
   const pause = qs('.soundless');
   let paused = false;
   function fitScene() {
@@ -14,16 +13,6 @@
   if (intro) {
     fitScene();
     new ResizeObserver(fitScene).observe(intro);
-    let hoverFrame;
-    routeBox.addEventListener('pointermove', e => {
-      if(e.pointerType !== 'mouse' || reduced.matches) return;
-      cancelAnimationFrame(hoverFrame);
-      hoverFrame=requestAnimationFrame(()=>{
-        const r = routeBox.getBoundingClientRect();
-        routeBox.style.setProperty('--x', e.clientX-r.left+'px');
-        routeBox.style.setProperty('--y', e.clientY-r.top+'px');
-      });
-    });
   }
   const films=all('[data-film]');
   const visibleFilms=new Set();
@@ -167,7 +156,7 @@
         .fromTo(ship,{opacity:0},{opacity:1,duration:.12},at+'+=.17')
         .to(ship,{opacity:0,duration:.12},at+'+=.85');
     });
-    gsap.fromTo('.deckhand img',{scale:1.11,yPercent:-3},{
+    if (!nativeDrift()) gsap.fromTo('.deckhand img',{scale:1.11,yPercent:-3},{
       scale:1.04,yPercent:1.8,ease:'none',
       scrollTrigger:{trigger:'.passage',start:'top bottom',end:'bottom top',scrub:.45}
     });
@@ -210,9 +199,14 @@
       .fromTo('.tide',{y:0,yPercent:101,opacity:0},{y:0,yPercent:0,opacity:1,duration:.76},.05);
   }
   let passage, sky;
+  const timelines = CSS.supports('animation-timeline: scroll(root)') &&
+    CSS.supports('animation-range: 5vh 66vh') && CSS.supports('view-timeline: --portrait block');
+  const nativeDrift = () => timelines && !mobile.matches;
   function syncSky() {
     sky?.revert();
-    sky = !paused && !mobile.matches && !reduced.matches ? gsap.context(parallax) : null;
+    const enabled = !paused && !mobile.matches && !reduced.matches;
+    document.body.classList.toggle('native-drift',enabled && timelines);
+    sky = enabled && !timelines ? gsap.context(parallax) : null;
   }
   function syncMotion() {
     syncSky();
@@ -223,7 +217,7 @@
     }
   }
   syncMotion();
-  mobile.addEventListener('change',syncSky);
+  mobile.addEventListener('change',syncMotion);
   reduced.addEventListener('change',syncMotion);
   pause?.addEventListener('click',syncMotion);
 

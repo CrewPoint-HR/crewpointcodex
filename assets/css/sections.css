@@ -44,10 +44,37 @@
   .index .header.scrolled{transform:translateY(calc(70px - var(--bar)))}
   .index .header.scrolled .container{transform:translateY(calc((var(--bar) - 70px) / 2))}
 }
+
+/* No layer hints on distant panels. Chromium can run the first-screen
+   drift and the portrait zoom directly from the scroll timeline. */
 @media(min-width:921px) and (prefers-reduced-motion:no-preference) {
-  .horizon.in-view :is(.hero-copy,.logbook,.tide,.watch,.tour-entry),
-  .tour-layout.in-view :is(.tour-figure,.tour-info),
-  .chart-frame.in-view :is(.routes button,.paths),
-  .pricing-panel.in-view .p-card,
-  .reviews-grid.in-view .review-card {will-change:transform}
+  .index .p-card {transform-origin:50% 12%}
+  .index .review-card {transform-origin:50% 100%}
+  .index .p-card,.index .review-card {transition:none}
+  .index .p-card:hover,.index .review-card:hover {box-shadow:inset 0 1px #ffffff0f}
+  .index .p-card.recommended {box-shadow:0 0 0 2px #f4bf7459,0 12px 28px #dca54917}
+  .native-drift .hero-copy {animation-name:sail-left}
+  .native-drift .logbook {animation-name:sail-right}
+  .native-drift :is(.watch,.tour-entry) {animation-name:sail-up}
+  .native-drift .tide {animation-name:tide-in}
+  .native-drift :is(.hero-copy,.logbook,.watch,.tour-entry,.tide) {
+    animation-duration:auto;
+    animation-timing-function:ease-in-out;
+    animation-fill-mode:both;
+    animation-timeline:scroll(root);
+    animation-range:5vh 66vh;
+  }
+  .native-drift .passage {view-timeline:--portrait block}
+  .native-drift .deckhand img {
+    animation:portrait-zoom auto linear both;
+    animation-timeline:--portrait;
+  }
+  @keyframes sail-left {from{translate:0 0}to{translate:-4vw -64px}}
+  @keyframes sail-right {from{translate:0 0}to{translate:4vw 0}}
+  @keyframes sail-up {from{translate:0 0}to{translate:0 -8vh}}
+  @keyframes tide-in {from{transform:translateY(101%);opacity:0}to{transform:translateY(0);opacity:1}}
+  @keyframes portrait-zoom {
+    from{transform:translateY(-3%) scale(1.11)}
+    to{transform:translateY(1.8%) scale(1.04)}
+  }
 }

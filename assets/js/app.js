@@ -35,6 +35,7 @@ function unlockScroll(){scrollLocks--;if(scrollLocks<=0){scrollLocks=0;document.
 // SCROLL
 // ══════════════════════════════════════
 
+const smallScreen = matchMedia('(max-width: 768px)');
 const mapFrame = $('.chart-frame');
 const breakdown = $('#breakdown');
 const calculatorInputs = $('.estimate-inputs');
@@ -43,6 +44,15 @@ function updateMobileTotal(){
     const editing = calculatorInputs.getBoundingClientRect().top < innerHeight-190
         && breakdown.getBoundingClientRect().top > innerHeight-205;
     stickyBar.classList.toggle('show-estimate',editing && !$('#figures').hidden);
+}
+// Desktop controls only change at the two scroll thresholds.
+let lastZone = -1;
+function updateDesktopControls(y) {
+    const zone = y>400 ? 2 : y>80 ? 1 : 0;
+    if(zone===lastZone) return;
+    lastZone=zone;
+    if(header) header.classList.toggle('scrolled',zone>=1);
+    if(contactTrigger) contactTrigger.classList.toggle('visible',zone===2);
 }
 function updateControls() {
     const y = window.scrollY;
@@ -60,11 +70,11 @@ function updateControls() {
         updateMobileTotal();
         stickyBar.classList.toggle('visible',show);
     }
-    if(header) header.classList.toggle('scrolled',y>80);
-    if(contactTrigger) contactTrigger.classList.toggle('visible',y>400);
+    updateDesktopControls(y);
     ticking=false;
 }
 window.addEventListener('scroll',function(){
+    if(!smallScreen.matches) return updateDesktopControls(window.scrollY);
     if(ticking)return;
     ticking=true;
     requestAnimationFrame(updateControls);
@@ -438,13 +448,36 @@ $$('.sheet-util-btn[data-copy]').forEach(function(btn){btn.addEventListener('cli
 // ══════════════════════════════════════
 
 function initGlow(){
-    var isTouch='ontouchstart' in window&&!window.matchMedia('(pointer: fine)').matches;if(isTouch)return;
-    var cards=$$('.p-card, .branch, .g-item, .review-card');if(!cards.length)return;
-    cards.forEach(function(card){
-        var pos=getComputedStyle(card).position;if(pos==='static')card.style.position='relative';
-        card.classList.add('glow-card');var glow=document.createElement('div');glow.className='glow-effect';card.appendChild(glow);
-        card.addEventListener('mousemove',(function(){var pending=false;return function(e){if(pending)return;pending=true;requestAnimationFrame(function(){var rect=card.getBoundingClientRect();card.style.setProperty('--glow-x',(e.clientX-rect.left)+'px');card.style.setProperty('--glow-y',(e.clientY-rect.top)+'px');pending=false;});};})());
-    });
+    if (!matchMedia('(any-hover: hover)').matches) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const card of $$('.logbook, .p-card, .branch, .g-item, .review-card')) {
+        const mask = document.createElement('span');
+        const light = document.createElement('span');
+        mask.className = 'glow-effect';
+        mask.setAttribute('aria-hidden','true');
+        mask.append(light);
+        card.classList.add('glow-card');
+        card.append(mask);
+        let frame=0, x, y;
+        function move() {
+            frame=0;
+            const rect=mask.getBoundingClientRect();
+            light.style.transform='translate3d('+(x-rect.left)+'px,'+(y-rect.top)+'px,0)';
+            mask.classList.add('active');
+        }
+        card.addEventListener('pointermove',event=>{
+            if(event.pointerType!=='mouse' || reduced.matches || (x===event.clientX && y===event.clientY)) return;
+            x=event.clientX;
+            y=event.clientY;
+            if(!frame) frame=requestAnimationFrame(move);
+        });
+        card.addEventListener('pointerleave',()=>{
+            cancelAnimationFrame(frame);
+            frame=0;
+            x=y=undefined;
+            mask.classList.remove('active');
+        });
+    }
 }
 
 // ══════════════════════════════════════

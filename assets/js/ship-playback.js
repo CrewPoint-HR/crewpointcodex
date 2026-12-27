@@ -1,7 +1,7 @@
 // Both pages keep the still visible while a visitor scrolls past the ship.
 window.shipPlayback = (() => {
   function observe(element, change) {
-    let inView=false, playing=false, timer;
+    let inView=false, playing=false, timer, frame;
     function set(value) {
       if(playing===value) return;
       playing=value;
@@ -9,8 +9,21 @@ window.shipPlayback = (() => {
     }
     function settle() {
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
       set(false);
-      if(inView && !document.hidden) timer=setTimeout(()=>set(true),180);
+      if(!inView || document.hidden) return;
+      // A long paint can let a timer run before the next scroll event.
+      // Check the position again across two rendered frames before loading GL.
+      const top=window.scrollY;
+      timer=setTimeout(()=>{
+        frame=requestAnimationFrame(()=>{
+          frame=requestAnimationFrame(()=>{
+            if(!inView || document.hidden) return;
+            if(window.scrollY!==top) settle();
+            else set(true);
+          });
+        });
+      },260);
     }
     new IntersectionObserver(([entry])=>{
       inView=entry.isIntersecting && entry.intersectionRatio>=.24;
