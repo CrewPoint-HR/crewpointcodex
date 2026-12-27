@@ -27,6 +27,17 @@
     'Матрос-обработчик': {name:'factory',label:'Цех обработки',anchor:[2.98,.59,1.56],photo:[.6845,.7443],tag:[.68,.952]}
   };
   const general={name:'general',label:'Общий вид'};
+  const tankerProfiles={};
+  for(const [index,position,label,tag] of [
+    [0,'Матрос','Грузовая палуба',[.31,.12]],
+    [1,'Вахтенный матрос','Ходовой мостик',[.60,.12]],
+    [2,'Моторист','Машинное отделение',[.74,.96]],
+    [3,'Донкерман','Грузовой манифольд',[.43,.13]]
+  ]) {
+    const {key,anchor}=shipPlayback.tankerStations[index];
+    tankerProfiles[position]={name:key,anchor,label,tag,photo:shipPlayback.tankerPoints[key][index]};
+  }
+  const selectedProfile=()=> (fleet.value==='tanker'?tankerProfiles:profiles)[role.value] || general;
   const ns='http://www.w3.org/2000/svg';
   const line=document.createElementNS(ns,'svg');
   const path=document.createElementNS(ns,'path');
@@ -57,7 +68,7 @@
   function render(dt) {
     if(lowPower && !dragX) return;
     scene.frame(dt,dx+dragX,dy,!paused && !reduced.matches,lowPower);
-    if(profile.anchor) mark(scene.project(profile.anchor));
+    if(profile.anchor && scene.fleet===fleet.value) mark(scene.project(profile.anchor));
   }
   function tick(now) {
     frameId=0;
@@ -116,7 +127,7 @@
       const night=ready?scene.darkness>=.5:afterDark && (failed || lite || reduced.matches);
       view.style.removeProperty('opacity');
       hero.style.setProperty('--dusk',night?'1':'0');
-      shipPlayback.picture(still,fleet.value==='crab',profile.name,night,!instant && !paused && !reduced.matches);
+      shipPlayback.picture(still,fleet.value,profile.name,night,!instant && !paused && !reduced.matches);
       mark(profile.photo);
     } else render(0);
     schedule();
@@ -138,7 +149,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
-      const {makeScene}=await import('./trawler-scene.js');
+      const {makeScene}=await import('./trawler-scene.js?v=tanker1');
       if(!active || !visible || document.hidden || reduced.matches || failed) return;
       lowPower=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
@@ -161,7 +172,7 @@
   }
   function changePose(instant=false) {
     if(!active) return;
-    profile=profiles[role.value] || general;
+    profile=selectedProfile();
     tag.hidden=pin.hidden=profile===general;
     line.style.display=profile===general?'none':'';
     const gear=fleet.value==='crab' && profile.name==='deck';
@@ -172,7 +183,16 @@
   }
   function changeFleet() {
     const wasActive=active;
-    active=fleet.value==='fish' || fleet.value==='crab';
+    const tanker=fleet.value==='tanker';
+    let resetRole=false;
+    for(const option of role.options) {
+      if(option.value==='Донкерман') option.disabled=!tanker;
+      if(option.value==='Матрос-обработчик') option.disabled=tanker;
+      if(option.disabled && option.selected) resetRole=true;
+    }
+    if(resetRole) role.value='Матрос';
+    active=Object.hasOwn(shipPlayback.names,fleet.value);
+    if(resetRole) role.dispatchEvent(new Event('change',{bubbles:true}));
     hero.classList.toggle('with-trawler',active);
     root.hidden=!active;
     if(!active) {
@@ -180,10 +200,10 @@
       schedule();
       return;
     }
-    vesselName.textContent=fleet.value==='crab'?'Краболовное судно':'Рыболовный траулер';
+    vesselName.textContent=shipPlayback.names[fleet.value];
     view.setAttribute('aria-label',vesselName.textContent+instructions);
     if(!wasActive) {
-      profile=profiles[role.value] || general;
+      profile=selectedProfile();
       resize();
     }
     changePose(!wasActive);
@@ -272,5 +292,8 @@
     if(event.target.closest('[data-step]')) quantity();
   });
   window.addEventListener('pageshow',changeFleet);
-  changeFleet();
+  if(new URLSearchParams(location.search).get('vessel')==='tanker') {
+    fleet.value='tanker';
+    fleet.dispatchEvent(new Event('change',{bubbles:true}));
+  } else changeFleet();
 })();

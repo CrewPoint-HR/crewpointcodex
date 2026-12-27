@@ -199,7 +199,7 @@ button.tour-stop:hover {border-color:var(--gold);}
 }
 #openCabin:hover,#openCabin.has-choice {background:#354143;border-color:var(--gold);}
 #openCabin .symbol {width:19px;}
-@media(min-width:436px) {
+@media(min-width:436px) and (max-width:920px), (min-width:1061px) {
   #openCabin.has-choice span::before {content:"Каюта · ";}
 }
 html:has(#cabinDialog[open]) {overflow:hidden;}
@@ -299,22 +299,33 @@ html:has(#cabinDialog[open]) {overflow:hidden;}
   #clearCabin {margin-top:1px;}
   #cabinNote {font-size:12px;}
 }
-@media(max-width:1180px) {
-  .tour-turn {font-size:0;gap:0;}
-}
-@media(max-width:510px),(min-width:921px) and (max-width:980px) {
-  .tour-helm {gap:6px;}
-  #openCabin {font-size:13px;padding:0 11px;gap:5px;}
-  .tour-turn {display:none;}
-  button.tour-stop {margin-left:auto;}
-}
 @media(max-width:431px) {
-  .tour-fleet button {padding-inline:9px;}
-  .tour-fleet {gap:0;}
   #saveCabin {font-size:14px;}
 }
-@media(max-width:400px) {
-  .tour-fleet button {font-size:12px;padding-inline:7px;}
-  #openCabin {padding-inline:7px;font-size:12px;}
-  #openCabin:not(.has-choice) .symbol {display:none;}
+
+/* Keep the three fleet choices together when cabin and playback controls appear. */
+.tour-fleet {flex-shrink:0;}
+.tour-turn {white-space:nowrap;}
+@media(max-width:1380px) {
+  .tour-helm {gap:10px;}
+  .tour-fleet button {padding-inline:12px;}
+  .tour-turn {font-size:0;gap:0;}
+}
+@media(min-width:921px) and (max-width:1060px), (max-width:600px) {
+  .tour-helm {gap:7px;}
+  .tour-turn {display:none;}
+  button.tour-stop {margin-left:auto;}
+  .tour-fleet button {padding-inline:10px;font-size:13px;}
+  #openCabin {font-size:13px;padding-inline:10px;gap:5px;}
+}
+@media(max-width:560px) {
+  .tour-helm {display:grid;grid-template-columns:auto 1fr auto;gap:12px 8px;}
+  .tour-fleet {grid-column:1/-1;gap:3px;}
+  .tour-fleet button {flex:1;justify-content:center;padding-inline:4px;font-size:14px;min-height:40px;}
+  #openCabin {gap:7px;padding-inline:14px;font-size:14px;}
+  .tour-turn:not([hidden]) {display:flex;gap:6px;font-size:0;}
+  .tour-turn:not([hidden])::after {content:"Поверните судно";font-size:12px;}
+}
+@media(max-width:355px) {
+  .tour-turn:not([hidden])::after {content:none;}
 }

@@ -23,7 +23,7 @@
 <link rel="preload" href="assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/marine.css?v=voyage2">
-<link rel="stylesheet" href="assets/css/tour.css">
+<link rel="stylesheet" href="assets/css/tour.css?v=tanker1">
 <link rel="stylesheet" href="assets/css/passage.css">
 <link rel="stylesheet" href="assets/css/sections.css?v=glide1">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
@@ -151,6 +151,7 @@
           <div class="tour-fleet" role="group" aria-label="Тип судна">
             <button type="button" aria-pressed="true" data-vessel="fish">Траулер</button>
             <button type="button" aria-pressed="false" data-vessel="crab">Краболов</button>
+            <button type="button" aria-pressed="false" data-vessel="tanker">Танкер</button>
           </div>
           <button type="button" id="openCabin" aria-haspopup="dialog" aria-controls="cabinDialog"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m0-4h18v4M3 9h5a3 3 0 0 1 3 3v1H3m8-3h7a3 3 0 0 1 3 3v3H3v-3h18"/></svg><span>Каюты 3D</span></button>
           <span class="tour-turn" hidden><svg class="symbol" aria-hidden="true"><use href="#rotate"/></svg>Потяните, чтобы повернуть</span>
@@ -184,20 +185,20 @@
         <article class="tour-job" id="job-deck">
           <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Рабочая палуба</div>
           <h3>Матрос</h3>
-          <p data-crab="Готовите наживку, ставите ловушки и поднимаете их лебёдкой. На палубе сортируете краба и готовите снасти к следующей постановке.">Готовите снасти к промыслу, работаете с тралом, помогаете при швартовке и следите за порядком на палубе.</p>
+          <p data-tanker="Готовите швартовные концы, следите за состоянием палубы и помогаете боцману обслуживать палубные механизмы." data-crab="Готовите наживку, ставите ловушки и поднимаете их лебёдкой. На палубе сортируете краба и готовите снасти к следующей постановке.">Готовите снасти к промыслу, работаете с тралом, помогаете при швартовке и следите за порядком на палубе.</p>
           <dl>
-            <div><dt>Доход</dt><dd data-crab="300 000–500 000 ₽ в месяц">≈ 150 000 ₽ в месяц</dd></div>
-            <div><dt>Опыт</dt><dd data-crab="Нужен хотя бы один рейс, обычно 1–2 месяца плавстажа.">Можно начать с первого рейса после подготовки.</dd></div>
-            <div><dt>Документы</dt><dd>Медзаключение, свидетельства о подготовке и морские документы по требованиям судна.</dd></div>
+            <div><dt>Доход</dt><dd data-tanker="По условиям контракта" data-crab="300 000–500 000 ₽ в месяц">≈ 150 000 ₽ в месяц</dd></div>
+            <div><dt>Опыт</dt><dd data-tanker="Требования к плавстажу зависят от судовладельца и обязанностей в рейсе." data-crab="Нужен хотя бы один рейс, обычно 1–2 месяца плавстажа.">Можно начать с первого рейса после подготовки.</dd></div>
+            <div><dt>Документы</dt><dd data-tanker="Морские документы и медзаключение. Для работы с грузом понадобится специальная танкерная подготовка.">Медзаключение, свидетельства о подготовке и морские документы по требованиям судна.</dd></div>
           </dl>
           <a class="btn btn--gold" href="#form" data-apply="deck">Хочу стать матросом <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
         <article class="tour-job" id="job-bridge" hidden>
           <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Ходовой мостик</div>
           <h3>Вахтенный матрос</h3>
-          <p>Наблюдаете за обстановкой вокруг судна, докладываете вахтенному помощнику и выполняете команды на руле.</p>
+          <p data-tanker="На мостике ведёте наблюдение за судами и навигационными знаками, докладываете вахтенному помощнику и выполняете команды на руле.">Наблюдаете за обстановкой вокруг судна, докладываете вахтенному помощнику и выполняете команды на руле.</p>
           <dl>
-            <div><dt>Доход</dt><dd data-crab="По условиям контракта">150 000–200 000 ₽ в месяц<small>Ориентир для танкеров и перегрузчиков. Ставка на траулере зависит от контракта.</small></dd></div>
+            <div><dt>Доход</dt><dd data-tanker="≈ 150 000–200 000 ₽ в месяц" data-crab="По условиям контракта">150 000–200 000 ₽ в месяц<small>Ориентир для танкеров и перегрузчиков. Ставка на траулере зависит от контракта.</small></dd></div>
             <div><dt>Опыт</dt><dd>Нужны плавстаж и квалификация вахтенного матроса.</dd></div>
             <div><dt>Документы</dt><dd>Квалификационное свидетельство, подтверждение стажа, действующее медзаключение.</dd></div>
           </dl>
@@ -206,7 +207,7 @@
         <article class="tour-job" id="job-engine" hidden>
           <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Машинное отделение</div>
           <h3>Моторист</h3>
-          <p data-crab="Обходите машинное отделение, следите за двигателями и помогаете механику обслуживать гидравлику палубных лебёдок.">Следите за показаниями приборов, проверяете уровень масла и помогаете механику обслуживать двигатели и насосы.</p>
+          <p data-tanker="На вахте проверяете температуру и давление в системах главного двигателя, помогаете механику обслуживать дизели, насосы и генераторы." data-crab="Обходите машинное отделение, следите за двигателями и помогаете механику обслуживать гидравлику палубных лебёдок.">Следите за показаниями приборов, проверяете уровень масла и помогаете механику обслуживать двигатели и насосы.</p>
           <dl>
             <div><dt>Доход</dt><dd>По условиям контракта</dd></div>
             <div><dt>Опыт</dt><dd>Нужна профильная подготовка. Требования к стажу зависят от должности.</dd></div>
@@ -225,13 +226,24 @@
           </dl>
           <a class="btn btn--gold" href="#form" data-apply="factory">Хочу работать в цехе <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
+        <article class="tour-job" id="job-pump" hidden>
+          <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Грузовой манифольд</div>
+          <h3>Донкерман</h3>
+          <p>Обслуживаете грузовые насосы, клапаны и трубопроводы. При погрузке и выгрузке следите за соединениями, через которые груз проходит между судном и берегом.</p>
+          <dl>
+            <div><dt>Доход</dt><dd>По условиям контракта</dd></div>
+            <div><dt>Опыт</dt><dd>Обычно нужен опыт на танкерах и знание грузовой системы судна.</dd></div>
+            <div><dt>Документы</dt><dd>Медзаключение, морские документы и свидетельства о танкерной подготовке по типу груза и обязанностям.</dd></div>
+          </dl>
+          <a class="btn btn--gold" href="#form" data-apply="pump">Уточнить наличие мест <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
         <article class="tour-job" id="job-cabins" hidden>
           <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#ship"/></svg>Жилые помещения</div>
           <h3>Дневальная</h3>
           <p>Вы следите за чистотой кают, коридоров и общих помещений, меняете постельное бельё. В вакансиях эта должность также называется «судовая уборщица».</p>
           <dl>
             <div><dt>Доход</dt><dd>По условиям контракта</dd></div>
-            <div><dt>Опыт</dt><dd data-crab="Для выхода на краболов нужен морской стаж. Для первого рейса можно рассмотреть траулер.">Женщины без опыта работы в море могут подать заявку на первый рейс.</dd></div>
+            <div><dt>Опыт</dt><dd data-tanker="Уточним, есть ли в экипаже отдельная должность и какой стаж нужен для посадки." data-crab="Для выхода на краболов нужен морской стаж. Для первого рейса можно рассмотреть траулер.">Женщины без опыта работы в море могут подать заявку на первый рейс.</dd></div>
             <div><dt>Документы</dt><dd>Медзаключение и морские документы. Точный список зависит от обязанностей на судне.</dd></div>
           </dl>
           <a class="btn btn--gold" href="#form" data-apply="cabins">Откликнуться на вакансию <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -239,7 +251,7 @@
         <article class="tour-job" id="job-cadet" hidden>
           <div class="tour-zone"><svg class="symbol" aria-hidden="true"><use href="#graduate"/></svg>Подготовка к рейсу</div>
           <h3>Практика «Юнга»</h3>
-          <p data-crab="На краболов нужен плавстаж. Если у вас ещё не было рейсов, поможем подобрать практику на траулере по специальности.">Поможем выпускникам морских колледжей подобрать рейс по специальности.</p>
+          <p data-tanker="Уточним, принимает ли экипаж танкера практикантов по вашей специальности и какие документы понадобятся для посадки." data-crab="На краболов нужен плавстаж. Если у вас ещё не было рейсов, поможем подобрать практику на траулере по специальности.">Поможем выпускникам морских колледжей подобрать рейс по специальности.</p>
           <dl>
             <div><dt>Оплата практики</dt><dd>Уточняется до посадки</dd></div>
             <div><dt>Плавценз</dt><dd>До посадки проверьте, зачтут ли рейс в плавстаж и кто выдаст справку о плавании.</dd></div>
@@ -547,8 +559,8 @@
 </div>
 <div class="form-group"><input type="text" id="formName" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" required></div>
 <div class="form-group"><input type="tel" id="formPhone" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" required></div>
-<div class="form-group"><select id="formRole" aria-label="Должность или практика"><option value="" selected>Должность или практика</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
-<div class="form-group" hidden><select id="formVessel" aria-label="Предпочтение по судну"><option value="">Любой тип судна</option><option value="fish">Рыболовный траулер</option><option value="crab">Краболовное судно</option></select></div>
+<div class="form-group"><select id="formRole" aria-label="Должность или практика"><option value="" selected>Должность или практика</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="pump">Донкерман</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
+<div class="form-group" hidden><select id="formVessel" aria-label="Предпочтение по судну"><option value="">Любой тип судна</option><option value="fish">Рыболовный траулер</option><option value="crab">Краболовное судно</option><option value="tanker">Танкер</option></select></div>
 <div class="form-group" hidden><select id="formCabin" aria-label="Пожелание по размещению"><option value="">Без пожеланий по каюте</option><option value="2">Пожелание — двухместная каюта</option><option value="4">Пожелание — четырёхместная каюта</option></select></div>
 <div class="form-group"><select id="formPackage" aria-label="Интересующий пакет"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
 <div class="form-group"><input type="text" id="formCity" placeholder="Ваш город" aria-label="Ваш город" autocomplete="address-level2"></div>
@@ -637,7 +649,7 @@
 <script src="assets/js/select.js?v=glide1" defer></script>
 <script src="assets/js/marine.js?v=glide1" defer></script>
 <script src="assets/js/sections.js?v=glide1" defer></script>
-<script src="assets/js/ship-playback.js" defer></script>
-<script src="assets/js/tour.js" defer></script>
+<script src="assets/js/ship-playback.js?v=tanker1" defer></script>
+<script src="assets/js/tour.js?v=tanker1" defer></script>
 </body>
 </html>

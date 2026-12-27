@@ -20,7 +20,7 @@
   const ns = 'http://www.w3.org/2000/svg';
 
   // 3D attachment points and separate, touch-sized positions for the numbered buttons.
-  const stations = [
+  const fishingStations = [
     {key:'deck',    anchor:[3.28,1.51,.7],    pin:[.70,.09]},
     {key:'bridge',  anchor:[-2.53,3.3,1.42],  pin:[.205,.145]},
     {key:'engine',  anchor:[-.04,.57,1.56],   pin:[.49,.973]},
@@ -37,14 +37,13 @@
     cabins:[[0.744,0.616],[0.398,0.432],[0.555,0.777],[0.742,0.755],[0.373,0.587],[0.187,0.633]],
     cadet:[[0.745,0.526],[0.444,0.449],[0.588,0.744],[0.757,0.678],[0.419,0.6],[0.239,0.673]]
   };
-  const lines = stations.map(({pin},index)=>{
+  let stations=fishingStations;
+  const lines = stations.map(()=>{
     const group = document.createElementNS(ns,'g');
     const path = document.createElementNS(ns,'path');
     const dot = document.createElementNS(ns,'circle');
     group.append(path,dot);
     get('.tour-lines').append(group);
-    pins[index].style.left = pin[0]*100+'%';
-    pins[index].style.top = pin[1]*100+'%';
     return {group,path,dot};
   });
 
@@ -84,10 +83,22 @@
     if(closest!==-1) pins[closest].click();
   });
 
+  // Move the pins to the new layout at the same instant as the hull swap.
+  let pinLayout;
   function connect(useModel) {
-    for (let i=0;i<stations.length;i++) {
-      const {anchor,pin} = stations[i];
-      const coords = useModel ? scene.project(anchor) : stillPoints[chosen][i];
+    const tanker=(useModel?scene.fleet:fleet)==='tanker';
+    const layout=tanker?shipPlayback.tankerStations:fishingStations;
+    const points=tanker?shipPlayback.tankerPoints:stillPoints;
+    if(layout!==pinLayout) {
+      layout.forEach(({pin},i)=>{
+        pins[i].style.left=pin[0]*100+'%';
+        pins[i].style.top=pin[1]*100+'%';
+      });
+      pinLayout=layout;
+    }
+    for (let i=0;i<layout.length;i++) {
+      const {anchor,pin} = layout[i];
+      const coords = useModel ? scene.project(anchor) : points[chosen][i];
       const x = Math.round(coords[0]*1000), y = Math.round(coords[1]*500);
       const tx = pin[0]*1000, ty = pin[1]*500;
       const bend = Math.sign(y-ty)*Math.min(Math.abs(y-ty)*.6,Math.abs(x-tx));
@@ -143,13 +154,13 @@
     const photo=!ready || (powerSave && !yaw);
     tour.classList.toggle('tour-photo',photo);
     if(ready) {
-      scene.pose(chosen,instant || paused || powerSave);
       scene.setFleet(fleet,instant || paused || powerSave);
+      scene.pose(chosen,instant || paused || powerSave);
     }
     if(photo) {
       figure.style.removeProperty('opacity');
       tour.style.setProperty('--dusk',isNight()?'1':'0');
-      shipPlayback.picture(image,fleet==='crab',chosen,isNight(),!instant && !constrained());
+      shipPlayback.picture(image,fleet,chosen,isNight(),!instant && !constrained());
       connect(false);
       return;
     }
@@ -162,7 +173,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js');
+      const {makeScene}=await import('./trawler-scene.js?v=tanker1');
       if(!visible || reduced.matches || document.hidden || failed) return;
       powerSave=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
@@ -353,11 +364,11 @@
       const active=name===key;
       pins[i].setAttribute('aria-pressed',String(active));
       jobs[i].setAttribute('aria-pressed',String(active));
-      get('#job-'+name).hidden=!active;
       lines[i].group.classList.toggle('chosen',active);
       lines[i].dot.setAttribute('r',active?8:5);
     });
     const panel=get('#job-'+key);
+    for(const job of all('.tour-job')) job.hidden=job!==panel;
     if(!first && !constrained() && panel.animate) {
       panel.animate([{opacity:.42,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
         {duration:320,easing:'ease-out'});
@@ -377,25 +388,62 @@
     });
   }
   // Keep the original text nodes, including the pay note on the bridge.
-  const descriptions=all('[data-crab]').map(node=>({node,original:[...node.childNodes]}));
+  const descriptions=all('[data-crab],[data-tanker]').map(node=>({node,original:[...node.childNodes]}));
   const vessels=all('[data-vessel]');
+  const cabinNames={fish:'на траулере',crab:'на краболове',tanker:'на танкере'};
+  function chooseVessel(button,first=false) {
+    fleet=button.dataset.vessel;
+    for(const other of vessels) other.setAttribute('aria-pressed',String(other===button));
+    for(const {node,original} of descriptions) {
+      if(node.dataset[fleet]) node.textContent=node.dataset[fleet];
+      else node.replaceChildren(...original);
+    }
+    stations=fleet==='tanker'?shipPlayback.tankerStations:fishingStations;
+    stations.forEach(({key},i)=>{
+      if(key===pins[i].dataset.station) return;
+      const job=get('#job-'+key);
+      const title=job.querySelector('h3').textContent;
+      const zone=job.querySelector('.tour-zone').textContent;
+      for(const control of [jobs[i],pins[i]]) {
+        control.dataset.station=key;
+        control.setAttribute('aria-controls',job.id);
+      }
+      jobs[i].lastChild.textContent=title;
+      pins[i].title=zone;
+      pins[i].setAttribute('aria-label',title+' · '+zone);
+    });
+    shipLabel=button.textContent+controls;
+    canvas.setAttribute('aria-label',shipLabel);
+    image.alt=shipPlayback.names[fleet]+', вид сбоку';
+    cabin.querySelector('#cabinTitle').textContent='Каюты '+cabinNames[fleet];
+    // Keep the same position when available. Never equate fish processing
+    // with a pumpman's training or carry the wrong role into an application.
+    select(stations.some(s=>s.key===chosen)?chosen:'deck',first);
+  }
   for(const button of vessels) {
     button.addEventListener('click',()=>{
-      if(fleet===button.dataset.vessel) return;
-      fleet=button.dataset.vessel;
-      const crab=fleet==='crab';
-      for(const other of vessels) other.setAttribute('aria-pressed',String(other===button));
-      for(const {node,original} of descriptions) {
-        if(crab) node.textContent=node.dataset.crab;
-        else node.replaceChildren(...original);
-      }
-      shipLabel=button.textContent+controls;
-      canvas.setAttribute('aria-label',shipLabel);
-      image.alt=(crab?'Краболовное судно':'Рыболовный траулер')+', вид сбоку';
-      cabin.querySelector('#cabinTitle').textContent=crab?'Каюты на краболове':'Каюты на траулере';
-      select(chosen);
+      if(fleet!==button.dataset.vessel) chooseVessel(button);
     });
   }
+  function filterRoles() {
+    for(const option of role.options) {
+      if(option.value==='factory') option.disabled=vesselField.value==='tanker';
+      if(option.value==='pump') option.disabled=!!vesselField.value && vesselField.value!=='tanker';
+    }
+    if(role.selectedOptions[0]?.disabled) {
+      role.value='';
+      role.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
+  vesselField.addEventListener('change',filterRoles);
+  role.addEventListener('change',()=>{
+    if(role.value==='pump' && !vesselField.value) {
+      vesselField.parentElement.hidden=false;
+      vesselField.value='tanker';
+      vesselField.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  });
+  filterRoles();
   for(const link of all('[data-apply]')) {
     link.addEventListener('click',()=>{
       vesselField.parentElement.hidden=false;
@@ -470,5 +518,6 @@
       raf=last=0;
     }
   });
-  select('deck',true);
+  const requested=new URLSearchParams(location.search).get('vessel');
+  chooseVessel(vessels.find(button=>button.dataset.vessel===requested) || vessels[0],true);
 })();

@@ -1,86 +1,15 @@
 // CrewPoint stern trawler. X runs from bow to stern. Y = 0 is the waterline.
 // Bake fixed details into vertex-coloured buffers, rather than drawing each
 // individual rail post, window and cable as a separate object every frame.
+import { shipBuilder } from './ship-builder.js';
 import { rigCrabber } from './crab-deck.js';
 import * as T from '../vendor/three/three.module.min.js';
 
 const navy = 0x143a5c, dark = 0x0b2238, steel = 0x48677a, lead = 0x77919a;
 const ivory = 0xeee9d9, white = 0xf8f8ed, amber = 0xe89939, orange = 0xdd5220;
 const glass = 0x123142, rope = 0x354752, gold = 0xffc153, mint = 0x2a8586;
-const v = xyz => new T.Vector3(...xyz);
-const up = new T.Vector3(0,1,0);
-
 export function buildTrawler(tour=false,crab=false) {
-  const vessel = new T.Group();
-  const batches = new Map();
-  let part = 'ship';
-  const cube = new T.BoxGeometry();
-  const sphere = new T.SphereGeometry(1,12,8);
-  const rod = new T.CylinderGeometry(1,1,1,12);
-  const tint = new T.Color();
-  const point = new T.Vector3();
-  const normal = new T.Vector3();
-  const matrix = new T.Matrix4();
-  const basis = new T.Matrix3();
-  const orientation = new T.Quaternion();
-  const scale = new T.Vector3();
-
-  function batch() {
-    if (!batches.has(part)) batches.set(part,{p:[], n:[], c:[], i:[]});
-    return batches.get(part);
-  }
-  function shape(geo, color, pos, size, rotation) {
-    const {p,n,c,i} = batch();
-    const base = p.length/3;
-    const attr = geo.attributes;
-    matrix.compose(pos,rotation,scale.set(...size));
-    basis.getNormalMatrix(matrix);
-    tint.set(color);
-    for (let j=0;j<attr.position.count;j++) {
-      point.fromBufferAttribute(attr.position,j).applyMatrix4(matrix).toArray(p,p.length);
-      normal.fromBufferAttribute(attr.normal,j).applyNormalMatrix(basis).toArray(n,n.length);
-      tint.toArray(c,c.length);
-    }
-    for (const index of geo.index.array) i.push(index+base);
-  }
-  function box(color,x,y,z,w,h,d,rz=0,rx=0,ry=0) {
-    shape(cube,color,new T.Vector3(x,y,z),[w,h,d],orientation.setFromEuler(new T.Euler(rx,ry,rz)));
-  }
-  function ball(color,x,y,z,a,b=a,c=a) {
-    shape(sphere,color,new T.Vector3(x,y,z),[a,b,c],orientation.identity());
-  }
-  function tube(color,r,a,b) {
-    const start=v(a), end=v(b), dir=end.clone().sub(start);
-    shape(rod,color,start.lerp(end,.5),[r,dir.length(),r],orientation.setFromUnitVectors(up,dir.normalize()));
-  }
-  function face(color,a,b,c,d) {
-    const data=batch(), offset=data.p.length/3;
-    const na = v(b).sub(v(a)).cross(v(c).sub(v(a))).normalize();
-    tint.set(color);
-    for (const vertex of [a,b,c,d]) {
-      data.p.push(...vertex);
-      na.toArray(data.n,data.n.length);
-      tint.toArray(data.c,data.c.length);
-    }
-    data.i.push(offset,offset+1,offset+2,offset+2,offset+3,offset);
-  }
-  function rail(a,b,h=.2,step=.37) {
-    const d=v(a).distanceTo(v(b)), count=Math.ceil(d/step);
-    const at=(t,height)=>v(a).lerp(v(b),t).addScaledVector(up,height).toArray();
-    tube(ivory,.014,at(0,h),at(1,h));
-    tube(lead,.009,at(0,h*.53),at(1,h*.53));
-    for (let i=0;i<=count;i++) tube(ivory,.012,at(i/count,0),at(i/count,h));
-  }
-  function cable(a,b,sag,r=.01) {
-    let last=a;
-    for (let i=1;i<=12;i++) {
-      const t=i/12, next=v(a).lerp(v(b),t).toArray();
-      next[1]-=4*sag*t*(1-t);
-      tube(rope,r,last,next);
-      last=next;
-    }
-  }
-
+  const {box,ball,tube,face,rail,cable,shape,part,finish}=shipBuilder();
   // Hull stations: x on deck, half beam, sheer, stem rake, waterline beam.
   const stations=[
     [-7.15,.016,1.94,.97,.01],[-6.94,.37,1.91,.92,.19],[-6.5,.76,1.83,.81,.45],
@@ -101,9 +30,9 @@ export function buildTrawler(tour=false,crab=false) {
     const mid = i===9 || i===11;
     for (const s of [1,-1]) {
       for (const [low,high,color] of paint) {
-        if (mid && s===1 && low===.16) part=i===9?'engineLid':'factoryLid';
+        if (mid && s===1 && low===.16) part(i===9?'engineLid':'factoryLid');
         face(color,hullPoint(a,low,s),hullPoint(b,low,s),hullPoint(b,high,s),hullPoint(a,high,s));
-        part='ship';
+        part('ship');
       }
       tube(ivory,.023,hullPoint(a,2,s),hullPoint(b,2,s));
       if (i<6 || i>=11) rail(hullPoint(a,2,s),hullPoint(b,2,s),.18);
@@ -244,9 +173,9 @@ export function buildTrawler(tour=false,crab=false) {
 
   // The actual work surface receives the tint. A second translucent slab
   // would share its lower face with the deck and flicker as the ship rolls.
-  part='deck';
+  part('deck');
   box(0x38545f,3.54,1.256,0,6.11,.04,2.77);
-  part='ship';
+  part('ship');
   if(crab) {
     rigCrabber({box,ball,tube,cable,rail,shape,T});
   } else {
@@ -315,7 +244,7 @@ export function buildTrawler(tour=false,crab=false) {
   // Hull openings are physically recessed bays. The external plates are
   // separate meshes so their opacity can follow the selected job.
   for(const [name,x,w] of [['engine',-.05,2.7],['factory',2.95,2.6]]) {
-    part=name;
+    part(name);
     box(dark,x,.49,.79,w,1.08,.04);
     box(steel,x,.16,1.16,w,.035,.8);
     for(const y of [.185,.983]) box(gold,x,y,1.565,w,.04,.05);
@@ -326,7 +255,7 @@ export function buildTrawler(tour=false,crab=false) {
     for(let j=0;j<6;j++) box(lead,x-w/2+.24+j*.42,.57,.84,.048,.8,.046);
     for(let i=0;i<3;i++) box(0xffde81,x-.85+i*.85,.91,1.11,.39,.04,.045);
   }
-  part='engine';
+  part('engine');
   box(lead,-.08,.315,1.27,1.95,.19,.42);
   box(0xa3672b,-.08,.514,1.26,1.81,.27,.39);
   for(let i=0;i<6;i++) {
@@ -337,7 +266,7 @@ export function buildTrawler(tour=false,crab=false) {
   }
   tube(ivory,.034,[-.93,.48,1.47],[.83,.48,1.47]);
   tube(steel,.144,[.93,.38,1.23],[1.22,.38,1.23]);
-  part='factory';
+  part('factory');
   for(let j=0;j<2;j++) {
     box(lead,2.973,.324+j*.39,1.24,2.34,.097,.488);
     for(let i=0;i<6;i++) {
@@ -346,7 +275,7 @@ export function buildTrawler(tour=false,crab=false) {
   }
   for(const x of [1.83,2.96,4.11]) box(ivory,x,.583,1.47,.05,.79,.06);
 
-  part='bridge';
+  part('bridge');
   for(let j=0;j<wheel.length;j++){
     const a=wheel[j],b=wheel[(j+1)%wheel.length];
     face(gold,pane(a,b,0,3.12,.976),pane(a,b,1,3.12,.976),pane(a,b,1,3.44,1.039),pane(a,b,0,3.44,1.039));
@@ -354,12 +283,12 @@ export function buildTrawler(tour=false,crab=false) {
 
   if (tour) {
     // Additional work areas for the seafarer tour only.
-    part='cabins';
+    part('cabins');
     for (const [x,y,w,d] of [[-2.55,1.63,4.2,2.76],[-2.52,2.12,3.49,2.48]]) {
       box(gold,x,y,d/2+.011,w,.37,.017);
       for (const side of [-1,1]) box(gold,x+side*(w/2+.011),y,0,.017,.37,d);
     }
-    part='cadet';
+    part('cadet');
     for(let i=1;i<5;i++){
       const a=stations[i], b=stations[i+1];
       const over=(st,s)=>[st[0],st[2]+.025,st[1]*s];
@@ -367,7 +296,7 @@ export function buildTrawler(tour=false,crab=false) {
     }
   }
   // Light individual windows and the floodlights on the gantry after dusk.
-  part='lights';
+  part('lights');
   for (const [x,y,w,d] of [[-2.55,1.63,4.2,2.76],[-2.52,2.12,3.49,2.48],[-2.41,2.59,2.8,2.08]]) {
     for(let j=0;j<Math.floor((w-.24)/.42);j++) {
       if(j===2 || (j+Math.floor(y*6))%5===0) continue;
@@ -382,46 +311,5 @@ export function buildTrawler(tour=false,crab=false) {
   for (const x of [-4.56,-3.64,-2.81]) ball(gold,x,1.137,1.591,.048);
   for(const x of [1.01,2.05,3.65,4.94]) ball(gold,x,1.46,1.535,.039);
 
-  const elements = {};
-  for(const [name,{p,n,c,i}] of batches) {
-    const geometry=new T.BufferGeometry();
-    for(const [key,values] of [['position',p],['normal',n],['color',c]]) {
-      geometry.setAttribute(key,new T.Float32BufferAttribute(values,3));
-    }
-    geometry.setIndex(i);
-    const solid=name==='ship'||name==='deck';
-    const mat=new T.MeshPhongMaterial({
-      vertexColors:true,side:T.DoubleSide,specular:0x233440,shininess:27,
-      transparent:!solid,depthWrite:solid||name.endsWith('Lid'),forceSinglePass:true
-    });
-    if (['bridge','cabins','cadet','lights'].includes(name)) {
-      mat.emissive.set(0xff9418);
-      mat.blending=T.AdditiveBlending;
-    }
-    const mesh=new T.Mesh(geometry,mat);
-    mesh.castShadow=name==='ship';
-    mesh.receiveShadow=solid;
-    mesh.name=name;
-    mesh.renderOrder=name.endsWith('Lid') ? 3 : 1;
-    vessel.add(mesh);
-    elements[name]=mesh;
-  }
-
-  // Painted lettering on the port bow.
-  const label=document.createElement('canvas');
-  label.width=512;
-  label.height=96;
-  const brush=label.getContext('2d');
-  brush.font='bold 73px sans-serif';
-  brush.fillStyle='#fff9e3';
-  brush.textAlign='center';
-  brush.fillText('CREWPOINT',256,74,490);
-  const texture=new T.CanvasTexture(label);
-  texture.colorSpace=T.SRGBColorSpace;
-  texture.anisotropy=4;
-  const paintName=new T.Mesh(new T.PlaneGeometry(1.56,.29),new T.MeshBasicMaterial({map:texture,transparent:true,opacity:.94}));
-  paintName.position.set(-3.25,.676,1.571);
-  paintName.rotation.y=-.065;
-  vessel.add(paintName);
-  return {vessel,elements};
+  return finish();
 }
