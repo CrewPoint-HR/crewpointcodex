@@ -3,7 +3,7 @@
 .horizon {background:#07121f}
 .tide {
   pointer-events:none;position:absolute;inset:auto 0 -1px;width:100%;
-  height:min(13vw,14svh,148px);transform:translateY(101%);
+  height:min(13vw,clamp(46px,16svh - 55px,136px));transform:translateY(101%);
 }
 @media (max-width:920px) {
   .hero-copy {display:contents}
@@ -16,3 +16,38 @@
 /* Solid backs keep the text on adjacent cards separate while they spread out. */
 .index .p-card {background-color:#0f2234}
 .index .p-card--popular {z-index:1;background-color:#0f2030}
+
+/* Tinted surfaces preserve contrast without sampling the moving layers behind
+   them. Background blur is particularly costly on high-density displays. */
+.index :is(.header,.enrol,.logbook,.voyage-actions .btn--outline,.for-fleet,.tour-info,.sticky-bar),
+.index #form .cta-form {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.index .header{background:#061322f5}
+.index .logbook {
+  background:radial-gradient(ellipse at 0% 32%,#8a6e5552,transparent 58%),
+    linear-gradient(127deg,#23364bf5,#102337f7 58%,#0d1d30fa);
+}
+.index #form .cta-form{background:linear-gradient(130deg,#1b3146f2,#091c2ff7)}
+.index .sticky-bar{background:#071423f7}
+.index .p-card{animation:none}
+
+/* Move the header and its contents by opposite offsets so the visible bar
+   still shrinks to 70px without forcing a layout on every frame. */
+@media(min-width:921px) {
+  .index .header,.index .header.scrolled{
+    transition:transform .4s var(--edge);
+    will-change:transform;
+  }
+  .index .header .container{height:var(--bar);transition:transform .4s var(--edge)}
+  .index .header.scrolled{transform:translateY(calc(70px - var(--bar)))}
+  .index .header.scrolled .container{transform:translateY(calc((var(--bar) - 70px) / 2))}
+}
+@media(min-width:921px) and (prefers-reduced-motion:no-preference) {
+  .horizon.in-view :is(.hero-copy,.logbook,.tide,.watch,.tour-entry),
+  .tour-layout.in-view :is(.tour-figure,.tour-info),
+  .chart-frame.in-view :is(.chart,.paths),
+  .pricing-panel.in-view .p-card,
+  .reviews-grid.in-view .review-card {will-change:transform}
+}

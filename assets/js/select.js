@@ -61,7 +61,7 @@
       const rect = trigger.getBoundingClientRect();
       const bottomBar = document.querySelector('.sticky-bar.visible');
       const lower = window.innerHeight - (bottomBar?.offsetHeight || 0) - 14;
-      const upper = (document.querySelector('.header')?.offsetHeight || 0) + 10;
+      const upper = (document.querySelector('.header')?.getBoundingClientRect().bottom || 0) + 10;
       if (rect.bottom < upper || rect.top > lower) return close();
       const width = Math.min(Math.max(rect.width, id==='goal'?334:356), window.innerWidth-24);
       menu.style.width = width+'px';

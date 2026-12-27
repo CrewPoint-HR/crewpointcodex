@@ -11,15 +11,22 @@
   const played = new Set();
   const tracked = new Map();
 
+  // Allocate moving layers just before the panels arrive. A permanent
+  // will-change on every card can be expensive on high-density displays.
+  const panels = document.querySelectorAll('.horizon,.tour-layout,.chart-frame,.pricing-panel,.reviews-grid');
+  const prepare = new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries) target.classList.toggle('in-view',isIntersecting);
+  },{rootMargin:'180px 0px'});
+
   function scene(selector, compose) {
     document.querySelectorAll(selector).forEach(block=>scenes.set(block,compose));
   }
 
-  // Text rises through a mask, while the accompanying copy moves across it.
+  // Titles rise into place while the description enters from the side.
   function headline(tl, block, small) {
     tl.from(block.querySelector('.label'),{x:-36,opacity:0,duration:.52},0)
       .from(block.querySelector('h2'),{
-        y:small?30:62,clipPath:'inset(0% 0% 100% 0%)',duration:.88,ease:'power3.inOut'
+        y:small?30:62,opacity:0,duration:.78,ease:'power3.out'
       },0);
     const description = block.querySelector('p');
     if (description) {
@@ -54,8 +61,7 @@
   // Unfold the map around its centre. The plane and geographical labels
   // share a single parent, so their relative positions never change.
   scene('.chart-frame',(tl,block,small)=>{
-    tl.from(block,{clipPath:'inset(0% 41% 0% 41% round 32px)',scale:.91,duration:1.02,ease:'power3.inOut'},0)
-      .from('.chart',{scale:small?1.12:1.25,transformOrigin:'55% 40%',duration:1.3},0)
+    tl.from(block,{clipPath:'inset(0% 41% 0% 41%)',duration:1.02,ease:'power3.inOut'},0)
       .from('.routes button',{yPercent:-95,stagger:.08,duration:.64},.26);
     if (!small) tl.from('.paths',{xPercent:55,opacity:0,duration:.72},.38);
   });
@@ -96,7 +102,7 @@
 
   // Keep the input fields still as soon as the user begins interacting.
   scene('#form',(tl,block,small)=>{
-    tl.from('.cta-video-bg',{clipPath:'inset(0% 24% 0% 24% round 64px)',scale:.92,
+    tl.from('.cta-video-bg',{opacity:.08,y:48,
       duration:1.12,ease:'power3.inOut'},0)
       .from('.form-intro',{x:small?-40:-115,opacity:0,duration:.84},.16);
   });
@@ -180,11 +186,14 @@
     }
   },{rootMargin:'140px 0px'});
   function configure() {
+    prepare.disconnect();
+    panels.forEach(panel=>panel.classList.remove('in-view'));
     enter.disconnect();
     exit.disconnect();
     for (const block of running.keys()) finish(block);
     for (const block of tracked.keys()) release(block);
     if (reduced.matches || pause?.getAttribute('aria-pressed')==='true') return;
+    if (!narrow.matches) panels.forEach(panel=>prepare.observe(panel));
     if (window.ScrollTrigger) {
       track('.tour-left','.tour-layout',510);
       if (!narrow.matches) track('.tour-info','.tour-layout',455);

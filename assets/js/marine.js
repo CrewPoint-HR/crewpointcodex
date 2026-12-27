@@ -29,25 +29,42 @@
   const films=all('[data-film]');
   const visibleFilms=new Set();
   const starts=new Map();
+  let scrolling=false, scrollEnd;
   function updateFilms() {
     const save = reduced.matches || navigator.connection?.saveData || mobile.matches;
     if (pause) pause.hidden = !!save;
     for(const video of films) {
-      if(save || document.hidden || paused || !visibleFilms.has(video)) {
+      if(save || scrolling || document.hidden || paused || !visibleFilms.has(video)) {
         clearTimeout(starts.get(video));
         starts.delete(video);
         video.pause();
       } else if(video.paused && !starts.has(video)) {
-        // Allow navigation to a section further down the page to finish first.
+        // Let the first-screen entrance or an anchor jump finish before decoding.
+        const delay=video.matches('.swell') ? 1550 : 340;
         starts.set(video,setTimeout(()=>{
           starts.delete(video);
           if (!video.src) video.src=video.dataset.film;
           video.play().catch(error=>{
             if(error.name!=='AbortError' && pause && video.matches('.swell')) pause.hidden=true;
           });
-        },video.src?0:340));
+        },video.src?0:delay));
       }
     }
+  }
+  // Keep the last decoded frame during a gesture. Don't start a video
+  // while passing through its section, including on anchor navigation.
+  if (films.length) {
+    window.addEventListener('scroll',()=>{
+      if (!scrolling) {
+        scrolling=true;
+        updateFilms();
+      }
+      clearTimeout(scrollEnd);
+      scrollEnd=setTimeout(()=>{
+        scrolling=false;
+        updateFilms();
+      },220);
+    },{passive:true});
   }
   pause?.addEventListener('click', () => {
     paused = !paused;
@@ -231,17 +248,16 @@
     pause?.addEventListener('click',()=>tl.progress(1),{once:true});
   }
   function parallax() {
-    // All four layers follow native scroll. No pinning or extra scroll distance.
+    // Keep the full-size ocean and the gradient in one stationary layer.
+    // Only the foreground moves relative to the native scroll.
     const transition = gsap.timeline({
       defaults:{ease:'power1.inOut'},
       scrollTrigger:{trigger:'.horizon',start:'top top',end:'bottom 22%',scrub:true}
     });
     transition.to('.hero-copy',{x:'-4vw',y:-64,duration:.62},.06)
       .to('.logbook',{x:'4vw',duration:.62},.06)
-      .to('.seascape',{scale:1.18,transformOrigin:'54% 76%',duration:1},0)
-      .to('.hero-stage',{yPercent:-9,duration:.86},.1)
-      .fromTo('.tide',{y:0,yPercent:101},{y:0,yPercent:0,duration:.66},.05)
-      .fromTo('.tide path[pathLength]',{strokeDashoffset:1},{strokeDashoffset:0,duration:.72},.12);
+      .to('.watch,.tour-entry',{y:'-8vh',duration:.76},.05)
+      .fromTo('.tide',{y:0,yPercent:101,opacity:0},{y:0,yPercent:0,opacity:1,duration:.76},.05);
   }
   let passage, sky;
   function syncSky() {
