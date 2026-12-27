@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="assets/css/marine.css">
 <link rel="stylesheet" href="assets/css/owners.css">
 <link rel="stylesheet" href="assets/css/trawler.css">
+<link rel="stylesheet" href="assets/css/ship-route.css">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Подбор морских специалистов рядового состава для судовладельцев и судоходных компаний. Закрываем вакансии за 10–14 дней.","url":"https://crewpoint-hr.github.io/for-owners.html","telephone":"+79522228327","email":"crewpoint_job@mail.ru","serviceType":["Подбор морского персонала","Оформление морских документов","Рекрутинг моряков"],"areaServed":{"@type":"Country","name":"Russia"},"priceRange":"от 20000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79522228327"]}</script>
 </head>
@@ -84,6 +85,10 @@
           <span class="trawl-drag" hidden><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8C1 9 1 14 6 16c5 2 15 1 16-4 0-3-4-5-10-5H8m3-3L8 7l3 3"/></svg>Потяните, чтобы повернуть</span>
           <button type="button" class="trawl-pause" aria-label="Остановить движение судна" title="Остановить движение судна" hidden><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg></button>
         </div>
+        <div class="ship-route" hidden>
+          <span class="route-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>Пример рейса</span>
+          <div class="route-ports"><span>Пирей</span><i aria-hidden="true"></i><span>Джебель-Али</span><i aria-hidden="true"></i><span>Сингапур</span></div>
+        </div>
         <span class="trawl-status" role="status"></span>
       </div>
     </div>
@@ -102,7 +107,7 @@
         <div class="o-field">
           <label for="rating">Должность</label>
           <select id="rating" aria-label="Должность">
-            <option>Матрос</option><option>Вахтенный матрос</option><option>Моторист</option><option>Матрос-обработчик</option><option disabled>Донкерман</option><option>Другая должность</option>
+            <option>Матрос</option><option>Вахтенный матрос</option><option>Моторист</option><option>Матрос-обработчик</option><option disabled>Донкерман</option><option disabled>Судовой электрик</option><option>Другая должность</option>
           </select>
         </div>
         <div class="brief-row">
@@ -477,8 +482,8 @@
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/owners.js" defer></script>
-<script src="assets/js/ship-playback.js?v=tanker1" defer></script>
-<script src="assets/js/trawler.js?v=tanker1" defer></script>
+<script src="assets/js/ship-playback.js?v=world1" defer></script>
+<script src="assets/js/trawler.js?v=world1" defer></script>
 <script src="assets/js/select.js" defer></script>
 <script src="assets/js/marine.js" defer></script>
 </body>

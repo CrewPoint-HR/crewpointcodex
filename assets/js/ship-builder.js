@@ -94,7 +94,7 @@ function assemble(vessel,batches,{x=-3.25,y=.676,z=1.571,width=1.56,yaw=-.065}={
       vertexColors:true,side:T.DoubleSide,specular:0x233440,shininess:27,
       transparent:!solid,depthWrite:solid||name.endsWith('Lid'),forceSinglePass:true
     });
-    if (['bridge','cabins','cadet','lights','pump'].includes(name)) {
+    if (['bridge','cabins','cadet','lights','pump','reefer'].includes(name)) {
       mat.emissive.set(0xff9418);
       mat.blending=T.AdditiveBlending;
     }

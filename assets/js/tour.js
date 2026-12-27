@@ -37,6 +37,8 @@
     cabins:[[0.744,0.616],[0.398,0.432],[0.555,0.777],[0.742,0.755],[0.373,0.587],[0.187,0.633]],
     cadet:[[0.745,0.526],[0.444,0.449],[0.588,0.744],[0.757,0.678],[0.419,0.6],[0.239,0.673]]
   };
+  const fishing={stations:fishingStations,points:stillPoints};
+  const route=get('.ship-route');
   let stations=fishingStations;
   const lines = stations.map(()=>{
     const group = document.createElementNS(ns,'g');
@@ -86,9 +88,7 @@
   // Move the pins to the new layout at the same instant as the hull swap.
   let pinLayout;
   function connect(useModel) {
-    const tanker=(useModel?scene.fleet:fleet)==='tanker';
-    const layout=tanker?shipPlayback.tankerStations:fishingStations;
-    const points=tanker?shipPlayback.tankerPoints:stillPoints;
+    const {stations:layout,points}=shipPlayback.layouts[useModel?scene.fleet:fleet] || fishing;
     if(layout!==pinLayout) {
       layout.forEach(({pin},i)=>{
         pins[i].style.left=pin[0]*100+'%';
@@ -173,7 +173,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js?v=tanker1');
+      const {makeScene}=await import('./trawler-scene.js?v=world1');
       if(!visible || reduced.matches || document.hidden || failed) return;
       powerSave=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
@@ -388,9 +388,9 @@
     });
   }
   // Keep the original text nodes, including the pay note on the bridge.
-  const descriptions=all('[data-crab],[data-tanker]').map(node=>({node,original:[...node.childNodes]}));
+  const descriptions=all('[data-crab],[data-tanker],[data-world]').map(node=>({node,original:[...node.childNodes]}));
   const vessels=all('[data-vessel]');
-  const cabinNames={fish:'на траулере',crab:'на краболове',tanker:'на танкере'};
+  const cabinNames={fish:'на траулере',crab:'на краболове',tanker:'на танкере',world:'на контейнеровозе'};
   function chooseVessel(button,first=false) {
     fleet=button.dataset.vessel;
     for(const other of vessels) other.setAttribute('aria-pressed',String(other===button));
@@ -398,9 +398,10 @@
       if(node.dataset[fleet]) node.textContent=node.dataset[fleet];
       else node.replaceChildren(...original);
     }
-    stations=fleet==='tanker'?shipPlayback.tankerStations:fishingStations;
+    route.hidden=fleet!=='world';
+    tour.classList.toggle('international',!route.hidden);
+    stations=(shipPlayback.layouts[fleet] || fishing).stations;
     stations.forEach(({key},i)=>{
-      if(key===pins[i].dataset.station) return;
       const job=get('#job-'+key);
       const title=job.querySelector('h3').textContent;
       const zone=job.querySelector('.tour-zone').textContent;
@@ -408,7 +409,7 @@
         control.dataset.station=key;
         control.setAttribute('aria-controls',job.id);
       }
-      jobs[i].lastChild.textContent=title;
+      if(jobs[i].lastChild.textContent!==title) jobs[i].lastChild.textContent=title;
       pins[i].title=zone;
       pins[i].setAttribute('aria-label',title+' · '+zone);
     });
@@ -425,10 +426,12 @@
       if(fleet!==button.dataset.vessel) chooseVessel(button);
     });
   }
+  const specialty={pump:'tanker',reefer:'world'};
   function filterRoles() {
     for(const option of role.options) {
-      if(option.value==='factory') option.disabled=vesselField.value==='tanker';
-      if(option.value==='pump') option.disabled=!!vesselField.value && vesselField.value!=='tanker';
+      if(option.value==='factory') option.disabled=!!shipPlayback.layouts[vesselField.value];
+      const required=specialty[option.value];
+      if(required) option.disabled=!!vesselField.value && vesselField.value!==required;
     }
     if(role.selectedOptions[0]?.disabled) {
       role.value='';
@@ -437,9 +440,9 @@
   }
   vesselField.addEventListener('change',filterRoles);
   role.addEventListener('change',()=>{
-    if(role.value==='pump' && !vesselField.value) {
+    if(specialty[role.value] && !vesselField.value) {
       vesselField.parentElement.hidden=false;
-      vesselField.value='tanker';
+      vesselField.value=specialty[role.value];
       vesselField.dispatchEvent(new Event('change',{bubbles:true}));
     }
   });
@@ -455,6 +458,7 @@
   }
   pause.addEventListener('click',()=>{
     paused=!paused;
+    route.classList.toggle('running',visible && !paused);
     const title=paused?'Возобновить движение судна':'Остановить движение судна';
     pause.title=title;
     pause.setAttribute('aria-label',title);
@@ -512,12 +516,12 @@
   }).observe(figure);
   shipPlayback.observe(figure,active=>{
     visible=active;
+    route.classList.toggle('running',visible && !paused);
     if(visible) {load();play();}
     else if(!powerSave) {
       cancelAnimationFrame(raf);
       raf=last=0;
     }
   });
-  const requested=new URLSearchParams(location.search).get('vessel');
-  chooseVessel(vessels.find(button=>button.dataset.vessel===requested) || vessels[0],true);
+  chooseVessel(vessels.find(button=>button.dataset.vessel===shipPlayback.requested) || vessels[0],true);
 })();

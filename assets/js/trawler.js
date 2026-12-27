@@ -27,17 +27,22 @@
     'Матрос-обработчик': {name:'factory',label:'Цех обработки',anchor:[2.98,.59,1.56],photo:[.6845,.7443],tag:[.68,.952]}
   };
   const general={name:'general',label:'Общий вид'};
-  const tankerProfiles={};
-  for(const [index,position,label,tag] of [
-    [0,'Матрос','Грузовая палуба',[.31,.12]],
-    [1,'Вахтенный матрос','Ходовой мостик',[.60,.12]],
-    [2,'Моторист','Машинное отделение',[.74,.96]],
-    [3,'Донкерман','Грузовой манифольд',[.43,.13]]
-  ]) {
-    const {key,anchor}=shipPlayback.tankerStations[index];
-    tankerProfiles[position]={name:key,anchor,label,tag,photo:shipPlayback.tankerPoints[key][index]};
+  const route=root.querySelector('.ship-route');
+  const profilesByFleet={fish:profiles,crab:profiles};
+  for(const [type,layout] of Object.entries(shipPlayback.layouts)) {
+    const world=type==='world';
+    const positions=[
+      ['Матрос',world?'Крепление контейнеров':'Грузовая палуба',[.31,.12]],
+      ['Вахтенный матрос','Ходовой мостик',[.56,.12]],
+      ['Моторист','Машинное отделение',[.74,.96]],
+      world?['Судовой электрик','Рефконтейнеры',[.416,.13]]:['Донкерман','Грузовой манифольд',[.43,.13]]
+    ];
+    profilesByFleet[type]=Object.fromEntries(positions.map(([position,label,tag],index)=>{
+      const {key,anchor}=layout.stations[index];
+      return [position,{name:key,anchor,label,tag,photo:layout.points[key][index]}];
+    }));
   }
-  const selectedProfile=()=> (fleet.value==='tanker'?tankerProfiles:profiles)[role.value] || general;
+  const selectedProfile=()=>profilesByFleet[fleet.value]?.[role.value] || general;
   const ns='http://www.w3.org/2000/svg';
   const line=document.createElementNS(ns,'svg');
   const path=document.createElementNS(ns,'path');
@@ -149,7 +154,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
-      const {makeScene}=await import('./trawler-scene.js?v=tanker1');
+      const {makeScene}=await import('./trawler-scene.js?v=world1');
       if(!active || !visible || document.hidden || reduced.matches || failed) return;
       lowPower=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
@@ -183,11 +188,12 @@
   }
   function changeFleet() {
     const wasActive=active;
-    const tanker=fleet.value==='tanker';
+    route.hidden=fleet.value!=='world';
     let resetRole=false;
     for(const option of role.options) {
-      if(option.value==='Донкерман') option.disabled=!tanker;
-      if(option.value==='Матрос-обработчик') option.disabled=tanker;
+      if(option.value!=='Другая должность') {
+        option.disabled=!Object.hasOwn(profilesByFleet[fleet.value],option.value);
+      }
       if(option.disabled && option.selected) resetRole=true;
     }
     if(resetRole) role.value='Матрос';
@@ -249,6 +255,7 @@
   view.addEventListener('pointerleave',()=>{dx=dy=0;});
   pause.addEventListener('click',()=>{
     paused=!paused;
+    route.classList.toggle('running',visible && !paused);
     pause.title=paused?'Возобновить движение судна':'Остановить движение судна';
     pause.setAttribute('aria-label',pause.title);
     pause.querySelector('use').setAttribute('href',paused?'#play':'#pause');
@@ -258,6 +265,7 @@
   new ResizeObserver(resize).observe(view);
   shipPlayback.observe(view,show=>{
     visible=show;
+    route.classList.toggle('running',visible && !paused);
     if(visible) load();
     schedule();
   });
@@ -292,8 +300,8 @@
     if(event.target.closest('[data-step]')) quantity();
   });
   window.addEventListener('pageshow',changeFleet);
-  if(new URLSearchParams(location.search).get('vessel')==='tanker') {
-    fleet.value='tanker';
+  if(Object.hasOwn(shipPlayback.names,shipPlayback.requested)) {
+    fleet.value=shipPlayback.requested;
     fleet.dispatchEvent(new Event('change',{bubbles:true}));
   } else changeFleet();
 })();

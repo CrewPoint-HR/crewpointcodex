@@ -28,12 +28,12 @@
 .tour-heading p {max-width:min(38%,460px);color:#bfcedf;font-size:clamp(15px,1.12vw,18px);line-height:1.55;text-wrap:pretty;}
 .tour-layout {display:grid;grid-template-columns: minmax(0,1.58fr) minmax(370px,1fr);gap:clamp(28px,3.8vw,64px);align-items:start;}
 .ship-tour button {cursor:pointer;font:inherit;color:inherit;background:none;border:0;}
-.tour-left {min-width:0;}
+.tour-left {min-width:0;container-type:inline-size;}
 .tour-helm,.tour-fleet,.tour-fleet button,.tour-turn {display:flex;align-items:center;}
-.tour-helm {gap:14px;min-height:44px;}
+.tour-helm {gap:10px;min-height:44px;}
 .tour-fleet {padding:4px;gap:3px;border-radius:26px;background:#081829dc;border:var(--fine);}
 .tour-fleet button {
-  gap:7px;line-height:1.25;padding:10px 16px;font-weight:550;font-size:14px;border-radius:30px;
+  gap:7px;line-height:1.25;padding:10px 12px;font-weight:550;font-size:14px;border-radius:30px;
   transition:color .22s,background .22s;
 }
 .tour-fleet button:hover {color:#fff;}
@@ -199,7 +199,7 @@ button.tour-stop:hover {border-color:var(--gold);}
 }
 #openCabin:hover,#openCabin.has-choice {background:#354143;border-color:var(--gold);}
 #openCabin .symbol {width:19px;}
-@media(min-width:436px) and (max-width:920px), (min-width:1061px) {
+@container (min-width:380px) {
   #openCabin.has-choice span::before {content:"Каюта · ";}
 }
 html:has(#cabinDialog[open]) {overflow:hidden;}
@@ -303,22 +303,22 @@ html:has(#cabinDialog[open]) {overflow:hidden;}
   #saveCabin {font-size:14px;}
 }
 
-/* Keep the three fleet choices together when cabin and playback controls appear. */
+/* Size the toolbar against its column, including at tablet breakpoints. */
+.ship-tour:not(.international) .world-only,.ship-tour.international .standard-docs {display:none;}
+.international .tour-job dl {gap:12px;margin:17px 0 20px;padding-top:15px;}
 .tour-fleet {flex-shrink:0;}
 .tour-turn {white-space:nowrap;}
-@media(max-width:1380px) {
-  .tour-helm {gap:10px;}
-  .tour-fleet button {padding-inline:12px;}
+@container (max-width:855px) {
   .tour-turn {font-size:0;gap:0;}
 }
-@media(min-width:921px) and (max-width:1060px), (max-width:600px) {
+@container (max-width:685px) {
   .tour-helm {gap:7px;}
   .tour-turn {display:none;}
   button.tour-stop {margin-left:auto;}
   .tour-fleet button {padding-inline:10px;font-size:13px;}
   #openCabin {font-size:13px;padding-inline:10px;gap:5px;}
 }
-@media(max-width:560px) {
+@container (max-width:598px) {
   .tour-helm {display:grid;grid-template-columns:auto 1fr auto;gap:12px 8px;}
   .tour-fleet {grid-column:1/-1;gap:3px;}
   .tour-fleet button {flex:1;justify-content:center;padding-inline:4px;font-size:14px;min-height:40px;}
@@ -326,6 +326,11 @@ html:has(#cabinDialog[open]) {overflow:hidden;}
   .tour-turn:not([hidden]) {display:flex;gap:6px;font-size:0;}
   .tour-turn:not([hidden])::after {content:"Поверните судно";font-size:12px;}
 }
-@media(max-width:355px) {
+@container (max-width:395px) {
+  .tour-fleet button {font-size:13px;}
+}
+@container (max-width:341px) {
+  .tour-fleet {display:grid;grid-template-columns:1fr 1fr;border-radius:20px;}
+  .tour-fleet button {font-size:14px;}
   .tour-turn:not([hidden])::after {content:none;}
 }

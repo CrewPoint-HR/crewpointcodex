@@ -1,6 +1,7 @@
 import * as T from '../vendor/three/three.module.min.js';
-import { buildTrawler } from './trawler-model.js?v=tanker1';
-import { buildTanker } from './tanker-model.js';
+import { buildTrawler } from './trawler-model.js?v=world1';
+import { buildTanker } from './tanker-model.js?v=world1';
+import { buildContainer } from './container-model.js';
 import { makeWater } from './trawler-water.js';
 
 // Churning water follows the actual shape of the bow at the waterline.
@@ -77,6 +78,16 @@ const tankerViews={
   general:[.4,.255,0,2.555,1.014]
 };
 
+const worldViews={
+  deck:[.449,.215,-.12,2.69,1.06],
+  bridge:[.535,.117,.37,2.865,1.077],
+  engine:[.087,.077,.20,2.739,.998],
+  reefer:[.215,.203,.04,2.702,1.026],
+  cabins:[.115,.133,.09,2.753,1.008],
+  cadet:[.561,.281,-.48,2.735,1.071],
+  general:[.324,.226,0,2.741,.99]
+};
+
 // Seconds of visible activity. All fleets share the same light and sea.
 function dusk(seconds) {
   const phase=seconds%52;
@@ -90,7 +101,10 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   const camera=new T.OrthographicCamera(-8.1,8.1,3.98,-3.98,.1,95);
   const models=new Map();
   function model(kind) {
-    if(!models.has(kind)) models.set(kind,kind==='tanker'?buildTanker(tour):buildTrawler(tour,kind==='crab'));
+    if(!models.has(kind)) {
+      const build={fish:buildTrawler,crab:buildTrawler,tanker:buildTanker,world:buildContainer}[kind];
+      models.set(kind,build(tour,kind==='crab'));
+    }
     return models.get(kind);
   }
   // Delay hull construction until the first frame. In software mode a
@@ -127,13 +141,13 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     renderer.render(scene,camera);
     if(bake) localShadow.multiplyMatrices(key.shadow.matrix,vessel.matrixWorld);
   }
-  const attributes=['deck','bridge','engine','factory','pump'];
+  const attributes=['deck','bridge','engine','factory','pump','reefer'];
   if(tour) attributes.push('cabins','cadet');
   const state=[...views.general,...attributes.map(()=>0)];
   // Exchange hulls in the middle of a short fade. A new selection during
   // travel replaces the pending hull without visiting any intermediate fleet.
   let wanted=fleet, travel=0, direction=1, snap=false;
-  const order=['fish','crab','tanker'];
+  const order=['fish','crab','tanker','world'];
   function setFleet(kind,instant=false) {
     wanted=kind;
     if(instant) travel=0;
@@ -156,7 +170,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
       scene.add(vessel);
       renderer.shadowMap.needsUpdate=true;
       const tanker=fleet==='tanker';
-      water.scale.set(tanker?1.045:1,1,tanker ? .815 : 1);
+      water.scale.set(fleet==='world'?1.078:tanker?1.045:1,1,tanker || fleet==='world' ? .815 : 1);
       wash.scale.copy(water.scale);
     }
     const fade=T.MathUtils.smoothstep(travel,0,1);
@@ -183,7 +197,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   let px=0, py=0;
   function pose(name,instant) {
     from=state.slice();
-    const angles=wanted==='tanker'?tankerViews:views;
+    const angles=wanted==='world'?worldViews:wanted==='tanker'?tankerViews:views;
     to=[...angles[name],...attributes.map(key=>key===name?1:0)];
     progress=instant ? 1 : 0;
   }
@@ -200,7 +214,8 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     const focus=1-(1-t)**3;
     const angle=T.MathUtils.clamp(heading+px,-.31,.77)*(1-focus);
     const tilt=T.MathUtils.clamp(pitch+py,.055,.38)*(1-focus);
-    if(fleet==='tanker') point.set(4.48,2.047,.986);
+    if(fleet==='world') point.set(3.362,2.825,.821);
+    else if(fleet==='tanker') point.set(4.48,2.047,.986);
     else point.set(-2.765,2.145,1.27);
     point.applyMatrix4(vessel.matrixWorld);
     point.x=T.MathUtils.lerp(x,point.x,focus);
@@ -238,7 +253,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
         area.material.emissive.setRGB(.24*warmth+.025*dark,.133*warmth+.014*dark,.022*warmth);
         continue;
       }
-      const accent=name==='bridge' ? .78 : name==='pump' ? .52 : name==='cabins' ? .32 : name==='cadet' ? .57 : 1;
+      const accent=name==='bridge' ? .78 : name==='reefer' ? .305 : name==='pump' ? .52 : name==='cabins' ? .32 : name==='cadet' ? .57 : 1;
       area.material.opacity=amount*accent+dark*(1-amount)*(name==='bridge' ? .21 : 0);
       area.visible=area.material.opacity>.001;
       const lid=elements[name+'Lid'];
@@ -253,8 +268,18 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     const angle=tour ? T.MathUtils.clamp(heading+px,-.31,.77) : T.MathUtils.clamp(heading+px,-.45,1.02);
     const elevation=T.MathUtils.clamp(pitch+py,.055,.38);
     // Allow headroom above the aft mast when looking down the full hull.
-    camera.zoom=fleet==='tanker'?Math.min(zoom,3.88/(Math.cos(elevation)*Math.max(5.86-y,y+.09)+
-      Math.sin(elevation)*Math.abs(Math.sin(angle))*(angle>0?5.32:4.2))):zoom;
+    camera.zoom=zoom;
+    if(fleet==='tanker') {
+      camera.zoom=Math.min(zoom,3.88/(Math.cos(elevation)*Math.max(5.86-y,y+.09)+
+        Math.sin(elevation)*Math.abs(Math.sin(angle))*(angle>0?5.32:4.2)));
+    } else if(fleet==='world') {
+      // Keep the long bow, the foam and the mast inside the turning view.
+      const ca=Math.cos(angle),sa=Math.sin(angle),ce=Math.cos(elevation),se=Math.sin(elevation);
+      const top=ce*(6-y)+se*sa*(3.37-x);
+      const bottom=ce*(y+.12)+se*(7*Math.abs(sa)+sa*x+ca*.83);
+      const span=Math.max((7.62+x)*ca,(7.47-x)*ca+Math.abs(sa)*1.1);
+      camera.zoom=Math.min(zoom,3.82/Math.max(top,bottom),7.94/span);
+    }
     camera.position.set(x-32*Math.sin(angle),y+32*Math.tan(elevation),32*Math.cos(angle));
     camera.lookAt(x,y,0);
     camera.updateProjectionMatrix();

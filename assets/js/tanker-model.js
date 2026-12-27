@@ -1,4 +1,4 @@
-import { shipBuilder } from './ship-builder.js';
+import { shipBuilder } from './ship-builder.js?v=world1';
 import * as T from '../vendor/three/three.module.min.js';
 
 // Product tanker. X increases towards the stern, Y=0 is the waterline.

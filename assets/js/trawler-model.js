@@ -1,7 +1,7 @@
 // CrewPoint stern trawler. X runs from bow to stern. Y = 0 is the waterline.
 // Bake fixed details into vertex-coloured buffers, rather than drawing each
 // individual rail post, window and cable as a separate object every frame.
-import { shipBuilder } from './ship-builder.js';
+import { shipBuilder } from './ship-builder.js?v=world1';
 import { rigCrabber } from './crab-deck.js';
 import * as T from '../vendor/three/three.module.min.js';
 

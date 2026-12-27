@@ -28,8 +28,8 @@ window.shipPlayback = (() => {
       gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   }
 
-  const names={fish:'Рыболовный траулер',crab:'Краболовное судно',tanker:'Танкер'};
-  const prefixes={fish:'trawler',crab:'crabber',tanker:'tanker'};
+  const names={fish:'Рыболовный траулер',crab:'Краболовное судно',tanker:'Танкер',world:'Контейнеровоз'};
+  const prefixes={fish:'trawler',crab:'crabber',tanker:'tanker',world:'container'};
   // Use the same ship-space points on the tour and in the owner's brief.
   const tankerStations=[
     {key:'deck',anchor:[-2.62,1.6,.75],pin:[.33,.12]},
@@ -48,6 +48,30 @@ window.shipPlayback = (() => {
     cabins:[[0.3259,0.6533],[0.7473,0.3743],[0.7784,0.7513],[0.477,0.6297],[0.7727,0.5763],[0.1158,0.6253]],
     cadet:[[0.4089,0.6559],[0.7879,0.3235],[0.8137,0.6782],[0.5509,0.613],[0.8033,0.5089],[0.2194,0.6615]]
   };
+  const worldStations=[
+    {key:'deck',anchor:[-2.594,1.97,1.02],pin:[.322,.132]},
+    {key:'bridge',anchor:[3.29,4.212,1.38],pin:[.845,.094]},
+    {key:'engine',anchor:[3.87,.782,1.27],pin:[.813,.963]},
+    {key:'reefer',anchor:[.215,2.12,1.06],pin:[.537,.967]},
+    {key:'cabins',anchor:[3.362,2.825,.821],pin:[.958,.334]},
+    {key:'cadet',anchor:[-6.103,1.93,.538],pin:[.086,.206]}
+  ];
+  const worldPoints={
+    deck:[[0.3831,0.6503],[0.7402,0.2953],[0.7713,0.7315],[0.5499,0.5972],[0.7286,0.4605],[0.1626,0.6864]],
+    bridge:[[0.3651,0.658],[0.7138,0.3142],[0.7432,0.769],[0.5271,0.6158],[0.6989,0.4924],[0.148,0.6851]],
+    engine:[[0.334,0.6083],[0.697,0.3265],[0.732,0.7538],[0.5066,0.5876],[0.6985,0.4945],[0.1161,0.6116]],
+    reefer:[[0.3508,0.6329],[0.7197,0.3264],[0.7541,0.7534],[0.5252,0.5994],[0.7166,0.4869],[0.1272,0.6452]],
+    cabins:[[0.3414,0.6205],[0.7076,0.3337],[0.7427,0.7613],[0.5153,0.5969],[0.7081,0.4984],[0.121,0.6242]],
+    cadet:[[0.4246,0.6583],[0.7374,0.2968],[0.7636,0.6886],[0.5697,0.5907],[0.7231,0.4433],[0.2294,0.7128]]
+  };
+  // The public link describes a vessel. The existing brief and quote use
+  // "world" for the wider international fleet, regardless of vessel type.
+  const vessel=new URLSearchParams(location.search).get('vessel');
+  const requested=vessel==='container'?'world':vessel;
+  const layouts={
+    tanker:{stations:tankerStations,points:tankerPoints},
+    world:{stations:worldStations,points:worldPoints}
+  };
   function picture(image,fleet,station,night,animate) {
     const ship=prefixes[fleet];
     const src='assets/images/'+ship+'-'+station+(night?'-night':'')+'.webp';
@@ -64,5 +88,5 @@ window.shipPlayback = (() => {
         {duration:switching?400:240,easing:'ease-out'});
     }).catch(()=>{});
   }
-  return {observe,software,picture,names,tankerStations,tankerPoints};
+  return {observe,software,picture,names,layouts,requested};
 })();
