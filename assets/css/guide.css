@@ -1,0 +1,463 @@
+/* Seafarer's guide. All routes have real fragment links from the home page. */
+.details .guide, .details .guide-work, .details .guide-prices,
+.details .guide-questions, .details .guide-bonus {
+  --pale:#c0cfde;
+  --line:1px solid #b5cce527;
+  font-size:clamp(16px,1.2vw,18px);
+  line-height:1.6;
+  color:var(--pale);
+}
+.details [hidden]:is([data-chapter],[data-work],.guide-ports,.guide-photos figure,
+    .guide-find,.guide-answers details,#guideShare) {display:none}
+.guide a,.guide-work a,.guide-prices a,.guide-questions a,.guide-bonus a {text-decoration:none}
+.guide button,.guide-work button,.guide-bonus button {cursor:pointer}
+.guide a:focus-visible,.guide-port button:focus-visible,.guide-columns summary:focus-visible,
+.guide-bonus summary:focus-visible {outline:2px solid #ffdc94;outline-offset:3px}
+.details .header .nav {gap:clamp(14px,1.6vw,27px)}
+/* Avoid an initial stack of all four chapters before the deferred script starts. */
+@media (scripting:enabled) {
+  .guide-views:not([data-ready]) .guide-view:not(:first-child) {display:none}
+}
+.guide-horizon {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:calc(var(--bar) + clamp(58px,6.6vw,112px)) 0 0;
+  background:#061321;
+}
+.guide-horizon::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:
+    linear-gradient(90deg,#05111ff7 0%,#041424d9 26%,#05132338 63%,#0513230d),
+    linear-gradient(180deg,#06132185,transparent 34%,#0613211c 57%,#061321 87%),
+    url(../images/trawler-sea.webp) 74% center /cover;
+}
+#guide-title {display:flex;margin:0 0 16px}
+.guide-view {
+  scroll-margin-top:calc(var(--bar) + 10vw + 48px);
+  display:grid;
+  position:relative;
+  grid-template-columns:45% minmax(0,1fr);
+  grid-template-areas:"head model" "facts model" "actions model";
+  align-items:center;
+  gap:clamp(22px,2.1vw,36px) 0;
+}
+.guide-view h2 {
+  grid-area:head;
+  color:var(--text-primary);
+  font:750 clamp(45px,5.25vw,80px)/1.07 var(--font-display);
+  letter-spacing:-.048em;
+  margin:0;
+}
+.guide-view h2 span {display:block;width:fit-content}
+.guide-model {
+  grid-area:model;
+  grid-template-columns:minmax(0,1fr);
+  min-width:0;
+  position:relative;
+  isolation:isolate;
+  align-self:center;
+  touch-action:pan-y pinch-zoom;
+  display:grid;
+  place-items:center;
+  margin:-34px -4% -24px -1%;
+}
+.guide-ship {
+  width:100%;
+  height:auto;
+  display:block;
+  user-select:none;
+  -webkit-user-drag:none;
+  pointer-events:none;
+  mask-image:linear-gradient(to right,transparent,#000 7%,#000 89%,transparent);
+}
+.guide-dial {
+  position:absolute;
+  width:100%;
+  height:auto;
+  top:-17%;
+  left:0;
+  color:#ffe2a8;
+  opacity:.65;
+  z-index:-1;
+  pointer-events:none;
+  mask-image:linear-gradient(black 15%,transparent 72%);
+}
+.guide-bearing {transform:rotate(var(--bearing,0deg))}
+.guide-tour {
+  display:inline-flex;
+  align-items:center;
+  z-index:1;
+  padding:9px 16px;
+  min-height:44px;
+  color:#f4f8fc;
+  font-weight:520;
+  background:#041422cc;
+  border:1px solid #ccdbec5e;
+  border-radius:40px;
+  gap:10px;
+  font-size:14px;
+}
+.guide-tour .symbol {width:18px;height:18px;color:var(--gold-light)}
+.guide-tour .symbol:last-child {width:15px;transform:rotate(-45deg)}
+.guide-tour:hover {border-color:var(--gold)}
+.guide-facts {grid-area:facts;display:flex;align-items:flex-start;line-height:1.35}
+.guide-facts div+div {border-left:var(--line);margin-left:clamp(16px,2vw,34px);padding-left:clamp(16px,2vw,34px)}
+.guide-facts dt {font-size:clamp(14px,1.04vw,16px);color:#bfcedf}
+.guide-facts dd {font:640 clamp(17px,1.53vw,23px)/1.25 var(--font-display);letter-spacing:-.025em;color:#fff;margin-top:6px}
+.guide-actions {grid-area:actions;display:flex;align-items:center;gap:clamp(18px,2.1vw,32px);flex-wrap:wrap}
+.guide-actions .btn,.guide-port .btn,.guide-links .btn {
+  min-height:54px;padding:14px 24px;line-height:1.3;font-size:15px;
+}
+.guide-actions .btn .symbol {transform:rotate(90deg);width:18px}
+.guide-actions .text-link {color:#eef5ff}
+.guide-actions .text-link .symbol {color:var(--gold-light)}
+.guide-picks {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  border-block:var(--line);
+  margin:clamp(64px,6.4vw,108px) 0 17px;
+  background:linear-gradient(#0b2031be,#091a2b78);
+}
+.guide-picks a {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:clamp(9px,1vw,16px);
+  padding:26px clamp(13px,1.55vw,28px);
+  font-size:clamp(15px,1.2vw,19px);
+  line-height:1.24;
+  letter-spacing:-.015em;
+  color:#d5e0ed;
+  font-weight:550;
+}
+.guide-picks a+a {border-left:var(--line)}
+.guide-picks small {font:400 12px var(--font-mono);color:#a6b8cf;margin-left:auto}
+.guide-picks .symbol {width:26px;height:26px;flex:none;color:#b1c6db}
+.guide-picks a::before {
+  content:"";height:2px;background:var(--brass);position:absolute;inset:-1px 0 auto;transform:scaleX(0);
+}
+.guide-picks a[aria-current] {background:linear-gradient(#dca75225,transparent);color:var(--gold-light)}
+.guide-picks a[aria-current] :is(.symbol,small) {color:inherit}
+.guide-picks a[aria-current]::before {transform:scaleX(1)}
+.guide-picks a:hover {color:#ffe0a6}
+.guide-caveat {font-size:14px;line-height:1.55;color:#a6bbce}
+.guide-work {background:linear-gradient(#061321,#0a1e32)}
+.guide-work-grid, .guide-columns {display:grid;align-items:start;gap:clamp(44px,7vw,120px)}
+.guide-work-grid {grid-template-columns:1.14fr minmax(0,1fr);scroll-margin-top:100px}
+.guide-work-grid > *, .guide-columns > * {min-width:0}
+.guide-description > p,.guide-aside > p {max-width:54ch}
+.guide-description ol,.guide-rate ol {list-style:none;padding:0}
+.guide-description ol {margin:30px 0 24px;counter-reset:work;border-bottom:var(--line)}
+.guide-description li {
+  border-top:var(--line);padding:19px 0 20px 46px;position:relative;
+  font-size:clamp(15px,1.1vw,17px);
+}
+.guide-description li::before {
+  content:counter(work,decimal-leading-zero);
+  counter-increment:work;
+  position:absolute;left:0;top:23px;
+  font:450 14px/1.5 var(--font-mono);color:var(--gold);
+}
+.guide-description h3,.guide-deadline h3 {
+  color:var(--text-primary);margin-bottom:6px;
+  font:650 clamp(19px,1.48vw,23px)/1.35 var(--font-display);
+  letter-spacing:-.025em;
+}
+.guide-photos {border-radius:24px;overflow:hidden;background:#14283a}
+.guide-photos figure {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  isolation:isolate;
+  min-height:clamp(290px,26vw,412px);
+  padding:clamp(22px,2.4vw,36px);
+}
+.guide-photos figure::before,.guide-photos img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+}
+.guide-photos figure::before {
+  content:"";z-index:-1;background:linear-gradient(180deg,#0514260a 14%,#05142654 42%,#041324fa 100%);
+}
+.guide-photos figcaption {color:#d9e7f7;font-size:15px;line-height:1.4}
+.guide-photos figcaption span {color:var(--gold-light);display:flex;gap:7px;align-items:center;font-size:14px}
+.guide-photos .symbol {width:18px}
+.guide-photos strong {
+  display:block;font:690 clamp(23px,2.4vw,38px)/1.15 var(--font-display);color:white;
+  margin:9px 0;letter-spacing:-.035em;overflow-wrap:anywhere;
+}
+.guide-ports {display:flex;gap:14px;align-items:center;justify-content:center;margin-top:14px;font-size:14px}
+.guide-ports button {
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  color:var(--gold-light);border:var(--line);background:#10263b;
+}
+.guide-ports button:hover {border-color:var(--gold)}
+.guide-ports button:first-child svg {transform:rotate(180deg)}
+.guide-port>p {font-size:clamp(15px,1.12vw,17px);margin:22px 0}
+
+/* Itemised costs and searchable questions. Native disclosures also work offline. */
+.guide-columns {grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr)}
+.guide-prices {background:linear-gradient(123deg,#102941,#0a1a2c);border-block:var(--line)}
+.guide-deadline {display:flex;align-items:flex-start;gap:17px;margin-top:30px;padding:24px 0 0;border-top:var(--line)}
+.guide-deadline .symbol {flex:none;color:var(--gold);width:25px;height:25px;margin-top:3px}
+.guide-deadline p {font-size:16px}
+.guide-rates,.guide-answers {border-top:var(--line)}
+.guide-rate {scroll-margin-top:14px}
+.guide-columns summary, .guide-invite summary {
+  list-style:none;cursor:pointer;display:flex;align-items:center;
+  gap:14px;color:var(--text-primary);line-height:1.38;
+}
+.guide-columns summary::-webkit-details-marker,.guide-invite summary::-webkit-details-marker {display:none}
+.guide-columns summary {
+  justify-content:space-between;font-size:clamp(17px,1.32vw,21px);
+  font-weight:530;letter-spacing:-.014em;padding:22px 0;
+}
+.guide-columns details {border-bottom:var(--line)}
+.guide-columns details[open] summary,.guide-columns summary:hover {color:var(--gold-light)}
+.guide-rate summary b {margin-left:auto;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide-rate .symbol,.guide-invite summary .symbol {flex:none;width:18px;height:18px}
+.guide-rate summary .symbol,.guide-invite summary .symbol {transform:rotate(90deg)}
+.guide-rate[open] summary .symbol,.guide-invite details[open] .symbol {transform:rotate(-90deg)}
+.guide-rate-body,.guide-answers details p {font-size:clamp(15px,1.2vw,17px);padding:0 6% 25px 0}
+.guide-rate-body ol {margin:16px 0 0;counter-reset:fees;display:grid;gap:10px}
+.guide-rate-body li {display:flex;gap:13px;align-items:baseline;line-height:1.45}
+.guide-rate-body li::before {
+  content:counter(fees,decimal-leading-zero);
+  counter-increment:fees;
+  font:500 12px var(--font-mono);color:var(--gold);
+}
+.guide-rate-body strong {margin-left:auto;color:var(--text-primary);font-weight:550}
+.guide-rate-body a {margin-top:20px}
+.guide-questions {background:#081726}
+.guide-find {
+  display:flex;
+  align-items:center;
+  max-width:410px;
+  padding:0 17px;
+  margin:24px 0 16px;
+  gap:12px;
+  border-radius:14px;
+  border:1px solid #c5d6e444;
+  background:#10253a;
+}
+.guide-find:focus-within {border-color:var(--gold)}
+.guide-find .symbol {flex:none;width:19px;color:var(--gold-light)}
+.guide-find input {font:400 16px/1.45 var(--font-sans);color:white;min-width:0;width:100%;padding:16px 0;background:none;outline:0;border:0}
+.guide-find input::placeholder {color:#b4c6d9}
+.guide-answers i {position:relative;display:grid;place-items:center;flex:none;width:22px;height:22px}
+.guide-answers i::before,.guide-answers i::after {content:"";position:absolute;background:var(--gold-light);width:16px;height:2px}
+.guide-answers i::after {transform:rotate(90deg)}
+.guide-answers [open] i::after {transform:rotate(0)}
+.guide-results:not(:empty) {padding:20px 0 6px;font-size:15px;color:var(--gold-light)}
+
+/* Perforated referral ticket */
+.guide-bonus {background:#081726;padding:4px 0 clamp(58px,6.6vw,104px)}
+.guide-ticket {
+  background:linear-gradient(115deg,#183651,#102337 68%,#142e47);
+  border-radius:26px;
+  display:grid;
+  grid-template-columns:37% minmax(0,1fr);
+  border:var(--line);
+}
+.guide-stub,.guide-invite {padding:clamp(32px,3.8vw,60px)}
+.guide-stub {
+  background:linear-gradient(125deg,#20354ad6,#172b3eb8),url(../images/rose.svg) center /90% auto no-repeat;
+  position:relative;
+  border-right:1px dashed #e6cc9173;
+  border-radius:26px 0 0 26px;
+  display:grid;
+  align-content:center;
+  justify-items:center;
+  color:#e7edf5;
+}
+.guide-stub::before,.guide-stub::after {
+  content:"";position:absolute;right:-14px;top:-15px;width:28px;height:28px;border-radius:50%;background:#081726;
+}
+.guide-stub::after {top:auto;bottom:-15px}
+.guide-stub .symbol {height:35px;width:35px;color:var(--gold-light)}
+.guide-stub strong {color:#ffdc98;letter-spacing:-.045em;font:720 clamp(40px,4.2vw,66px)/1.2 var(--font-display);margin:14px 0 5px}
+.guide-invite h2 {font:690 clamp(26px,2.55vw,42px)/1.2 var(--font-display);letter-spacing:-.03em;color:#fff;margin-bottom:12px}
+.guide-invite p {font-size:clamp(15px,1.15vw,17px);max-width:60ch}
+.guide-links {display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;margin:24px 0 16px}
+.guide-invite summary {font-size:15px;color:var(--pale);gap:8px;min-height:44px;width:fit-content}
+.guide-invite details p {margin-top:6px}
+#guideFeedback:not(:empty) {color:var(--gold-light);margin:12px 0;overflow-wrap:anywhere}
+
+/* Consultation */
+.details #form {
+  background:linear-gradient(110deg,#081726 9%,#081726d9 42%,#08172666 93%),
+    linear-gradient(0deg,#081726,transparent 45%,#081726),
+    url(../images/port-murmansk.webp) center /cover;
+}
+.details #form .container {grid-template-columns:minmax(0,1fr) minmax(420px,46%);gap:6%}
+.details #form :is(.cta-form,#formSuccess) {
+  min-width:0;
+  background:linear-gradient(125deg,#183047f5,#0a1c30fa);
+  backdrop-filter:none;
+  text-align:left;
+}
+.details #form .form-intro a {margin-top:24px;color:var(--gold-light);font-size:clamp(19px,1.7vw,25px)}
+.details #form .form-intro p {line-height:1.6;color:#ccdaea}
+.details #form label {font-size:14px;display:block;font-weight:520;color:#e4edf7;margin-bottom:7px;line-height:1.35}
+.details #form label span {font-weight:400;color:#aec1d1;font-size:13px;margin-left:5px}
+.details #form .form-group {min-width:0;margin:0 0 17px}
+.details #form .form-note {text-align:center}
+.details #formSuccess .s-icon {background:#d7ad5f26;color:var(--gold-light);margin:0 0 18px}
+.details #formSuccess h3 {font:650 28px/1.25 var(--font-display)}
+.details #formSuccess p {line-height:1.6;font-size:16px;margin-bottom:12px}
+.details #formSuccess .text-link {display:flex;padding-block:12px;border-bottom:1px solid #cce3fd20;justify-content:space-between}
+.details #formSuccess .text-link svg {flex:none}
+.details .footer {border-top:1px solid #c2d4eb21}
+
+@media (min-width:1081px) and (max-width:1220px) {
+  .details .header .nav {gap:14px}
+  .details .header .nav a:not(.btn) {font-size:13px}
+  .details .header .nav .btn {padding:12px 16px}
+}
+@media (max-width:1160px) {
+  .guide-actions .btn {padding-inline:19px;font-size:14px;min-height:50px}
+  .guide-actions .text-link {font-size:14px;gap:8px}
+  .guide-picks small {display:none}
+  .guide-picks a {justify-content:center;padding-inline:8px}
+  .guide-picks .symbol {width:23px}
+  .guide-work-grid,.guide-columns {gap:4.2vw}
+  .guide-rate-body {padding-right:0}
+}
+@media (max-width:960px) {
+  .guide-questions .guide-columns,.guide-prices .guide-columns,.guide-work-grid,
+  .details #form .container {grid-template-columns:minmax(0,1fr);gap:30px}
+  .guide-work .container,.guide-columns,.details #form .container {max-width:680px}
+  .guide-aside > p,.guide-description > p,.guide-find {max-width:none}
+  .guide-facts div+div {margin-left:12px;padding-left:12px}
+  .guide-facts dd {font-size:16px}
+  .guide-view h2 {font-size:5.4vw}
+  .guide-actions {gap:10px 18px}
+  .guide-actions .btn {padding-inline:16px;gap:6px}
+  .guide-actions .symbol {display:none}
+  .guide-port .btn {width:100%}
+  .guide-picks a {font-size:14px;gap:8px;padding:20px 10px}
+  .guide-picks .symbol {width:20px}
+  .guide-caveat {font-size:13px}
+  .guide-photos figure {min-height:320px}
+  .guide-photos strong {font-size:31px}
+  .guide-stub {padding-inline:16px;background-size:auto,130% auto}
+  .guide-stub strong {font-size:38px}
+}
+@media (max-width:760px) {
+  .guide-horizon {padding-top:calc(var(--bar) + 32px)}
+  .guide-horizon::before {display:none}
+  #guide-title {margin-bottom:13px}
+  .guide-horizon .container {max-width:540px}
+  .guide-view {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"head" "model" "facts" "actions";
+    row-gap:20px;
+    isolation:isolate;
+    scroll-margin-top:calc(var(--bar) + 88px);
+  }
+  .guide-view h2 {font-size:clamp(34px,11vw,56px);line-height:1.04;position:relative;z-index:1}
+  .guide-model {margin:-5px 0 0;isolation:auto;grid-template-columns:minmax(0,1fr)}
+  .guide-model::before {
+    content:"";position:absolute;inset:-38% calc((100% - 100vw)/2) -22%;z-index:-3;
+    background:linear-gradient(#061321 0%,#0613214d 24%,transparent 42%,#06132170 65%,#061321 96%),
+               url(../images/trawler-sea.webp) 74% center /cover;
+  }
+  .guide-dial {width:94%;left:3%;top:-10%}
+  .guide-ship {width:103%;max-width:none}
+  .guide-tour {font-size:13px;padding:7px 14px;gap:7px;margin-top:3px}
+  .guide-facts {display:grid;grid-template-columns:1fr 1.05fr}
+  .guide-facts div+div {margin-left:0;padding-left:5vw}
+  .guide-facts dt {font-size:13px}
+  .guide-facts dd {font-size:clamp(15px,4.2vw,20px);margin-top:5px}
+  .guide-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .guide-actions .btn,.guide-actions .text-link {
+    white-space:normal;
+    text-align:center;
+    padding:11px 6px;
+    justify-content:center;
+    min-height:50px;
+    font-size:clamp(13px,3.54vw,16px);
+    line-height:1.25;
+  }
+  .guide-actions .text-link {border-radius:40px;border:1px solid #879db263;background:#10273b80}
+  .guide-picks {
+    grid-template-columns:1fr 1fr;
+    column-gap:10px;margin:22px 0 14px;
+    background:none;
+    border-bottom:0;
+  }
+  .guide-picks a {justify-content:flex-start;padding:15px 4px;line-height:1.24;border-bottom:var(--line)}
+  .guide-picks a+a {border-left:0}
+  .guide-picks a[aria-current] {background:linear-gradient(0deg,#dca7521e,transparent)}
+  .guide-picks a::before {top:auto;bottom:-1px}
+  .guide-caveat {font-size:12px}
+  .guide-description li {padding:16px 0 17px 33px}
+  .guide-description li::before {top:19px;font-size:13px}
+  .guide-description ol {margin:22px 0 16px}
+  .guide-description h3,.guide-deadline h3 {font-size:18px}
+  .guide-photos {border-radius:18px}
+  .guide-photos figure {min-height:clamp(220px,64vw,300px);padding:19px}
+  .guide-photos strong {font-size:clamp(20px,5.5vw,29px)}
+  .guide-photos figcaption span {font-size:13px}
+  .guide-deadline {margin-top:20px;padding-top:20px;gap:12px}
+  .guide-deadline p {font-size:15px}
+  .guide-columns summary {padding-block:19px;font-size:16px;gap:10px}
+  .guide-rate summary {display:grid;grid-template-columns:1fr auto auto}
+  .guide-rate summary b {font-size:15px}
+  .guide-rate-body li {gap:8px;font-size:14px}
+  .guide-rate-body li::before {display:none}
+  .guide-answers details p {padding-right:0}
+  .guide-questions .guide-columns {gap:20px}
+  .guide-find {margin:14px 0}
+  .guide-ticket {grid-template-columns:minmax(0,1fr);border-radius:20px}
+  .guide-stub {
+    border:0;border-bottom:1px dashed #e6cc9173;border-radius:20px 20px 0 0;
+    padding:27px 24px;justify-items:start;background-size:auto,182px auto;background-position:center,105% center;
+  }
+  .guide-stub::before,.guide-stub::after {right:-15px;top:auto;bottom:-14px}
+  .guide-stub::before {right:auto;left:-15px}
+  .guide-stub .symbol {display:none}
+  .guide-stub strong {font-size:43px;margin:0}
+  .guide-invite {padding:24px}
+  .guide-links {gap:10px 18px}
+  .guide-links .btn {min-height:48px}
+  .guide-links a {min-height:44px}
+  .details #form :is(.cta-form,#formSuccess) {padding:22px 18px;border-radius:18px}
+  .details #form .form-intro a {margin-top:14px}
+}
+@media (max-width:410px) {
+  .guide-picks a {font-size:13px;gap:6px;padding-inline:1px}
+  .guide-picks .symbol {width:18px}
+  .guide-facts div+div {padding-left:12px}
+  .guide-rate summary {grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:4px 8px}
+  .guide-rate summary b {margin-left:0;color:var(--gold-light)}
+  .guide-rate summary .symbol {grid-area:1/2/3/3}
+  .guide-invite {padding:20px}
+}
+@media (max-width:360px) {
+  .guide-picks .symbol {display:none}
+  .guide-picks a {font-size:12px;padding-inline:2px}
+  .guide-actions .btn,.guide-actions .text-link {font-size:12px}
+  .guide-facts dd {font-size:14px}
+  .guide-find input::placeholder {font-size:14px}
+  .guide-port .btn,.details #form #formSubmitBtn {white-space:normal;padding-inline:12px;gap:8px;font-size:14px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guide-picks a::before,.guide-columns summary svg,.guide-answers i::after,
+  .guide-invite summary .symbol {transition:transform .34s var(--edge)}
+  .guide-picks a,.guide-columns summary {transition:color .25s}
+  .guide-ship {animation:guide-arrive .96s var(--edge) both}
+  .guide-view h2,.guide-facts,.guide-actions {animation:guide-up .62s var(--edge) both}
+  .guide-facts {animation-delay:.06s}
+  .guide-actions {animation-delay:.11s}
+  .guide-bearing {animation:guide-turn 1.1s var(--edge) both}
+  .guide-photos figure,.guide-rate[open] .guide-rate-body,
+  .guide-answers details[open] p,.guide-invite details[open] p {animation:guide-up .4s var(--edge) both}
+  @keyframes guide-arrive {from{opacity:0;transform:translate(13%,-5%) scale(.91)}to{opacity:1;transform:none}}
+  @keyframes guide-up {from{opacity:.12;transform:translateY(15px)}to{opacity:1;transform:none}}
+  @keyframes guide-turn {from{transform:rotate(-52deg)}to{transform:rotate(var(--bearing,0deg))}}
+}
