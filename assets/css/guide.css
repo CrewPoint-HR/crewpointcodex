@@ -455,8 +455,7 @@
   .guide-facts {animation-delay:.06s}
   .guide-actions {animation-delay:.11s}
   .guide-bearing {animation:guide-turn 1.1s var(--edge) both}
-  .guide-photos figure,.guide-rate[open] .guide-rate-body,
-  .guide-answers details[open] p,.guide-invite details[open] p {animation:guide-up .4s var(--edge) both}
+  .guide-photos figure {animation:guide-up .4s var(--edge) both}
   @keyframes guide-arrive {from{opacity:0;transform:translate(13%,-5%) scale(.91)}to{opacity:1;transform:none}}
   @keyframes guide-up {from{opacity:.12;transform:translateY(15px)}to{opacity:1;transform:none}}
   @keyframes guide-turn {from{transform:rotate(-52deg)}to{transform:rotate(var(--bearing,0deg))}}

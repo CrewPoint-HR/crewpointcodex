@@ -97,6 +97,39 @@
     });
   }
 
+  // Keep the selected heading clear of the header as a previous row shrinks.
+  // Stop following at the first user gesture, including a new tap.
+  for (const summary of all('.guide-columns summary, .guide-invite summary')) {
+    summary.addEventListener('click', () => {
+      const row = summary.parentElement;
+      if (row.open) return;
+      requestAnimationFrame(() => {
+        if (!row.open) return;
+        const top = one('header').getBoundingClientRect().bottom + 12;
+        const bottom = innerHeight - (one('.sticky-bar.visible')?.offsetHeight || 0) - 16;
+        function keepVisible() {
+          const rect = row.getBoundingClientRect();
+          const target = Math.max(top, Math.min(rect.top, bottom - rect.height));
+          if (Math.abs(rect.top - target) >= 1) window.scrollBy({top:rect.top - target,behavior:'instant'});
+        }
+        keepVisible();
+        const motion = row.getAnimations?.({subtree:true}) || [];
+        if (!motion.length) return;
+        const observer = new ResizeObserver(keepVisible);
+        observer.observe(row);
+        const controller = new AbortController();
+        const stop = () => {
+          observer.disconnect();
+          controller.abort();
+        };
+        for (const event of ['pointerdown','wheel','touchmove','keydown']) {
+          window.addEventListener(event,stop,{signal:controller.signal,passive:true});
+        }
+        Promise.allSettled(motion.map(effect => effect.finished)).then(stop);
+      });
+    });
+  }
+
   const search = one('#guideSearch');
   const answers = all('.guide-answers details');
   const normalize = value => value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();

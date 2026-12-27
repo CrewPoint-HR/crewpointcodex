@@ -69,6 +69,7 @@
       const below = lower - rect.bottom - 8;
       const above = rect.top - upper - 8;
       const up = below < Math.min(menu.scrollHeight+2, 360) && above > below;
+      menu.classList.toggle('opens-up',up);
       const available = Math.max(80, Math.min(360, up?above:below));
       // Leave space for the inset border and stop before a partially visible row.
       const fit = [...menu.children].filter(row=>row.offsetTop+row.offsetHeight+8<=available);

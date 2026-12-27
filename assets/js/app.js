@@ -281,14 +281,33 @@ if (estimate) {
 
 var FORM_PROXY_URL='https://crewpoint-form.pubgdix.workers.dev';
 
+function showFormSuccess(){
+    const form=$('#ctaForm'), panel=$('#formSuccess');
+    const before=form.getBoundingClientRect();
+    form.style.display='none';
+    panel.classList.add('show');
+    // Keep a late response from taking the reader back to a form they left.
+    if(before.bottom<=0 || before.top>=innerHeight)return;
+    const rect=panel.getBoundingClientRect();
+    const top=header.getBoundingClientRect().bottom+14;
+    if(rect.top<top || rect.bottom>innerHeight){
+        panel.scrollIntoView({block:rect.top<top || rect.height>innerHeight-top?'start':'nearest'});
+    }
+}
+
 function showFormError(){
     var form=$('#ctaForm');if(!form)return;
     var existing=$('#formError');if(existing){existing.style.display='block';return;}
     var errorEl=document.createElement('div');
     errorEl.id='formError';
+    errorEl.setAttribute('role','alert');
     errorEl.style.cssText='margin-top:16px;padding:20px 24px;background:rgba(229,83,75,0.06);border:1px solid rgba(229,83,75,0.2);border-radius:12px;text-align:center';
     errorEl.innerHTML='<p style="font-size:.9rem;color:var(--red);font-weight:600;margin-bottom:12px">⚠ Не удалось отправить заявку — проблемы с сетью</p><p style="font-size:.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:16px">Напишите нам напрямую — ответим за 5 минут:</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a href="https://wa.me/79930728324" target="_blank" rel="noopener noreferrer" style="padding:12px 20px;background:#25D366;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">📱 WhatsApp</a><a href="https://t.me/CrewPoint_HR" target="_blank" rel="noopener noreferrer" style="padding:12px 20px;background:#2AABEE;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">✈ Telegram</a><a href="tel:+79930728324" style="padding:12px 20px;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">📞 +7 (993) 072-83-24</a></div>';
     form.appendChild(errorEl);
+    const rect=form.getBoundingClientRect();
+    if(rect.bottom>innerHeight && rect.top<innerHeight && formSubmitBtn.getBoundingClientRect().top<innerHeight){
+        errorEl.scrollIntoView({block:'nearest'});
+    }
 }
 
 var formSubmitBtn=$('#formSubmitBtn');
@@ -303,8 +322,7 @@ if(formSubmitBtn){
         var honeypot=$('#formWebsite');
         if(honeypot&&honeypot.value.trim()!==''){
             formSubmitBtn.disabled=true;
-            $('#ctaForm').style.display='none';
-            $('#formSuccess').classList.add('show');
+            showFormSuccess();
             return;
         }
 
@@ -360,8 +378,7 @@ if(formSubmitBtn){
             if(response.ok){
                 // Сохраняем время успешной отправки
                 try{sessionStorage.setItem(FORM_RATE_LIMIT_KEY,Date.now().toString());}catch(e){}
-                $('#ctaForm').style.display='none';
-                $('#formSuccess').classList.add('show');
+                showFormSuccess();
             }else throw new Error('Server error '+response.status);
         })
         .catch(function(error){

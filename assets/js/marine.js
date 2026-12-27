@@ -74,6 +74,44 @@
   document.addEventListener('keydown', e => {
     if (e.key==='Escape' && qs('.mobile-menu.active')) qs('#burgerBtn').click();
   });
+  // Older mobile engines cannot transition ::details-content. Only intercept
+  // explicit clicks there, so find-in-page and scripted selections still work.
+  if (Element.prototype.animate && !CSS.supports('selector(details::details-content) and (transition-behavior:allow-discrete)')) {
+    const running = new WeakMap();
+    function slide(row, open, group) {
+      const start = row.getBoundingClientRect().height;
+      running.get(row)?.animation.cancel();
+      // Temporarily release the closing sibling so the browser leaves its body visible.
+      if (group && !open) row.removeAttribute('name');
+      if (group && open) row.setAttribute('name',group);
+      row.open = true;
+      const end = open ? row.offsetHeight : row.firstElementChild.offsetHeight + row.offsetHeight - row.clientHeight;
+      const animation = row.animate({height:[start+'px',end+'px'],overflow:['hidden','hidden']},
+        {duration:360,easing:'cubic-bezier(.27,.58,.23,1)',fill:'both'});
+      running.set(row,{animation,open,group});
+      animation.onfinish = () => {
+        if (running.get(row)?.animation !== animation) return;
+        running.delete(row);
+        if (!open) row.open = false;
+        if (group && !open) row.setAttribute('name',group);
+        animation.cancel();
+      };
+    }
+    document.addEventListener('click',event => {
+      const row = event.target.closest('main details > summary')?.parentElement;
+      if (!row || event.defaultPrevented || reduced.matches || paused) return;
+      event.preventDefault();
+      const last = running.get(row);
+      const group = last?.group || row.getAttribute('name');
+      const open = !(last?.open ?? row.open);
+      if (open && group) {
+        for (const peer of all('main details[open][name]')) {
+          if (peer !== row && peer.getAttribute('name') === group) slide(peer,false,group);
+        }
+      }
+      slide(row,open,group);
+    });
+  }
   // Career choices work independently of GSAP and the 3D renderer.
   const routes = all('#career .routes button');
   function chooseRoute(button) {
