@@ -371,7 +371,15 @@ function showFormError(){
     errorEl.id='formError';
     errorEl.setAttribute('role','alert');
     errorEl.style.cssText='margin-top:16px;padding:20px 24px;background:rgba(229,83,75,0.06);border:1px solid rgba(229,83,75,0.2);border-radius:12px;text-align:center';
-    errorEl.innerHTML='<p style="font-size:.9rem;color:var(--red);font-weight:600;margin-bottom:12px">⚠ Не удалось отправить заявку — проблемы с сетью</p><p style="font-size:.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:16px">Напишите нам напрямую — ответим за 5 минут:</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a href="https://wa.me/79930728324" target="_blank" rel="noopener noreferrer" style="padding:12px 20px;background:#25D366;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">📱 WhatsApp</a><a href="https://t.me/CrewPoint_HR" target="_blank" rel="noopener noreferrer" style="padding:12px 20px;background:#2AABEE;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">✈ Telegram</a><a href="tel:+79930728324" style="padding:12px 20px;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">📞 +7 (993) 072-83-24</a></div>';
+    errorEl.innerHTML='<p style="font-size:.9rem;color:var(--red);font-weight:600;margin-bottom:12px">Не удалось отправить заявку</p><p style="font-size:.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:16px">Попробуйте ещё раз или свяжитесь с Ильёй напрямую.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a data-channel="wa" target="_blank" rel="noopener noreferrer" style="padding:12px 20px;background:#25D366;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">📱 WhatsApp</a><a data-channel="tg" target="_blank" rel="noopener noreferrer" style="padding:12px 20px;background:#2AABEE;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">✈ Telegram</a><a data-channel="phone" style="padding:12px 20px;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;font-weight:600;font-size:.85rem;text-decoration:none">Позвонить</a></div>';
+    // Reuse the active contact links even if the config script is unavailable.
+    for(const [channel, prefix] of Object.entries({wa:'https://wa.me/',tg:'https://t.me/',phone:'tel:'})){
+        const link=errorEl.querySelector('[data-channel="'+channel+'"]');
+        const source=document.querySelector('footer a[href^="'+prefix+'"]');
+        if(!source){link.remove();continue;}
+        link.href=source.href;
+        if(channel==='phone')link.textContent=source.textContent;
+    }
     form.appendChild(errorEl);
     const rect=form.getBoundingClientRect();
     if(rect.bottom>innerHeight && rect.top<innerHeight && formSubmitBtn.getBoundingClientRect().top<innerHeight){
