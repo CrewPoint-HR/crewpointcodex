@@ -8,7 +8,8 @@ window.crewTrip = (() => {
   };
   const key = 'crewpoint:trip:' + new URL('.',location.href).pathname;
   const query = new URLSearchParams(location.search);
-  const ships = {fish:'Траулер',crab:'Краболов',tanker:'Танкер',world:'Контейнеровоз'};
+  const ships = {fish:'Траулер',transport:'Перегрузчик',crab:'Краболов',tanker:'Танкер',world:'Контейнеровоз'};
+  const specialist = {cold:'transport',pump:'tanker',reefer:'world'};
   const plans = ['docs','start','pro','upgrade','crab','start-crab','global'];
   const routes = {start:'start',comfort:'upgrade',capital:'crab',global:'global'};
   const shared = plans.includes(query.get('plan')) && query.has('salary');
@@ -40,15 +41,20 @@ window.crewTrip = (() => {
   }
   function update(changes) {
     const next = {...codes(),...changes};
-    const required = {pump:'tanker',reefer:'world'}[next.station];
+    // A watchkeeping recommendation should not follow a move off the bridge.
+    if (changes.station && changes.station!=='bridge' && ['transport','tanker'].includes(next.vessel) &&
+        ['upgrade','pro'].includes(next.plan) && !manual.has('plan') && !Object.hasOwn(changes,'plan')) {
+      next.plan='';
+    }
+    const required = specialist[next.station];
     if (!next.vessel && required && !Object.hasOwn(changes,'vessel')) next.vessel=required;
     writing=true;
     for (const [name,field] of Object.entries(fields)) {
       if (name==='station') {
         const vessel=fields.vessel.value;
         for (const option of field.options) {
-          const only = {pump:'tanker',reefer:'world'}[option.value];
-          option.disabled = option.value==='factory' ? ['tanker','world'].includes(vessel) :
+          const only = specialist[option.value];
+          option.disabled = option.value==='factory' ? ['tanker','world','transport'].includes(vessel) :
             !!(only && vessel && vessel!==only);
         }
       }
@@ -100,10 +106,11 @@ window.crewTrip = (() => {
   }
   function selectPlan(plan,route=false) {
     const {vessel,station}=codes();
+    const watchShip = vessel==='transport' ? 'transport' : 'tanker';
     const ship = plan==='global' ? 'world' : ['crab','start-crab'].includes(plan) ? 'crab' :
-      ['upgrade','pro'].includes(plan) ? 'tanker' : plan==='start' ? 'fish' : '';
+      ['upgrade','pro'].includes(plan) ? watchShip : plan==='start' ? 'fish' : '';
     if (ship && (route || ['crab','start-crab','global'].includes(plan))) {
-      const role = ship===vessel && station ? station : ship==='tanker' ? 'bridge' : '';
+      const role = ship===watchShip ? 'bridge' : ship===vessel ? station : '';
       selectShip(ship,role);
     }
     if (!manual.has('plan')) update({plan});
@@ -117,7 +124,7 @@ window.crewTrip = (() => {
     if (!shared && Object.hasOwn(routes,route)) return routes[route];
     if (plans.includes(plan)) return plan;
     return vessel==='world'?'global':vessel==='crab'?'crab':
-      vessel==='tanker'||station==='bridge'?'upgrade':'start';
+      ['tanker','transport'].includes(vessel)||station==='bridge'?'upgrade':'start';
   }
   document.addEventListener('click', event=>{
     const link=event.target.closest('a');

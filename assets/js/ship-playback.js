@@ -41,8 +41,8 @@ window.shipPlayback = (() => {
       gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   }
 
-  const names={fish:'Рыболовный траулер',crab:'Краболовное судно',tanker:'Танкер',world:'Контейнеровоз'};
-  const prefixes={fish:'trawler',crab:'crabber',tanker:'tanker',world:'container'};
+  const names={fish:'Рыболовный траулер',transport:'Перегрузчик',crab:'Краболовное судно',tanker:'Танкер',world:'Контейнеровоз'};
+  const prefixes={fish:'trawler',transport:'transport',crab:'crabber',tanker:'tanker',world:'container'};
   // Use the same ship-space points on the tour and in the owner's brief.
   const tankerStations=[
     {key:'deck',anchor:[-2.62,1.6,.75],pin:[.33,.12]},
@@ -60,6 +60,22 @@ window.shipPlayback = (() => {
     pump:[[0.3557,0.6708],[0.7768,0.3654],[0.8073,0.7214],[0.5083,0.643],[0.8002,0.5467],[0.1458,0.662]],
     cabins:[[0.3259,0.6533],[0.7473,0.3743],[0.7784,0.7513],[0.477,0.6297],[0.7727,0.5763],[0.1158,0.6253]],
     cadet:[[0.4089,0.6559],[0.7879,0.3235],[0.8137,0.6782],[0.5509,0.613],[0.8033,0.5089],[0.2194,0.6615]]
+  };
+  const transportStations=[
+    {key:'deck',anchor:[-2.18,2.22,0],pin:[.365,.143]},
+    {key:'bridge',anchor:[4.01,3.69,1.34],pin:[.91,.14]},
+    {key:'engine',anchor:[4.52,.72,1.27],pin:[.808,.96]},
+    {key:'cold',anchor:[1.73,.724,1.27],pin:[.52,.96]},
+    {key:'cabins',anchor:[4.48,2.047,.986],pin:[.96,.541]},
+    {key:'cadet',anchor:[-5.92,1.86,.43],pin:[.086,.255]}
+  ];
+  const transportPoints={
+    deck:[[0.3784,0.5671],[0.7725,0.3489],[0.8006,0.7115],[0.6375,0.7441],[0.7915,0.5381],[0.1701,0.6688]],
+    bridge:[[0.3518,0.5948],[0.7468,0.3661],[0.7735,0.7522],[0.6151,0.7769],[0.762,0.573],[0.1534,0.6829]],
+    engine:[[0.345,0.5513],[0.7352,0.3732],[0.7662,0.7461],[0.5939,0.748],[0.7621,0.5764],[0.1165,0.604]],
+    cold:[[0.3595,0.5444],[0.7526,0.3643],[0.7837,0.7387],[0.611,0.7415],[0.7791,0.5681],[0.1312,0.5986]],
+    cabins:[[0.3449,0.5584],[0.7473,0.3743],[0.7784,0.7513],[0.6039,0.7603],[0.7727,0.5763],[0.1158,0.6253]],
+    cadet:[[0.411,0.5544],[0.7879,0.3235],[0.8137,0.6782],[0.6614,0.7163],[0.8033,0.5089],[0.2194,0.6615]]
   };
   const worldStations=[
     {key:'deck',anchor:[-2.594,1.97,1.02],pin:[.322,.132]},
@@ -82,6 +98,7 @@ window.shipPlayback = (() => {
   const vessel=new URLSearchParams(location.search).get('vessel');
   const requested=vessel==='container'?'world':vessel;
   const layouts={
+    transport:{stations:transportStations,points:transportPoints},
     tanker:{stations:tankerStations,points:tankerPoints},
     world:{stations:worldStations,points:worldPoints}
   };

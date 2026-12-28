@@ -25,6 +25,17 @@
   }
   trip.onPlanChange = plan => {
     const view=chapters.find(item=>item.dataset.chapter===routeFor(plan));
+    if (view.dataset.chapter==='comfort') {
+      const transfer=trip.codes().vessel==='transport';
+      const type=transfer?'transport':'tanker';
+      const name=transfer?'Перегрузчик':'Танкер';
+      const ship=view.querySelector('.guide-ship');
+      const link=view.querySelector('.guide-tour');
+      ship.src='assets/images/'+type+'-bridge.webp';
+      ship.alt=name;
+      link.href='index.html?vessel='+type+'&station=bridge#tour';
+      link.querySelector('span').textContent=name+' в 3D';
+    }
     priceFor(plan);
     if (current === view) return;
     current = view;

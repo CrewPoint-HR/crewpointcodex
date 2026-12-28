@@ -1,6 +1,6 @@
 import * as T from '../vendor/three/three.module.min.js';
 import { buildTrawler } from './trawler-model.js?v=bridge2';
-import { buildTanker } from './tanker-model.js?v=world1';
+import { buildTanker, buildTransport } from './tanker-model.js?v=transport1';
 import { buildContainer } from './container-model.js';
 import { makeWater } from './trawler-water.js';
 
@@ -78,6 +78,13 @@ const tankerViews={
   general:[.4,.255,0,2.555,1.014]
 };
 
+const transportViews={
+  ...tankerViews,
+  deck:[.39,.245,-.10,2.56,1.024],
+  cold:[.12,.078,.09,2.55,1.01],
+  general:[.39,.187,0,2.605,1.025]
+};
+
 const worldViews={
   deck:[.449,.215,-.12,2.69,1.06],
   bridge:[.535,.117,.37,2.865,1.077],
@@ -102,7 +109,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   const models=new Map();
   function model(kind) {
     if(!models.has(kind)) {
-      const build={fish:buildTrawler,crab:buildTrawler,tanker:buildTanker,world:buildContainer}[kind];
+      const build={fish:buildTrawler,transport:buildTransport,crab:buildTrawler,tanker:buildTanker,world:buildContainer}[kind];
       models.set(kind,build(tour,kind==='crab'));
     }
     return models.get(kind);
@@ -141,13 +148,13 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     renderer.render(scene,camera);
     if(bake) localShadow.multiplyMatrices(key.shadow.matrix,vessel.matrixWorld);
   }
-  const attributes=['deck','bridge','engine','factory','pump','reefer'];
+  const attributes=['deck','bridge','engine','factory','pump','reefer','cold'];
   if(tour) attributes.push('cabins','cadet');
   const state=[...views.general,...attributes.map(()=>0)];
   // Exchange hulls in the middle of a short fade. A new selection during
   // travel replaces the pending hull without visiting any intermediate fleet.
   let wanted=fleet, travel=0, direction=1, snap=false;
-  const order=['fish','crab','tanker','world'];
+  const order=['fish','transport','crab','tanker','world'];
   function setFleet(kind,instant=false) {
     wanted=kind;
     if(instant) travel=0;
@@ -169,7 +176,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
       vessel.add(key,key.target);
       scene.add(vessel);
       renderer.shadowMap.needsUpdate=true;
-      const tanker=fleet==='tanker';
+      const tanker=fleet==='tanker'||fleet==='transport';
       water.scale.set(fleet==='world'?1.078:tanker?1.045:1,1,tanker || fleet==='world' ? .815 : 1);
       wash.scale.copy(water.scale);
     }
@@ -197,7 +204,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   let px=0, py=0;
   function pose(name,instant) {
     from=state.slice();
-    const angles=wanted==='world'?worldViews:wanted==='tanker'?tankerViews:views;
+    const angles=wanted==='transport'?transportViews:wanted==='world'?worldViews:wanted==='tanker'?tankerViews:views;
     to=[...angles[name],...attributes.map(key=>key===name?1:0)];
     progress=instant ? 1 : 0;
   }
@@ -215,7 +222,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     const angle=T.MathUtils.clamp(heading+px,-.31,.77)*(1-focus);
     const tilt=T.MathUtils.clamp(pitch+py,.055,.38)*(1-focus);
     if(fleet==='world') point.set(3.362,2.825,.821);
-    else if(fleet==='tanker') point.set(4.48,2.047,.986);
+    else if(fleet==='tanker'||fleet==='transport') point.set(4.48,2.047,.986);
     else point.set(-2.765,2.145,1.27);
     point.applyMatrix4(vessel.matrixWorld);
     point.x=T.MathUtils.lerp(x,point.x,focus);
@@ -269,7 +276,7 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     const elevation=T.MathUtils.clamp(pitch+py,.055,.38);
     // Allow headroom above the aft mast when looking down the full hull.
     camera.zoom=zoom;
-    if(fleet==='tanker') {
+    if(fleet==='tanker'||fleet==='transport') {
       camera.zoom=Math.min(zoom,3.88/(Math.cos(elevation)*Math.max(5.86-y,y+.09)+
         Math.sin(elevation)*Math.abs(Math.sin(angle))*(angle>0?5.32:4.2)));
     } else if(fleet==='world') {

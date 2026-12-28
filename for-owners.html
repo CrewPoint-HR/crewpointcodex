@@ -99,15 +99,16 @@
           <label for="vesselType">Тип флота</label>
           <select id="vesselType" aria-label="Тип флота">
             <option value="fish" data-fee="20000" data-loss="100000">Рыбопромысловый</option>
+            <option value="transport" data-fee="30000" data-loss="150000">Перегрузчик</option>
             <option value="crab" data-fee="40000" data-loss="200000">Краболовный</option>
-            <option value="tanker" data-fee="30000" data-loss="150000">Танкеры и перегрузчики</option>
+            <option value="tanker" data-fee="30000" data-loss="150000">Танкеры</option>
             <option value="world" data-fee="300" data-loss="300000" data-usd>Международный</option>
           </select>
         </div>
         <div class="o-field">
           <label for="rating">Должность</label>
           <select id="rating" aria-label="Должность">
-            <option>Матрос</option><option>Вахтенный матрос</option><option>Моторист</option><option>Матрос-обработчик</option><option disabled>Донкерман</option><option disabled>Судовой электрик</option><option>Другая должность</option>
+            <option>Матрос</option><option>Вахтенный матрос</option><option>Моторист</option><option>Матрос-обработчик</option><option disabled>Рефмеханик</option><option disabled>Донкерман</option><option disabled>Судовой электрик</option><option>Другая должность</option>
           </select>
         </div>
         <div class="brief-row">
@@ -163,6 +164,14 @@
         </div>
       </article>
       <article class="vessel">
+        <img src="assets/images/fleet-transport.webp" width="960" height="640" alt="" loading="lazy">
+        <div>
+          <h3>Перегрузчики</h3>
+          <p>Матросы, мотористы, рефмеханики</p>
+          <a class="text-link" href="#request" data-fleet="transport" aria-label="Выбрать флот — Перегрузчики">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </article>
+      <article class="vessel">
         <img src="assets/images/fleet-1.webp" width="758" height="502" alt="" loading="lazy">
         <div>
           <h3>Краболовный</h3>
@@ -173,9 +182,9 @@
       <article class="vessel">
         <img src="assets/images/fleet-2.webp" width="758" height="502" alt="" loading="lazy">
         <div>
-          <h3>Танкеры и перегрузчики</h3>
+          <h3>Танкеры</h3>
           <p>Мотористы, вахтенные матросы</p>
-          <a class="text-link" href="#request" data-fleet="tanker" aria-label="Выбрать флот — Танкеры и перегрузчики">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="text-link" href="#request" data-fleet="tanker" aria-label="Выбрать флот — Танкеры">Выбрать <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </article>
       <article class="vessel">
@@ -323,11 +332,14 @@
       <a href="#request" data-fleet="fish">
         <span><b>Рыбопромысловый</b><small>Траулеры и промысловые суда</small></span><strong>от 20 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
+      <a href="#request" data-fleet="transport">
+        <span><b>Перегрузчики</b><small>Транспортные рефрижераторы</small></span><strong>от 30 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
       <a href="#request" data-fleet="crab">
         <span><b>Краболовный</b><small>Камчатка и Дальний Восток</small></span><strong>от 40 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <a href="#request" data-fleet="tanker">
-        <span><b>Танкеры и перегрузчики</b><small>Российские порты</small></span><strong>от 30 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
+        <span><b>Танкеры</b><small>Российские порты</small></span><strong>от 30 000 ₽</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <a href="#request" data-fleet="world">
         <span><b>Международный</b><small>Суда под иностранным флагом</small></span><strong>от 300 $</strong><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg>
@@ -482,8 +494,8 @@
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/app.js?v=fold1" defer></script>
 <script src="assets/js/owners.js" defer></script>
-<script src="assets/js/ship-playback.js?v=smooth2" defer></script>
-<script src="assets/js/trawler.js?v=bridge2" defer></script>
+<script src="assets/js/ship-playback.js?v=transport1" defer></script>
+<script src="assets/js/trawler.js?v=transport1" defer></script>
 <script src="assets/js/select.js?v=fold1" defer></script>
 <script src="assets/js/marine.js?v=fold1" defer></script>
 </body>

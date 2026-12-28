@@ -35,6 +35,7 @@
       ['Матрос',world?'Крепление контейнеров':'Грузовая палуба',[.31,.12]],
       ['Вахтенный матрос','Ходовой мостик',[.56,.12]],
       ['Моторист','Машинное отделение',[.74,.96]],
+      type==='transport'?['Рефмеханик','Холодильная установка',[.485,.96]]:
       world?['Судовой электрик','Рефконтейнеры',[.416,.13]]:['Донкерман','Грузовой манифольд',[.43,.13]]
     ];
     profilesByFleet[type]=Object.fromEntries(positions.map(([position,label,tag],index)=>{
@@ -154,7 +155,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
-      const {makeScene}=await import('./trawler-scene.js?v=bridge2');
+      const {makeScene}=await import('./trawler-scene.js?v=transport1');
       if(!active || !visible || document.hidden || reduced.matches || failed) return;
       lowPower=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});

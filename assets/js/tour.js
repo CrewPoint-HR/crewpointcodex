@@ -172,7 +172,7 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js?v=bridge2');
+      const {makeScene}=await import('./trawler-scene.js?v=transport1');
       if(!visible || reduced.matches || document.hidden || failed) return;
       powerSave=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
@@ -367,7 +367,7 @@
     });
     const panel=get('#job-'+key);
     const estimate=get('#tourEstimate');
-    estimate.hidden=key==='cadet' || fleet==='world' || (fleet==='tanker' && key!=='bridge');
+    estimate.hidden=key==='cadet' || fleet==='world' || (['tanker','transport'].includes(fleet) && key!=='bridge');
     estimate.href='details.html?vessel='+fleet+'&station='+key+'#calc';
     for(const job of all('.tour-job')) job.hidden=job!==panel;
     if(!first && !constrained() && panel.animate) {
@@ -390,9 +390,9 @@
     });
   }
   // Keep the original text nodes, including the pay note on the bridge.
-  const descriptions=all('[data-crab],[data-tanker],[data-world]').map(node=>({node,original:[...node.childNodes]}));
+  const descriptions=all('[data-crab],[data-transport],[data-tanker],[data-world]').map(node=>({node,original:[...node.childNodes]}));
   const vessels=all('[data-vessel]');
-  const cabinNames={fish:'на траулере',crab:'на краболове',tanker:'на танкере',world:'на контейнеровозе'};
+  const cabinNames={fish:'на траулере',crab:'на краболове',transport:'на перегрузчике',tanker:'на танкере',world:'на контейнеровозе'};
   function chooseVessel(button,first=false,station=chosen) {
     fleet=button.dataset.vessel;
     for(const other of vessels) other.setAttribute('aria-pressed',String(other===button));

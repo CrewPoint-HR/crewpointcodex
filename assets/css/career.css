@@ -157,3 +157,12 @@
   @keyframes atlas-rise {from{transform:translateY(10px);opacity:0}}
 }
 body:has(.soundless[aria-pressed=true]) .atlas :is(.region-photo,.region-map,.port,.route-details) {animation:none;}
+
+#comfort .route-links {flex-wrap:wrap;gap:8px clamp(14px,1.35vw,22px)}
+#comfort [data-show-ship] {min-height:44px;gap:5px}
+@media (max-width:1120px) {
+  #comfort .route-cta {padding-inline:16px}
+}
+@media (max-width:520px) {
+  #comfort .route-cta {justify-content:center;width:100%}
+}

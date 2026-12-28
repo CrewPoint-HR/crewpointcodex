@@ -104,7 +104,7 @@
           <h2>Вахтенный <span class="sunlit">матрос</span></h2>
           <div class="guide-model">
             <img class="guide-ship" src="assets/images/tanker-bridge.webp" width="1250" height="614" loading="lazy" decoding="async" alt="Танкер">
-            <a class="guide-tour" href="index.html?vessel=tanker&amp;station=bridge#tour"><svg class="symbol" aria-hidden="true"><use href="#cube"/></svg>Танкер в 3D <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="guide-tour" href="index.html?vessel=tanker&amp;station=bridge#tour"><svg class="symbol" aria-hidden="true"><use href="#cube"/></svg><span>Танкер в 3D</span> <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
           <dl class="guide-facts">
             <div><dt>Доход в месяц</dt><dd>150–200 тыс. ₽</dd></div>
@@ -185,12 +185,16 @@
       <div class="guide-description">
         <span class="label">Вахтенный матрос</span>
         <h2 class="title">Вахта на мостике</h2>
-        <p>С квалификацией вахтенного матроса можно рассматривать вакансии на танкерах и перегрузчиках, в том числе с посадкой ближе к дому.</p>
+        <p>Вахтенные матросы работают и на танкерах, и на перегрузчиках. Транспортный рефрижератор принимает замороженную рыбу с промысловых судов и доставляет её в порт.</p>
         <ol>
           <li><h3>Как перейти</h3><p>После первого рейса мы проверим стаж, подберём курсы и поможем подготовиться к собеседованию. Требования зависят от судна.</p></li>
           <li><h3>На вахте</h3><p>Матрос наблюдает за обстановкой вокруг судна и выполняет команды вахтенного помощника капитана. Часть смены может проходить на палубе.</p></li>
           <li><h3>Куда расти</h3><p>Следующие ступени — старший матрос и боцман. Ориентир для боцмана составляет 200–350 тыс. ₽ в месяц до вычета расходов.</p></li>
         </ol>
+        <div class="guide-next">
+          <a class="text-link" href="index.html?vessel=transport&amp;station=deck#tour">На перегрузчике в 3D <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="text-link" href="index.html?vessel=tanker&amp;station=bridge#tour">На танкере в 3D <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
         <a class="text-link" href="#transparency" data-cost="upgrade">Стоимость подготовки <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <div class="guide-port">
@@ -512,9 +516,9 @@
         <summary>Нужно ли доплачивать за подбор вакансий?<i aria-hidden="true"></i></summary>
         <p>Нет. Для клиентов CrewPoint подбор вакансий и рекомендация судовладельцу бесплатны. Расходы на дорогу до порта зависят от условий контракта.</p>
       </details>
-      <details name="answer" data-terms="вахта повышение квалификации карьера танкер куда пойти">
+      <details name="answer" data-terms="вахта повышение квалификации карьера танкер перегрузчик рефрижератор куда пойти">
         <summary>Как выбрать направление после первого рейса?<i aria-hidden="true"></i></summary>
-        <p>Если хотите работать на мостике и выбирать из нескольких портов посадки, рассмотрите повышение до вахтенного матроса. Для сезонной работы с ловушками подойдёт краболовный флот. Чтобы работать в международном экипаже, проверьте сертификаты и уровень английского.</p>
+        <p>Если хотите работать на мостике и выбирать из нескольких портов посадки, рассмотрите повышение до вахтенного матроса. Для сезонной работы с ловушками подойдёт краболовный флот. Чтобы работать в международном экипаже, проверьте сертификаты и уровень английского.<span class="guide-next"><a class="text-link" href="index.html?vessel=transport&amp;station=bridge#tour">Вахта на перегрузчике <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a></span></p>
       </details>
       <details name="answer" data-terms="краболов путина камчатка стаж ценз">
         <summary>Можно ли сразу попасть на краболов?<i aria-hidden="true"></i></summary>
@@ -579,8 +583,8 @@
 <details class="trip-options">
   <summary><span id="tripSummary">Уточнить пожелания</span><span id="tripEdit" hidden>Изменить</span></summary>
   <div class="trip-fields">
-    <div class="form-group"><label for="formVessel">Судно</label><select id="formVessel" aria-label="Предпочтение по судну"><option value="">Любой тип судна</option><option value="fish">Рыболовный траулер</option><option value="crab">Краболовное судно</option><option value="tanker">Танкер</option><option value="world">Контейнеровоз · Международный флот</option></select></div>
-<div class="form-group"><label for="formRole">Должность или практика</label><select id="formRole" aria-label="Должность или практика"><option value="" selected>Любая должность</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="pump">Донкерман</option><option value="reefer">Судовой электрик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
+    <div class="form-group"><label for="formVessel">Судно</label><select id="formVessel" aria-label="Предпочтение по судну"><option value="">Любой тип судна</option><option value="fish">Рыболовный траулер</option><option value="transport">Перегрузчик · Транспортный рефрижератор</option><option value="crab">Краболовное судно</option><option value="tanker">Танкер</option><option value="world">Контейнеровоз · Международный флот</option></select></div>
+<div class="form-group"><label for="formRole">Должность или практика</label><select id="formRole" aria-label="Должность или практика"><option value="" selected>Любая должность</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="cold">Рефмеханик</option><option value="pump">Донкерман</option><option value="reefer">Судовой электрик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
 <div class="form-group"><label for="formCabin">Пожелание по каюте</label><select id="formCabin" aria-label="Пожелание по размещению"><option value="">Без пожеланий по каюте</option><option value="2">Пожелание — двухместная каюта</option><option value="4">Пожелание — четырёхместная каюта</option></select></div>
 <div class="form-group"><label for="formPackage">Услуга</label><select id="formPackage" aria-label="Интересующий пакет"><option value="" selected>Без выбора пакета</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
     <div class="form-group"><label for="formCity">Город <span>по желанию</span></label><input type="text" id="formCity" autocomplete="address-level2" placeholder="Ваш город"></div>
@@ -673,10 +677,10 @@
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/earnings.js" defer></script>
-<script src="assets/js/journey.js?v=trip1" defer></script>
+<script src="assets/js/journey.js?v=transport1" defer></script>
 <script src="assets/js/app.js?v=trip1" defer></script>
 <script src="assets/js/select.js?v=fold1" defer></script>
 <script src="assets/js/marine.js?v=fold1" defer></script>
-<script src="assets/js/guide.js?v=entrance1" defer></script>
+<script src="assets/js/guide.js?v=transport1" defer></script>
 </body>
 </html>

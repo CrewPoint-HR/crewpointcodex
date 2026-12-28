@@ -1,14 +1,21 @@
 import { shipBuilder } from './ship-builder.js?v=world1';
+import { buildTransportDeck } from './transport-deck.js';
 import * as T from '../vendor/three/three.module.min.js';
 
 // Product tanker. X increases towards the stern, Y=0 is the waterline.
-const ink=0x0a2333, hull=0x104457, chine=0x166273, red=0xbd4029, rust=0x873323;
+const ink=0x0a2333, red=0xbd4029, rust=0x873323;
 const deck=0x27756e, white=0xfaf8ee, ivory=0xe6e6d7, glass=0x123447, silver=0xc2cdcb;
 const dark=0x344e5a, steel=0x748991, gold=0xffbf46, ochre=0xe5962c, orange=0xf56323;
 const sides=[-1,1];
 
-export function buildTanker(tour) {
-  const {box,ball,tube,face,rail,cable,shape,part,finish}=shipBuilder();
+export const buildTanker = tour => buildCargoShip(tour,false);
+export const buildTransport = tour => buildCargoShip(tour,true);
+
+// The two models share the hull, aft accommodation and machinery only.
+function buildCargoShip(tour,transport) {
+  const builder=shipBuilder();
+  const {box,ball,tube,face,rail,cable,part,finish}=builder;
+  const hull=transport?0x143964:0x104457, chine=transport?0x286192:0x166273;
   // Deck edge and waterline are independent so the flared bow and transom
   // meet the foam along the full length of the vessel.
   const stations=[
@@ -28,6 +35,7 @@ export function buildTanker(tour) {
     for(const s of sides) {
       for(const [lo,hi,color] of [[-.15,.28,red],[.28,.335,rust],[.335,.37,ink],
         [.37,1.09,hull],[1.09,1.165,chine],[1.165,1.20,gold],[1.20,null,hull]]) {
+        if(transport && i===9 && s===1 && lo===.37) part('coldLid');
         if(i===11 && s===1 && lo===.37) part('engineLid');
         face(color,at(a,lo,s),at(b,lo,s),at(b,hi??b[2],s),at(a,hi??a[2],s));
         part('ship');
@@ -60,10 +68,12 @@ export function buildTanker(tour) {
     for(const x of [-2,3.18,5.84]) {
       for(let j=0;j<7;j++) box(ivory,x,.14+j*.069,(x===5.84?1.222:1.275)*s,.064,.015,.018);
     }
-    box(ivory,.32,.55,1.28*s,.49,.018,.017);
-    for(let i=0;i<10;i++){
-      const a=Math.PI*i/5;
-      box(ivory,.32+.088*Math.cos(a),.55+.088*Math.sin(a),1.28*s,.02,.061,.016,a);
+    if(!transport || s===-1) {
+      box(ivory,.32,.55,1.28*s,.49,.018,.017);
+      for(let i=0;i<10;i++){
+        const a=Math.PI*i/5;
+        box(ivory,.32+.088*Math.cos(a),.55+.088*Math.sin(a),1.28*s,.02,.061,.016,a);
+      }
     }
     for(const x of [-5.8,-5.48,6.49,6.78]) {
       const y=x<0?1.57:1.26;
@@ -87,80 +97,9 @@ export function buildTanker(tour) {
   }
   ball(white,-6.79,3.63,0,.054);
 
-  // Raised pipe rack, expansion bends, colour-coded couplings and catwalk.
-  const ring=new T.TorusGeometry(1,.15,5,12);
-  function valve(x,y,z) {
-    tube(steel,.021,[x,y-.18,z],[x,y,z]);
-    shape(ring,red,new T.Vector3(x,y,z),[.081,.081,.081],new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2));
-    box(red,x,y,z,.158,.019,.019);
-    box(red,x,y,z,.019,.019,.158);
-  }
-  const pipes=[[-.51,ochre],[-.29,silver],[-.075,white],[.14,silver],[.36,red],[.585,silver]];
-  for(const [z,color] of pipes) {
-    const r=z===.36?.057:.073;
-    let last=[-4.93,1.31,z];
-    for(const [x,y] of [[-4.93,1.52],[-4.82,1.62],[-3.2,1.62],[-3.06,1.82],[-2.69,1.82],
-      [-2.55,1.62],[1.32,1.62],[1.47,1.81],[1.82,1.81],[1.98,1.62],[2.89,1.62],[3.08,1.39]]) {
-      tube(color,r,last,[x,y,z]);
-      last=[x,y,z];
-    }
-    for(const x of [-4.01,-2.28,-.93,.84,2.34]) tube(dark,r+.017,[x,1.62,z],[x+.046,1.62,z]);
-  }
-  for(const x of [-4.45,-3.38,-2.25,-1.16,.66,1.16,2.16,2.83]) {
-    box(ochre,x,1.493,0,.094,.091,1.57);
-    for(const s of sides) box(steel,x,1.38,.66*s,.083,.24,.086);
-  }
-  box(dark,-.87,1.975,-.17,8.3,.068,.44);
-  box(ochre,-.87,2.016,-.17,8.3,.023,.4);
-  for(const s of sides) {
-    const z=-.17+s*.21;
-    rail([-5,2.03,z],[3.27,2.03,z],.195,.49);
-    for(const x of [-4.78,-3.51,-2.16,-.83,.61,1.14,2.35,3.1]) {
-      box(steel,x,1.774,z,.034,.405,.039);
-    }
-    for(const x of [-4.35,-3.05,-1.62,1.04,2.33]) {
-      const zz=.948*s;
-      tube(dark,.206,[x,1.27,zz],[x,1.35,zz]);
-      tube(silver,.177,[x,1.35,zz],[x,1.395,zz]);
-      box(ochre,x,1.413,zz,.23,.036,.036);
-      tube(steel,.05,[x+.32,1.26,zz],[x+.32,1.70,zz]);
-      tube(white,.077,[x+.32,1.69,zz],[x+.32,1.757,zz]);
-    }
-    // Midship hose connections and their hand wheels.
-    box(dark,-.294,1.39,s*.981,1.655,.225,.58);
-    for(let j=0;j<4;j++) {
-      const x=-.85+.365*j;
-      tube(silver,.102,[x,1.51,.77*s],[x,1.826,.77*s]);
-      tube(j%2?white:ochre,.106,[x,1.785,.72*s],[x,1.785,1.212*s]);
-      tube(dark,.141,[x,1.785,1.202*s],[x,1.785,1.257*s]);
-      tube(orange,.105,[x,1.785,1.259*s],[x,1.785,1.283*s]);
-      valve(x,2.04,.964*s);
-      part('pump');
-      tube(gold,.139,[x,1.785,1.26*s],[x,1.785,1.29*s]);
-      box(gold,x,1.789,.976*s,.201,.205,.466);
-      part('ship');
-    }
-    // Hose crane, jib, rams, cable and hook.
-    const ax=s===1?1.95:-2.36, dir=-s;
-    const p=(u,y)=>[ax+u*dir,y,.84*s];
-    const boom=(c,r,a,b)=>tube(c,r,p(...a),p(...b));
-    boom(ivory,.152,[0,1.27],[0,2.15]);
-    boom(ochre,.18,[0,2.11],[0,2.39]);
-    boom(gold,.102,[-.055,2.32],[.32,2.77]);
-    boom(ochre,.088,[.32,2.77],[1.67,2.47]);
-    boom(steel,.032,[.08,2.38],[1.3,2.53]);
-    boom(dark,.019,[.31,2.77],[.4,3.02]);
-    boom(ink,.014,[.4,3.02],[1.72,2.47]);
-    boom(ink,.012,[1.68,2.49],[1.68,2.2]);
-    ball(orange,...p(1.68,2.18),.059);
-  }
-  // Isolated pump platform and vent risers along the cargo deck.
-  for (const x of [-4.63,-1.96,2.66]) {
-    tube(white,.053,[x,1.32,-.67],[x,2.76,-.67]);
-    tube(ochre,.085,[x,2.68,-.67],[x,2.81,-.67]);
-    box(dark,x,2.831,-.67,.187,.04,.175);
-    box(white,x,2.52,-.67,.06,.044,.56);
-  }
+  if (transport) buildTransportDeck(builder);
+  else fitPipes(builder);
+
   // Aft accommodation block. Stepped decks leave space for both lifeboats.
   const floors=[[4.54,1.537,2.41,2.13],[4.48,2.027,2.07,1.91],[4.42,2.51,1.92,1.86],[4.32,2.99,1.64,1.78]];
   for(const [x,y,w,d] of floors) {
@@ -266,10 +205,87 @@ export function buildTanker(tour) {
   part('lights');
   for(const s of sides) {
     for(const x of [-4.51,-3.25,-2.02,-.54,.86,2.45,3.2]) ball(0xffdf9a,x,1.43,1.258*s,.043);
-    for(const x of [-4.63,-1.96,2.66]) ball(0xffe9bd,x,2.5,-.67+s*.24,.047);
+    if (!transport) for(const x of [-4.63,-1.96,2.66]) ball(0xffe9bd,x,2.5,-.67+s*.24,.047);
     ball(0xffda91,3.33,3.97,1.34*s,.068);
   }
   ball(gold,-6.79,3.63,0,.066);
   ball(gold,4.15,5.79,0,.06);
   return finish({x:-3.127,y:.743,z:1.277,width:1.64,yaw:-.014});
+}
+
+function fitPipes({box,ball,tube,rail,cable,shape,part}) {
+  // Raised pipe rack, expansion bends, colour-coded couplings and catwalk.
+  const ring=new T.TorusGeometry(1,.15,5,12);
+  function valve(x,y,z) {
+    tube(steel,.021,[x,y-.18,z],[x,y,z]);
+    shape(ring,red,new T.Vector3(x,y,z),[.081,.081,.081],new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2));
+    box(red,x,y,z,.158,.019,.019);
+    box(red,x,y,z,.019,.019,.158);
+  }
+  const pipes=[[-.51,ochre],[-.29,silver],[-.075,white],[.14,silver],[.36,red],[.585,silver]];
+  for(const [z,color] of pipes) {
+    const r=z===.36?.057:.073;
+    let last=[-4.93,1.31,z];
+    for(const [x,y] of [[-4.93,1.52],[-4.82,1.62],[-3.2,1.62],[-3.06,1.82],[-2.69,1.82],
+      [-2.55,1.62],[1.32,1.62],[1.47,1.81],[1.82,1.81],[1.98,1.62],[2.89,1.62],[3.08,1.39]]) {
+      tube(color,r,last,[x,y,z]);
+      last=[x,y,z];
+    }
+    for(const x of [-4.01,-2.28,-.93,.84,2.34]) tube(dark,r+.017,[x,1.62,z],[x+.046,1.62,z]);
+  }
+  for(const x of [-4.45,-3.38,-2.25,-1.16,.66,1.16,2.16,2.83]) {
+    box(ochre,x,1.493,0,.094,.091,1.57);
+    for(const s of sides) box(steel,x,1.38,.66*s,.083,.24,.086);
+  }
+  box(dark,-.87,1.975,-.17,8.3,.068,.44);
+  box(ochre,-.87,2.016,-.17,8.3,.023,.4);
+  for(const s of sides) {
+    const z=-.17+s*.21;
+    rail([-5,2.03,z],[3.27,2.03,z],.195,.49);
+    for(const x of [-4.78,-3.51,-2.16,-.83,.61,1.14,2.35,3.1]) {
+      box(steel,x,1.774,z,.034,.405,.039);
+    }
+    for(const x of [-4.35,-3.05,-1.62,1.04,2.33]) {
+      const zz=.948*s;
+      tube(dark,.206,[x,1.27,zz],[x,1.35,zz]);
+      tube(silver,.177,[x,1.35,zz],[x,1.395,zz]);
+      box(ochre,x,1.413,zz,.23,.036,.036);
+      tube(steel,.05,[x+.32,1.26,zz],[x+.32,1.70,zz]);
+      tube(white,.077,[x+.32,1.69,zz],[x+.32,1.757,zz]);
+    }
+    // Midship hose connections and their hand wheels.
+    box(dark,-.294,1.39,s*.981,1.655,.225,.58);
+    for(let j=0;j<4;j++) {
+      const x=-.85+.365*j;
+      tube(silver,.102,[x,1.51,.77*s],[x,1.826,.77*s]);
+      tube(j%2?white:ochre,.106,[x,1.785,.72*s],[x,1.785,1.212*s]);
+      tube(dark,.141,[x,1.785,1.202*s],[x,1.785,1.257*s]);
+      tube(orange,.105,[x,1.785,1.259*s],[x,1.785,1.283*s]);
+      valve(x,2.04,.964*s);
+      part('pump');
+      tube(gold,.139,[x,1.785,1.26*s],[x,1.785,1.29*s]);
+      box(gold,x,1.789,.976*s,.201,.205,.466);
+      part('ship');
+    }
+    // Hose crane, jib, rams, cable and hook.
+    const ax=s===1?1.95:-2.36, dir=-s;
+    const p=(u,y)=>[ax+u*dir,y,.84*s];
+    const boom=(c,r,a,b)=>tube(c,r,p(...a),p(...b));
+    boom(ivory,.152,[0,1.27],[0,2.15]);
+    boom(ochre,.18,[0,2.11],[0,2.39]);
+    boom(gold,.102,[-.055,2.32],[.32,2.77]);
+    boom(ochre,.088,[.32,2.77],[1.67,2.47]);
+    boom(steel,.032,[.08,2.38],[1.3,2.53]);
+    boom(dark,.019,[.31,2.77],[.4,3.02]);
+    boom(ink,.014,[.4,3.02],[1.72,2.47]);
+    boom(ink,.012,[1.68,2.49],[1.68,2.2]);
+    ball(orange,...p(1.68,2.18),.059);
+  }
+  // Isolated pump platform and vent risers along the cargo deck.
+  for (const x of [-4.63,-1.96,2.66]) {
+    tube(white,.053,[x,1.32,-.67],[x,2.76,-.67]);
+    tube(ochre,.085,[x,2.68,-.67],[x,2.81,-.67]);
+    box(dark,x,2.831,-.67,.187,.04,.175);
+    box(white,x,2.52,-.67,.06,.044,.56);
+  }
 }
