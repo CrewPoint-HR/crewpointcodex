@@ -526,22 +526,6 @@ function copyToClipboard(text,msg){if(navigator.clipboard&&navigator.clipboard.w
 $$('.sheet-util-btn[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){copyToClipboard(btn.dataset.copy,btn.dataset.toast);});});
 
 // ══════════════════════════════════════
-// REFERRAL
-// ══════════════════════════════════════
-
-(function(){
-    var mainToggle=$('#referralMainToggle'),hiddenContent=$('#referralHiddenContent'),condToggle=$('#referralConditionsToggle'),conditions=$('#referralConditions'),shareBtn=$('#referralShareBtn');if(!mainToggle||!hiddenContent)return;
-    mainToggle.addEventListener('click',function(){mainToggle.classList.toggle('active');hiddenContent.classList.toggle('open');mainToggle.querySelector('span').textContent=hiddenContent.classList.contains('open')?'Свернуть':'Подробнее';});
-    if(condToggle&&conditions)condToggle.addEventListener('click',function(){condToggle.classList.toggle('active');conditions.classList.toggle('open');});
-    if(!shareBtn)return;
-    var brochureUrl='assets/images/crewpoint-brochure.png',shareText='Карьера в море за 1 месяц. Документы за 14 дней, подбор контракта, зарплата от 150 000 ₽/мес. Мне помогли — рекомендую.',shareUrl='https://crewpoint-hr.github.io/',shareBtnOrigHTML=shareBtn.innerHTML;
-    shareBtn.addEventListener('click',function(){if(navigator.share)tryShareWithFile();else{copyToClipboard(shareText+'\n'+shareUrl);showShareFeedback();}});
-    function tryShareWithFile(){fetch(brochureUrl).then(function(r){if(!r.ok)throw new Error();return r.blob();}).then(function(blob){var file=new File([blob],'CrewPoint-буклет.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({text:shareText,url:shareUrl,files:[file]});return shareTextOnly();}).catch(function(err){if(err.name!=='AbortError')shareTextOnly();});}
-    function shareTextOnly(){return navigator.share({title:'CrewPoint — карьера в море',text:shareText,url:shareUrl}).catch(function(){});}
-    function showShareFeedback(){shareBtn.innerHTML='✓ Ссылка скопирована';shareBtn.style.background='#4caf50';shareBtn.style.color='#fff';setTimeout(function(){shareBtn.innerHTML=shareBtnOrigHTML;shareBtn.style.background='';shareBtn.style.color='';},2000);}
-})();
-
-// ══════════════════════════════════════
 // CURSOR GLOW
 // ══════════════════════════════════════
 
