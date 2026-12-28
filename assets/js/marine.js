@@ -115,6 +115,11 @@
   // Career choices work independently of GSAP and the 3D renderer.
   const routes = all('#career .routes button');
   function chooseRoute(button) {
+    const choice = button.getAttribute('aria-controls');
+    const estimate = qs('#mapEstimate');
+    estimate.href='details.html?route='+choice+'#calc';
+    estimate.querySelector('span').textContent=choice==='global'?'Обсудить контракт':'Рассчитать доход';
+    window.crewTrip.selectRoute(choice);
     if (button.getAttribute('aria-pressed')==='true') return;
     for (const route of routes) {
       const current = route===button;
@@ -122,7 +127,6 @@
       document.getElementById(route.getAttribute('aria-controls')).hidden = !current;
     }
     const url = new URL(location.href);
-    const choice = button.getAttribute('aria-controls');
     if (url.hash==='#career' && url.searchParams.get('career')!==choice && url.protocol!=='file:') {
       url.searchParams.set('career',choice);
       history.replaceState(history.state,'',url);

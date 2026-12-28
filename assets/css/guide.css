@@ -254,6 +254,11 @@
 .guide-answers [open] i::after {transform:rotate(0)}
 .guide-results:not(:empty) {padding:20px 0 6px;font-size:15px;color:var(--gold-light)}
 
+.guide-next {display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+.guide-next .text-link {min-height:44px;gap:8px;line-height:1.35}
+.guide-next .symbol {flex:none;width:17px}
+.guide-empty {padding-bottom:12px;border-bottom:var(--line)}
+
 /* Perforated referral ticket */
 .guide-bonus {background:#081726;padding:4px 0 clamp(58px,6.6vw,104px)}
 .guide-ticket {

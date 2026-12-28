@@ -1,0 +1,69 @@
+/* The selected trip travels with the short enquiry form. */
+#ctaForm {min-width:0}
+#ctaForm label {display:block;margin-bottom:7px;font:500 14px/1.45 var(--font-sans);color:#e4edf7}
+#ctaForm label span {color:var(--text-secondary);font-weight:400}
+#formQuestion,#savedLink {
+  width:100%;border:var(--fine);border-radius:12px;background:#081827bd;
+  padding:13px 15px;color:white;font:400 16px/1.55 var(--font-sans);resize:vertical
+}
+#formQuestion::placeholder {color:#b4c3d3}
+.trip-options {margin:0 0 20px;border-bottom:var(--fine)}
+.trip-options summary {
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0 16px;cursor:pointer;list-style:none;
+  font:530 15px/1.5 var(--font-sans);color:var(--gold-light)
+}
+.trip-options summary::after {
+  content:"";width:8px;height:8px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);transition:transform .28s var(--edge);margin-right:4px;flex:none
+}
+.trip-options[open] summary::after {transform:rotate(225deg)}
+#tripSummary {margin-right:auto;overflow-wrap:anywhere}
+#tripEdit {font-size:13px;color:var(--text-secondary)}
+.trip-options[open] #tripEdit {display:none}
+.trip-fields {min-width:0;padding:5px 4px 6px}
+.trip-fields .select-trigger {min-height:52px;padding:13px 15px}
+.trip-fields .select-trigger span {white-space:normal;overflow-wrap:anywhere}
+.trip-ref {margin-bottom:18px;border-left:2px solid var(--gold);padding-left:14px;color:#e1eaf2;font-size:15px;line-height:1.55}
+.trip-story {
+  display:flex;align-items:center;justify-content:space-between;gap:26px;
+  max-width:970px;margin:40px auto 10px;padding:26px 0;border-block:var(--fine)
+}
+.trip-story .label {margin-bottom:10px}
+.trip-story p {max-width:62ch;color:#e1eaf2;font-size:clamp(16px,1.3vw,19px);line-height:1.55}
+.trip-story small {display:block;margin-top:10px;font-size:14px;color:var(--text-muted)}
+.trip-story a {flex:none}
+.trip-experience {margin-bottom:24px}
+.estimate .trip-experience .chip-group {grid-template-columns:repeat(2,minmax(0,1fr))}
+.estimate .trip-experience .chip {min-height:46px;white-space:normal}
+#saveEstimate,#showRoubles {border:0;background:none;cursor:pointer;font-family:inherit;min-height:46px}
+#saveEstimate {align-self:center;justify-content:center;margin-top:12px}
+#saveEstimate:disabled {opacity:.55;cursor:default}
+#saveFeedback {text-align:center;font-size:13px;line-height:1.5;color:var(--text-secondary)}
+#savedLink {margin-top:10px}
+.foreign-estimate {
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+  border:var(--fine);border-radius:22px;padding:clamp(20px,4vw,48px);background:linear-gradient(112deg,#183650,#0d2134)
+}
+.foreign-estimate h3 {margin-bottom:12px;font:640 clamp(23px,2.4vw,30px)/1.23 var(--font-display)}
+.foreign-estimate p {max-width:58ch;line-height:1.6;color:var(--text-secondary)}
+.foreign-estimate>div+div {display:grid;justify-items:center;gap:10px}
+#showRoubles {font-size:14px}
+@media(max-width:850px) {
+  .foreign-estimate,.trip-story {align-items:stretch;flex-direction:column;gap:16px}
+  .trip-story {margin-top:28px;padding-block:22px}
+  .trip-story a {min-height:44px}
+  .foreign-estimate .btn {padding:15px;font-size:15px;width:100%}
+}
+@media(max-width:430px) {
+  .trip-options summary {gap:8px;font-size:14px}
+  .trip-fields {padding-inline:1px}
+  #tripEdit {font-size:12px}
+  #saveEstimate {font-size:14px;gap:6px}
+}
+.tour-info {flex-direction:column}
+.tour-info .tour-job {flex:1}
+#tourEstimate {align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:9px 0 -10px;font-size:15px;color:var(--gold-light)}
+#tourEstimate .symbol {width:17px;height:17px}
+#calcTrip {display:block;width:fit-content;margin:0 0 20px;font-size:15px;line-height:1.55;color:var(--gold-light)}
+#calcTrip:hover,#tourEstimate:hover {text-decoration:underline;text-underline-offset:4px}
+#calcTrip[hidden],#tourEstimate[hidden] {display:none}

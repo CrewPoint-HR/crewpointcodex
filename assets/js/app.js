@@ -123,20 +123,14 @@ if (faqList) {
 }
 
 // ══════════════════════════════════════
-// All package links, including the comparison table.
-document.addEventListener('click',event=>{
-    const link = event.target.closest('[data-choice]');
-    if (!link) return;
-    const field = $('#formPackage');
-    if (field) {
-        field.value = link.dataset.choice;
-        field.dispatchEvent(new Event('change', {bubbles:true}));
-    }
-});
-
 // The contract length is measured in paid months. Charge each expense once.
 const estimate = $('#calc');
 if (estimate) {
+    const trip = window.crewTrip;
+    const save = $('#saveEstimate');
+    const feedback = $('#saveFeedback');
+    const savedLink = $('#savedLink');
+    const hint = feedback.textContent;
     const graph = window.createEarningsGraph?.($('#balanceGraph'));
     const rate = $('#incomeRate');
     const term = $('#incomeTerm');
@@ -182,6 +176,9 @@ if (estimate) {
         const cost = Number(plan.dataset.value);
         const [salary,months,travel] = fields.map(read);
         const invalid = [salary,months,travel].some(Number.isNaN);
+        save.disabled = invalid;
+        savedLink.hidden = true;
+        feedback.textContent = invalid ? '' : hint;
         $('#figures').hidden = invalid;
         $('#balanceGraph').hidden = invalid || !graph;
         $('#calcNoResult').hidden = !invalid;
@@ -237,17 +234,48 @@ if (estimate) {
             return el;
         }));
     }
-    function choosePlan(selected) {
-        $$('#chipPackage .chip').forEach(button=>{
+    const experienced = plan=>['crab','upgrade'].includes(plan);
+    const isCrab = plan=>['crab','start-crab'].includes(plan);
+    const chips = [...$$('#chipPackage .chip')];
+    const experience = $$('#calc [data-exp]');
+    const example = $('.estimate');
+    const foreign = $('.foreign-estimate');
+    let currentPlan;
+    function choosePlan(plan,explicit=true) {
+        const global = plan==='global';
+        const selected = chips.find(button=>button.dataset.plan===plan);
+        if (!selected && !global) return;
+        currentPlan=plan;
+        example.hidden = global;
+        foreign.hidden = !global;
+        $('#calc .fineprint').hidden = global;
+        $('#calc .atlas-intro p').hidden = global;
+        if (explicit) trip.selectPlan(plan,true);
+        trip.onPlanChange?.(plan);
+        if (global) {
+            stickyBar?.classList.remove('show-estimate');
+            return;
+        }
+        const sea = experienced(plan);
+        for (const button of experience) {
+            const active = (button.dataset.exp==='sea')===sea;
+            button.classList.toggle('active',active);
+            button.setAttribute('aria-pressed',String(active));
+        }
+        for(const button of chips) {
+            button.hidden=experienced(button.dataset.plan)!==sea;
             button.classList.toggle('active',button===selected);
             button.setAttribute('aria-pressed',String(button===selected));
-        });
-        const plan = selected.dataset.plan;
-        const crab = plan==='start-crab';
+        }
+        const crab = isCrab(plan);
         $('#calcPlan').dataset.choice=plan;
         const note = {
             docs:'Для тех, кто сам нашёл работу. Введите ставку из своей вакансии.',
-            'start-crab':'120 000 ₽ за старт и 150 000 ₽ за сопровождение. В доходе учитываем только одну путину.'
+            start:'Подготовка к первому рейсу. Уже нашли работодателя? Сравните с пакетом «Документы».',
+            pro:'Сначала первый рейс, затем повышение. Из дохода за один рейс вычитаем стоимость обоих этапов.',
+            upgrade:'Для моряков со стажем. Расчёт за один рейс вахтенным матросом после повышения.',
+            crab:'Если у вас уже был рейс, учитываем подготовку к переходу на краболов и доход за одну путину.',
+            'start-crab':'120 000 ₽ за старт и 150 000 ₽ за переход. Доход только за одну путину, без зарплаты за первый рейс на траулере.'
         }[plan];
         $('#planInfo').hidden = !note;
         setText('planInfo',note || '');
@@ -271,9 +299,50 @@ if (estimate) {
             }
         });
     });
-    $$('#chipPackage .chip').forEach(button=>button.addEventListener('click',()=>choosePlan(button)));
+    const params = new URLSearchParams(location.search);
+    const names = ['salary','months','travel'];
+    if (trip.shared) fields.forEach((field,i)=>{
+        const value = params.get(names[i]);
+        if (value && /^\d+$/.test(value) && value.length<=field.digits && Number(value)>=field.min) {
+            field.input.value = format(Number(value));
+            field.edited=true;
+        }
+    });
+    chips.forEach(button=>button.addEventListener('click',()=>choosePlan(button.dataset.plan)));
+    experience.forEach(button=>button.addEventListener('click',()=>{
+        const sea=button.dataset.exp==='sea';
+        if (experienced(currentPlan)===sea) return;
+        choosePlan(isCrab(currentPlan) ? (sea?'crab':'start-crab') : (sea?'upgrade':'pro'));
+    }));
+    $('#showRoubles').addEventListener('click',()=>{
+        choosePlan('start');
+        experience[0].focus({preventScroll:true});
+    });
+    save.addEventListener('click',async ()=>{
+        if(save.disabled || currentPlan==='global') return;
+        const url=new URL('details.html',location.href);
+        url.hash='calc';
+        // Never clone location.search or serialise the application.
+        url.searchParams.set('plan',currentPlan);
+        const codes=trip.codes();
+        for (const key of ['vessel','station','cabin']) {
+            if(codes[key]) url.searchParams.set(key,codes[key]);
+        }
+        fields.forEach((field,i)=>url.searchParams.set(names[i],String(read(field))));
+        try {
+            await navigator.clipboard.writeText(url.href);
+            feedback.textContent='Ссылка скопирована. Откройте её на любом устройстве.';
+        } catch {
+            savedLink.value=url.href;
+            savedLink.hidden=false;
+            savedLink.select();
+            feedback.textContent='Скопируйте выделенную ссылку.';
+        }
+    });
     setPresets(fields[2],presets.fare);
-    choosePlan($('#chipPackage .active'));
+    choosePlan(trip.initialPlan(),false);
+    trip.estimate = choosePlan;
+    trip.currentPlan = ()=>currentPlan;
 }
 
 // FORM → TELEGRAM (через Cloudflare Worker)
@@ -370,8 +439,12 @@ if(formSubmitBtn){
 
         // Keep the existing endpoint contract, including when a package and a role are both selected.
         const position = $('#formRole');
-        const interest = [pkg,position,$('#formVessel'),$('#formCabin')].filter(field=>field?.value)
-            .map(field=>field.selectedOptions[0].textContent).join(' · ') || 'Не выбран';
+        const parts = [pkg,position,$('#formVessel'),$('#formCabin')].filter(field=>field?.value)
+            .map(field=>field.selectedOptions[0].textContent);
+        const question=$('#formQuestion').value.trim().replace(/\s+/g,' ').replace(/[<>]/g,'');
+        if (question) parts.push('Вопрос — '+question);
+        if (window.crewTrip.invited) parts.push('По рекомендации друга');
+        const interest=parts.join(' · ') || 'Не выбран';
 
         fetch(FORM_PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),phone:phone.value.trim(),package:interest,city:city.value.trim()||'Не указан',page:page,time:time,_hp:honeypot?honeypot.value:''})})
         .then(function(response){

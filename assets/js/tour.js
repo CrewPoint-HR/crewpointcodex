@@ -10,8 +10,7 @@
   const jobs = all('.tour-jobs button');
   const pause = get('.tour-stop');
   const tip = get('.tour-turn');
-  const vesselField = document.getElementById('formVessel');
-  const role = document.getElementById('formRole');
+  const trip = window.crewTrip;
   const cabin = document.getElementById('cabinDialog');
   const berth = document.getElementById('formCabin');
   const openCabin = get('#openCabin');
@@ -324,7 +323,6 @@
   }
   function syncCabin() {
     const saved=berth.value;
-    berth.parentElement.hidden=!saved;
     openCabin.classList.toggle('has-choice',!!saved);
     openCabin.querySelector('span').textContent=saved ? saved+' места' : 'Каюты 3D';
     openCabin.setAttribute('aria-label',saved?'Каюта на '+saved+' места':'Каюты 3D');
@@ -368,6 +366,9 @@
       lines[i].dot.setAttribute('r',active?8:5);
     });
     const panel=get('#job-'+key);
+    const estimate=get('#tourEstimate');
+    estimate.hidden=key==='cadet' || fleet==='world' || (fleet==='tanker' && key!=='bridge');
+    estimate.href='details.html?vessel='+fleet+'&station='+key+'#calc';
     for(const job of all('.tour-job')) job.hidden=job!==panel;
     if(!first && !constrained() && panel.animate) {
       panel.animate([{opacity:.42,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
@@ -378,6 +379,7 @@
   for(const button of all('[data-station]')) {
     button.addEventListener('click',()=>{
       select(button.dataset.station);
+      trip.selectShip(fleet,chosen);
       if(innerWidth>920) return;
       const top=figure.getBoundingClientRect().top;
       const info=get('.tour-info').getBoundingClientRect();
@@ -424,6 +426,8 @@
   for(const button of vessels) {
     button.addEventListener('click',()=>{
       if(fleet!==button.dataset.vessel) chooseVessel(button);
+      const previous=trip.codes().station;
+      trip.selectShip(fleet,previous===chosen ? chosen : '');
     });
   }
   // Keep the draft and cabin choice intact when coming back from the career map.
@@ -436,6 +440,7 @@
       event.preventDefault();
       const params=new URL(link.href).searchParams;
       chooseVessel(button,true,params.get('station'));
+      trip.selectShip(fleet,chosen);
       if(location.hash==='#tour') tour.scrollIntoView();
       else location.hash='tour';
       // Preserve campaign parameters and the selected role on reload.
@@ -446,35 +451,8 @@
       }
     });
   }
-  const specialty={pump:'tanker',reefer:'world'};
-  function filterRoles() {
-    for(const option of role.options) {
-      if(option.value==='factory') option.disabled=!!shipPlayback.layouts[vesselField.value];
-      const required=specialty[option.value];
-      if(required) option.disabled=!!vesselField.value && vesselField.value!==required;
-    }
-    if(role.selectedOptions[0]?.disabled) {
-      role.value='';
-      role.dispatchEvent(new Event('change',{bubbles:true}));
-    }
-  }
-  vesselField.addEventListener('change',filterRoles);
-  role.addEventListener('change',()=>{
-    if(specialty[role.value] && !vesselField.value) {
-      vesselField.parentElement.hidden=false;
-      vesselField.value=specialty[role.value];
-      vesselField.dispatchEvent(new Event('change',{bubbles:true}));
-    }
-  });
-  filterRoles();
   for(const link of all('[data-apply]')) {
-    link.addEventListener('click',()=>{
-      vesselField.parentElement.hidden=false;
-      vesselField.value=fleet;
-      vesselField.dispatchEvent(new Event('change',{bubbles:true}));
-      role.value=link.dataset.apply;
-      role.dispatchEvent(new Event('change',{bubbles:true}));
-    });
+    link.addEventListener('click',()=>trip.selectShip(fleet,link.dataset.apply));
   }
   pause.addEventListener('click',()=>{
     paused=!paused;
@@ -543,6 +521,16 @@
       raf=last=0;
     }
   });
-  const requestedStation=new URLSearchParams(location.search).get('station');
-  chooseVessel(vessels.find(button=>button.dataset.vessel===shipPlayback.requested) || vessels[0],true,requestedStation);
+  const params=new URLSearchParams(location.search);
+  const saved=trip.codes();
+  const requested=vessels.find(button=>button.dataset.vessel===shipPlayback.requested);
+  const initial=requested || vessels.find(button=>button.dataset.vessel===saved.vessel) || vessels[0];
+  chooseVessel(initial,true,params.get('station') || (requested ? null : saved.station));
+  if(requested && params.get('view')!=='cabin') {
+    trip.selectShip(fleet,params.get('station')===chosen ? chosen : '');
+  }
+  if(params.get('view')==='cabin' && location.hash==='#tour') {
+    get('.tour-helm').scrollIntoView({block:'start',behavior:'instant'});
+    openCabin.click();
+  }
 })();

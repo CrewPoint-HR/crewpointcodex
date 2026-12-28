@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="assets/css/passage.css">
 <link rel="stylesheet" href="assets/css/sections.css?v=smooth2">
 <link rel="stylesheet" href="assets/css/career.css?v=career1">
+<link rel="stylesheet" href="assets/css/journey.css?v=trip1">
 <noscript><style>.reveal{opacity:1;transform:none}.paths article[hidden],.pricing-panel{display:block!important}.atlas .chart-frame{display:block}.atlas .paths{gap:20px}.atlas .paths article{grid-area:auto;visibility:visible;pointer-events:auto}.routes,.assistance,.advice,.contact-trigger,.sticky-bar,.cta-form,.estimate,.burger{display:none!important}.p-card{margin-block:24px}</style></noscript>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"CrewPoint","description":"Карьерная платформа для морских специалистов. Документы за 14 дней, карьерный консалтинг, три пути развития.","url":"https://crewpoint-hr.github.io/","telephone":"+79930728324","priceRange":"65000₽ - 270000₽","address":{"@type":"PostalAddress","addressCountry":"RU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","reviewCount":"500","bestRating":"5"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"Пакеты услуг","itemListElement":[{"@type":"Offer","name":"Сопровождение (Документы)","price":"65000","priceCurrency":"RUB","description":"Полное сопровождение в получении морских документов за 14 дней"},{"@type":"Offer","name":"Старт карьеры","price":"120000","priceCurrency":"RUB","description":"Документы + персональный карьерный консалтинг и подготовка к собеседованиям"},{"@type":"Offer","name":"Карьера PRO","price":"240000","priceCurrency":"RUB","description":"Старт + повышение до вахтенного матроса, ближние порты"}]},"sameAs":["https://t.me/CrewPoint_HR","https://wa.me/79930728324"]}</script>
 </head>
@@ -290,6 +291,7 @@
           <p class="tour-discount"><svg class="symbol" aria-hidden="true"><use href="#graduate"/></svg><span><b>Скидка выпускникам</b>Размер скидки на сопровождение практики уточним на консультации.</span></p>
           <a class="btn btn--gold" href="#form" data-apply="cadet">Обсудить практику <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
         </article>
+        <a id="tourEstimate" class="text-link" href="details.html#calc" hidden>Рассчитать доход за рейс <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </div>
     <p class="tour-disclaimer"><span class="world-only">Контейнеровоз показан как пример судна международного флота. Порты захода и срок контракта зависят от рейса. </span>На схеме показан пример расположения рабочих мест. Доход указан ориентировочно. Вакансии, оплату и требования к документам подтверждает судовладелец.</p>
@@ -501,7 +503,7 @@
     </div>
     <div class="chart-note">
       <p>Доход указан за месяц в море. Ставка, порт посадки и даты рейса зависят от контракта.</p>
-      <a href="details.html#calc">Рассчитать доход <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="details.html?route=comfort#calc" id="mapEstimate"><span>Рассчитать доход</span> <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </div>
 </section>
@@ -580,6 +582,13 @@
     <tfoot></tfoot>
   </table>
 </div>
+<aside class="trip-story">
+  <div><span class="label">Первый рейс · Владивосток</span>
+    <p>«Через месяц всё было готово, помогли подготовиться к собеседованию и порекомендовали компании — подписал контракт».</p>
+    <small>Алексей С. · Матрос</small>
+  </div>
+  <a class="text-link" href="#reviews">Читать истории моряков <svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></a>
+</aside>
 <p class="pricing-note">Повышение до вахтенного матроса (120 000 ₽), краболовный флот Камчатки (150 000 ₽) и международный флот — доступны для всех моряков с цензом. <a href="details.html#calc" style="color:var(--gold);text-decoration:underline;text-underline-offset:3px">Калькулятор окупаемости, подробные карьерные пути и FAQ &rarr;</a></p>
 </div>
 </section>
@@ -641,13 +650,20 @@
 <div style="position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden" aria-hidden="true" tabindex="-1">
   <input type="text" id="formWebsite" name="website" autocomplete="off" tabindex="-1">
 </div>
-<div class="form-group"><input type="text" id="formName" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" required></div>
-<div class="form-group"><input type="tel" id="formPhone" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" required></div>
-<div class="form-group"><select id="formRole" aria-label="Должность или практика"><option value="" selected>Должность или практика</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="pump">Донкерман</option><option value="reefer">Судовой электрик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
-<div class="form-group" hidden><select id="formVessel" aria-label="Предпочтение по судну"><option value="">Любой тип судна</option><option value="fish">Рыболовный траулер</option><option value="crab">Краболовное судно</option><option value="tanker">Танкер</option><option value="world">Контейнеровоз · Международный флот</option></select></div>
-<div class="form-group" hidden><select id="formCabin" aria-label="Пожелание по размещению"><option value="">Без пожеланий по каюте</option><option value="2">Пожелание — двухместная каюта</option><option value="4">Пожелание — четырёхместная каюта</option></select></div>
-<div class="form-group"><select id="formPackage" aria-label="Интересующий пакет"><option value="" disabled selected>Какой пакет интересует?</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
-<div class="form-group"><input type="text" id="formCity" placeholder="Ваш город" aria-label="Ваш город" autocomplete="address-level2"></div>
+<p class="trip-ref" hidden>По рекомендации друга? При первом звонке назовите менеджеру имя того, кто вас пригласил.</p>
+<details class="trip-options">
+  <summary><span id="tripSummary">Уточнить пожелания</span><span id="tripEdit" hidden>Изменить</span></summary>
+  <div class="trip-fields">
+    <div class="form-group"><label for="formVessel">Судно</label><select id="formVessel" aria-label="Предпочтение по судну"><option value="">Любой тип судна</option><option value="fish">Рыболовный траулер</option><option value="crab">Краболовное судно</option><option value="tanker">Танкер</option><option value="world">Контейнеровоз · Международный флот</option></select></div>
+<div class="form-group"><label for="formRole">Должность или практика</label><select id="formRole" aria-label="Должность или практика"><option value="" selected>Любая должность</option><option value="deck">Матрос</option><option value="bridge">Вахтенный матрос</option><option value="engine">Моторист</option><option value="factory">Матрос-обработчик</option><option value="pump">Донкерман</option><option value="reefer">Судовой электрик</option><option value="cabins">Дневальная (уборщица)</option><option value="cadet">Практика «Юнга» для плавценза</option></select></div>
+<div class="form-group"><label for="formCabin">Пожелание по каюте</label><select id="formCabin" aria-label="Пожелание по размещению"><option value="">Без пожеланий по каюте</option><option value="2">Пожелание — двухместная каюта</option><option value="4">Пожелание — четырёхместная каюта</option></select></div>
+<div class="form-group"><label for="formPackage">Услуга</label><select id="formPackage" aria-label="Интересующий пакет"><option value="" selected>Без выбора пакета</option><option value="docs">Сопровождение (Документы) — 65 000 ₽</option><option value="start">Старт карьеры — 120 000 ₽</option><option value="pro">Карьера PRO — 240 000 ₽</option><option value="renew">Продление документов — от 30 000 ₽</option><option value="contract">Новый контракт — 45 000 ₽</option><option value="full">Полный апгрейд — от 80 000 ₽</option><option value="upgrade">Повышение до вахтенного матроса — 120 000 ₽</option><option value="crab">Краболовный флот — Камчатка — 150 000 ₽</option><option value="start-crab">Старт + краболовный флот — 270 000 ₽</option><option value="global">Международный флот (под флагом)</option><option value="unsure">Пока не определился</option></select></div>
+    <div class="form-group"><label for="formCity">Город <span>по желанию</span></label><input type="text" id="formCity" autocomplete="address-level2" placeholder="Ваш город"></div>
+  </div>
+</details>
+<div class="form-group"><label for="formName">Имя</label><input type="text" id="formName" placeholder="Как к вам обращаться?" autocomplete="given-name" required></div>
+<div class="form-group"><label for="formPhone">Телефон</label><input type="tel" id="formPhone" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
+<div class="form-group" id="questionBox" hidden><label for="formQuestion">Что хотите уточнить? <span>по желанию</span></label><textarea id="formQuestion" rows="3" maxlength="240" placeholder="Например, кто оплачивает дорогу до порта?"></textarea></div>
 <button type="submit" class="btn btn--gold btn--lg form-submit" id="formSubmitBtn">Получить консультацию &rarr;</button>
 <p id="validation" role="alert"></p>
 <p class="form-note">Как мы обрабатываем данные, описано в <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</p>
@@ -728,12 +744,13 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/js/app.js?v=fold1" defer></script>
+<script src="assets/js/journey.js?v=trip1" defer></script>
+<script src="assets/js/app.js?v=trip1" defer></script>
 <script src="assets/js/packages.js" defer></script>
 <script src="assets/js/select.js?v=fold1" defer></script>
-<script src="assets/js/marine.js?v=fold1" defer></script>
+<script src="assets/js/marine.js?v=trip1" defer></script>
 <script src="assets/js/sections.js?v=smooth2" defer></script>
 <script src="assets/js/ship-playback.js?v=smooth2" defer></script>
-<script src="assets/js/tour.js?v=bridge2" defer></script>
+<script src="assets/js/tour.js?v=trip1" defer></script>
 </body>
 </html>
