@@ -465,3 +465,16 @@
   @keyframes guide-up {from{opacity:.12;transform:translateY(15px)}to{opacity:1;transform:none}}
   @keyframes guide-turn {from{transform:rotate(-52deg)}to{transform:rotate(var(--bearing,0deg))}}
 }
+
+/* Keep the ship above a caption that may wrap to two lines. */
+.guide-work-grid:not([data-work="start"]) .guide-photos figure {
+  padding-top:min(51%,310px);
+  background:#061629;
+}
+.guide-photos img.guide-vessel {
+  height:auto;
+  max-height:100%;
+  object-position:center 10%;
+  mask-image:linear-gradient(black 80%,transparent);
+  -webkit-mask-image:linear-gradient(black 80%,transparent);
+}
