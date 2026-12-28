@@ -1,5 +1,5 @@
-// Play each entrance as one group. Only the small-screen panels that
-// follow the finger need a scrubbed GSAP timeline.
+// Large panels follow the scroll. Short text and card entrances can run
+// independently on the compositor, including while WebGL is starting.
 (() => {
   'use strict';
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
@@ -11,12 +11,18 @@
   const played = new Set();
   const tracked = new Map();
 
+  // Prepare only nearby panels. Do not retain large textures after a pass.
+  const panels = document.querySelectorAll('.tour-layout,.passage,.chart-frame,.pricing-panel,.reviews-grid');
+  const prepare = new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries) target.classList.toggle('in-view',isIntersecting);
+  },{rootMargin:'180px 0px'});
+
   function scene(selector, compose) {
     document.querySelectorAll(selector).forEach(block=>scenes.set(block,compose));
   }
   // Use native transform and opacity keyframes. The browser can composite
   // them while the main thread is loading images or starting WebGL.
-  const easeOut = 'cubic-bezier(.16,1,.3,1)';
+  const easeOut = 'cubic-bezier(.165,.84,.44,1)';
   const easeBoth = 'cubic-bezier(.65,0,.35,1)';
   function play(block) {
     const group = new Set();
@@ -85,6 +91,7 @@
     const left=block.matches(':first-child');
     from(block,left?'translate(-13%,56px) rotate(-2deg)':'translate(13%,56px) rotate(2deg)',780,0,.2);
   });
+  scene('.trip-story',(block,from)=>from(block,'translateY(24px)',740));
   scene('.diligence > div:first-child',(block,from,small)=>{
     from(block,small?'translateX(-42px)':'translateX(-130px)',840);
   });
@@ -167,7 +174,7 @@
       if (rect.top < innerHeight*.25 || target.matches(':focus-within')) continue;
       play(target);
     }
-  },{rootMargin:'0px 0px 32px'});
+  },{rootMargin:'0px 0px 12px'});
   const exit = new IntersectionObserver(entries=>{
     for (const {target,isIntersecting,boundingClientRect:rect} of entries) {
       if (isIntersecting) continue;
@@ -176,25 +183,45 @@
     }
   },{rootMargin:'140px 0px'});
   function configure() {
+    prepare.disconnect();
+    panels.forEach(panel=>panel.classList.remove('in-view'));
     enter.disconnect();
     exit.disconnect();
     for (const block of running.keys()) finish(block);
     for (const block of tracked.keys()) release(block);
     if (reduced.matches || pause?.getAttribute('aria-pressed')==='true') return;
-    if (narrow.matches && window.gsap && window.ScrollTrigger) {
+    const small = narrow.matches;
+    if (!small) panels.forEach(panel=>prepare.observe(panel));
+    if (window.gsap && window.ScrollTrigger) {
       track('.tour-left','.tour-layout',510,tl=>{
-        tl.from('.tour-helm',{x:-32,opacity:0,duration:.68},0)
-          .from('.tour-figure',{xPercent:22,y:12,scale:.76,rotation:3,duration:1.15,ease:'power2.inOut'},0);
+        tl.from('.tour-helm',{x:small?-32:-76,opacity:0,duration:.68},0)
+          .from('.tour-figure',{xPercent:small?22:34,y:small?12:42,scale:.76,rotation:3,duration:1.15,ease:'power2.inOut'},0);
+      });
+      if (!small) track('.tour-info','.tour-layout',455,(tl,block)=>{
+        tl.from(block,{xPercent:30,y:24,opacity:.1,duration:.95,ease:'power2.inOut'});
       });
       track('.deckhand','.passage',520,(tl,block)=>{
-        tl.from(block,{clipPath:'inset(35% 0% 35% 0% round 28px)',scale:.94,duration:1.13,ease:'power3.inOut'});
+        tl.fromTo(block,{
+          clipPath:small?'inset(35% 0% 35% 0% round 28px)':'inset(0% 65% 0% 5% round 40px)',
+          x:small?0:60,scale:.94
+        },{
+          clipPath:'inset(0% 0% 0% 0% round 26px)',clearProps:'clipPath',
+          x:0,scale:1,duration:1.13,ease:'power3.inOut'
+        });
       });
       track('.chart-frame','.chart-frame',490,tl=>{
-        tl.from('.routes button',{opacity:0,y:24,stagger:.09,duration:.64});
+        tl.from('.routes button',{opacity:0,x:small?0:-54,y:small?24:0,stagger:.09,duration:.64});
+        if (!small) tl.from('.paths',{x:58,opacity:0,duration:.75},.14);
+      });
+      if (!small) track('.pricing-panel.active','.pricing-panel.active',490,(tl,block)=>{
+        const cards=block.querySelectorAll('.p-card');
+        tl.from(cards[1],{y:55,scale:.94,duration:.75},0)
+          .from([cards[0],cards[2]],{xPercent:i=>i?-91:91,y:74,rotation:i=>i?6:-6,
+            scale:.89,duration:1.12,ease:'power2.inOut'},.02);
       });
       track('#form','#form',510,tl=>{
         tl.from('.cta-video-bg',{opacity:.08,y:48,duration:1.12,ease:'power3.inOut'},0)
-          .from('.form-intro',{x:-40,opacity:0,duration:.84},.16);
+          .from('.form-intro',{x:small?-40:-115,opacity:0,duration:.84},.16);
       });
     }
     for (const block of scenes.keys()) {

@@ -48,6 +48,11 @@
 /* No layer hints on distant panels. Chromium can run the first-screen
    drift and the portrait zoom directly from the scroll timeline. */
 @media(min-width:921px) and (prefers-reduced-motion:no-preference) {
+  .tour-layout.in-view :is(.tour-figure,.tour-info),
+  .passage.in-view .deckhand,
+  .chart-frame.in-view :is(.routes button,.paths),
+  .pricing-panel.in-view .p-card,
+  .reviews-grid.in-view .review-card {will-change:transform}
   .index .p-card {transform-origin:50% 12%}
   .index .review-card {transform-origin:50% 100%}
   .index .p-card,.index .review-card {transition:none}

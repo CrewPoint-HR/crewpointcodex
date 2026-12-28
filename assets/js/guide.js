@@ -205,12 +205,16 @@
       const el = item.target;
       entries.unobserve(el);
       if (reduced.matches || el.matches(':focus-within') || item.boundingClientRect.top < 90) continue;
-      const side = el.matches('.guide-port,.guide-invite');
-      el.animate([{opacity:.18,transform:side?'translateX(26px)':'translateY(25px)'},
-                  {opacity:1,transform:'none'}],
-        {duration:560,easing:'cubic-bezier(.16,.76,.19,1)'});
+      // Match the calculator's entrance. A control must stay still once focused.
+      const entrance = el.animate([
+        {opacity:0,transform:'translateY(17px)'},
+        {opacity:1,transform:'none'}
+      ],{duration:740,easing:'cubic-bezier(.16,.76,.19,1)'});
+      const finish = () => entrance.finish();
+      el.addEventListener('focusin',finish);
+      entrance.onfinish = entrance.oncancel = () => el.removeEventListener('focusin',finish);
     }
-  },{rootMargin:'0px 0px 24px'});
-  all('.guide-description, .guide-port, .guide-aside, .guide-rates, .guide-answers, .guide-stub, .guide-invite, .form-intro')
+  },{rootMargin:'0px 0px 12px'});
+  all('.guide-description, .guide-port, .guide-aside, .guide-rates, .guide-answers, .guide-stub, .guide-invite, .form-intro, #ctaForm')
     .forEach(el => entries.observe(el));
 })();
