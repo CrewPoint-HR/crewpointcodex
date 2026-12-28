@@ -84,6 +84,9 @@
   });
   window.addEventListener('hashchange',readRoute);
   readRoute();
+  const saved = trip.codes().plan;
+  if (!trip.shared && !query.has('route') && !location.hash.startsWith('#path-') &&
+      !routeFor(saved) && rates.some(rate => rate.dataset.fee === saved)) priceFor(saved);
   for (const view of chapters) {
     view.querySelector('[href="#calc"]')?.addEventListener('click',()=>{
       if (routeFor(trip.currentPlan())!==view.dataset.chapter) trip.estimate(view.dataset.plan);

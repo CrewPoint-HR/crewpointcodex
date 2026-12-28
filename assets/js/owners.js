@@ -9,7 +9,9 @@
   const count = byId('berths');
   const date = byId('boarding');
   const urgent = byId('urgent');
+  const surcharge = Number(urgent.dataset.surcharge);
   const fleet = byId('costFleet');
+  const urgencyNotes = all('[data-urgent-note]');
   const daily = byId('dailyCost');
   const ownDays = byId('ownDays');
   const agencyDays = byId('agencyDays');
@@ -33,7 +35,7 @@
   function quote() {
     const data = active().dataset;
     const usd = 'usd' in data;
-    const price = Number(data.fee) * count.valueAsNumber * (urgent.checked ? 130 : 100) / 100;
+    const price = Number(data.fee) * count.valueAsNumber * (urgent.checked ? 100 + surcharge : 100) / 100;
     return {usd, price, formatted:money.format(price) + (usd ? ' $' : ' ₽')};
   }
   function compare() {
@@ -43,7 +45,7 @@
     set('agencyTerm', days(agencyDays.value));
     ownDays.setAttribute('aria-valuetext', days(ownDays.value));
     agencyDays.setAttribute('aria-valuetext', days(agencyDays.value));
-    set('countLabel', count.validity.valid ? count.valueAsNumber + ' чел. · ' + (urgent.checked ? 'срочно, +30%' : 'стандарт') : 'Уточните количество');
+    set('countLabel', count.validity.valid ? count.valueAsNumber + ' чел. · ' + (urgent.checked ? 'срочно, +' + surcharge + '%' : 'стандарт') : 'Уточните количество');
     const invalid = !count.validity.valid || !daily.validity.valid;
     const needsRate = usd && (!rate.value || !rate.validity.valid);
     const independent = daily.valueAsNumber * ownDays.valueAsNumber;
@@ -91,6 +93,7 @@
     compare();
   }
   function resetDays() {
+    for (const note of urgencyNotes) note.hidden = !urgent.checked;
     agencyDays.min = urgent.checked ? 1 : 10;
     agencyDays.max = urgent.checked ? 7 : 14;
     agencyDays.value = urgent.checked ? 7 : 12;
@@ -128,11 +131,50 @@
     else update();
   });
 
-  // Draft stays on the page until the visitor chooses a messenger.
+  // Only the optional port notes survive reloads in this tab. The draft itself stays in memory.
+  const requirements = byId('requirements');
+  const notesKey = 'crewpoint:owner-notes:' + location.pathname;
+  function storageUnavailable() {
+    set('requirementsInfo','Необязательно. Текст сохранится до перезагрузки страницы.');
+  }
+  try {
+    requirements.value = sessionStorage.getItem(notesKey) || '';
+    if (requirements.value) requirements.closest('details').open = true;
+  } catch { storageUnavailable(); }
+  requirements.addEventListener('input', () => {
+    try {
+      if (requirements.value.trim()) sessionStorage.setItem(notesKey,requirements.value);
+      else sessionStorage.removeItem(notesKey);
+    } catch { storageUnavailable(); }
+  });
+
+  // Refresh only generated lines that changed. Keep additions and edits made in the preview.
   const draft = byId('draft');
   const dialog = byId('draftDialog');
   const copy = byId('copyBrief');
-  let original;
+  let previous;
+  function updateDraft(fields) {
+    if (!previous || !draft.value.trim()) {
+      draft.value = ['Здравствуйте! Нужен подбор экипажа.', ...fields,
+        'Подтвердите, пожалуйста, сроки и стоимость.'].filter(Boolean).join('\n');
+    } else {
+      let text = draft.value;
+      const added = [];
+      fields.forEach((value,i) => {
+        const old = previous[i];
+        if (value === old) return;
+        if (old && text.includes(old)) {
+          text = text.replace(old, () => value);
+        } else if (value) {
+          // A new requirement or a line the visitor rewrote by hand.
+          added.push(value);
+        }
+      });
+      if (added.length) text += '\n' + added.join('\n');
+      draft.value = text;
+    }
+    previous = fields;
+  }
   function refreshLinks() {
     copy.textContent = 'Скопировать текст';
     copy.disabled = !draft.value.trim();
@@ -157,20 +199,20 @@
     event.preventDefault();
     date.min = today();
     if (!form.reportValidity()) return;
-    const text = [
-      'Здравствуйте! Нужен подбор экипажа.',
+    const note = requirements.value.trim();
+    updateDraft([
       'Флот — ' + active().text,
       'Должность — ' + (rating.value==='Другая должность' ? 'уточню в чате' : rating.value),
       'Количество — ' + count.valueAsNumber + ' чел.',
       'Дата посадки — ' + (date.value ? byId('dateText').textContent : 'по согласованию'),
-      'Срок подбора — ' + (urgent.checked ? 'до 7 дней (+30%)' : '10–14 дней'),
-      'Ориентир по стоимости — от ' + quote().formatted + '.',
-      'Подтвердите, пожалуйста, сроки и стоимость.'
-    ].join('\n');
-    if (!draft.value.trim() || original !== text) draft.value = text;
-    original = text;
+      'Срок подбора — ' + (urgent.checked ? 'до 7 дней (+' + surcharge + '%)' : '10–14 дней'),
+      'Стоимость подбора без скидки — от ' + quote().formatted + '.',
+      note && 'Порт и особые требования — ' + note
+    ]);
     refreshLinks();
     dialog.showModal();
+    dialog.scrollTop = 0;
+    draft.scrollTop = 0;
   });
   const cinema = byId('filmDialog');
   const video = cinema.querySelector('video');

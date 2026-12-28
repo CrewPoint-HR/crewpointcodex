@@ -4,7 +4,7 @@
   font-family:var(--font-display); color:var(--ink); letter-spacing:-.037em; line-height:1.15; font-weight:690;
 }
 .for-owners main .title { margin:0; }
-.for-owners main :is(button,input,select),.o-modal :is(button,textarea) { font-family:inherit; }
+.for-owners main :is(button,input,select,textarea),.o-modal :is(button,textarea) { font-family:inherit; }
 .for-owners main button:enabled,.o-modal button:enabled { cursor:pointer; }
 .for-owners main :is(.text-link,.btn) .symbol,.o-modal .btn .symbol { width:19px;height:19px;transition:transform .28s; }
 .for-owners main :is(.text-link,.btn):hover .symbol,.o-modal .btn:hover .symbol { transform:translateX(4px); }
@@ -60,13 +60,13 @@
 .brief-row {display:grid;grid-template-columns:.86fr 1.14fr;gap:16px;}
 .brief-row .o-field + .o-field {margin:0;}
 .o-field label,.days-field label {display:block;font-size:14px;font-weight:500;line-height:1.4;color:#cedae6;margin-bottom:8px;}
-.o-field :is(.select-trigger,select),.sailing-date,.counter,.scenario input[type=number],.o-modal textarea {
+.o-field :is(.select-trigger,select),.sailing-date,.counter,.scenario input[type=number],.brief-extra textarea,.o-modal textarea {
   border:1px solid #bfd4e538;background:#081a2ebd;box-shadow:inset 0 1px 4px #0013273d;
   height:var(--field-h);min-width:0;width:100%;border-radius:11px;padding:0 15px;
   font-size:16px;font-weight:475;color:var(--ink);line-height:1.4;transition:border-color .2s,background .2s;
 }
 .o-field :is(.select-trigger,.counter,.sailing-date):hover,.o-field .select-trigger[aria-expanded=true],
-.o-field :is(.sailing-date,.counter):focus-within,.scenario input:focus,.o-modal textarea:focus {border-color:#edc379a8;background:#0d243a;}
+.o-field :is(.sailing-date,.counter):focus-within,.scenario input:focus,.brief-extra textarea:focus,.o-modal textarea:focus {border-color:#edc379a8;background:#0d243a;}
 .counter {display:flex;align-items:center;padding:0 2px;}
 .counter button {background:none;border:none;color:var(--gold-light);height:44px;min-width:40px;line-height:1;}
 .counter button .symbol {width:18px;stroke-width:2;}
@@ -90,10 +90,18 @@
 .expedite input:checked + span:after {transform:translateX(15px);background:#13273c;}
 .expedite input:focus-visible + span {outline:2px solid var(--gold);outline-offset:3px;}
 .brief-total {
-  border-top:var(--fine);padding-top:19px;margin-bottom:20px;
+  border-top:var(--fine);padding-top:19px;margin-bottom:8px;
   display:flex;align-items:center;gap:4px 10px;justify-content:space-between;flex-wrap:wrap;font-size:15px;
 }
 .brief-total output {font:720 clamp(21px,1.75vw,26px)/1.2 var(--font-display);letter-spacing:-.03em;color:var(--gold-light);white-space:nowrap;}
+.brief-extra {margin-top:5px;}
+.for-owners main .brief-extra summary {color:var(--gold-light);font-size:14px;min-height:44px;padding:12px 0;}
+.brief-extra textarea {display:block;height:auto;resize:vertical;min-height:76px;padding:11px 14px;font-weight:400;}
+.for-owners main .brief-extra p,.brief-terms {font-size:13px;color:#c0d0e0;line-height:1.45;margin:7px 0 17px;}
+.brief-extra + .expedite {margin-top:4px;}
+.brief-terms a {color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;}
+.brief-terms [data-urgent-note] {color:var(--ink);}
+.cost-result .brief-terms {margin:9px 0 0;font-size:14px;}
 .brief .btn,.cost-result .btn {width:100%;gap:16px;}
 .commitments {
   display:flex;align-items:center;justify-content:space-between;list-style:none;gap:20px;
@@ -188,7 +196,7 @@
 .scenario,.cost-result {padding:clamp(30px,3.8vw,60px);min-width:0;--field-h:52px;}
 .scenario {display:grid;gap:23px;background:#0a1a2a;align-content:center;}
 .scenario input[type=number],.scenario .select-trigger {background:#142c42;}
-.scenario input::placeholder,.o-modal textarea::placeholder {color:#a5b8c8;}
+.scenario input::placeholder,.brief-extra textarea::placeholder,.o-modal textarea::placeholder {color:#a5b8c8;}
 .days-field label {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;}
 .days-field output {color:var(--gold-light);font-size:16px;}
 .days-field input {width:100%;margin:0;height:26px;display:block;cursor:pointer;accent-color:var(--gold);}

@@ -130,7 +130,11 @@ window.crewTrip = (() => {
     const link=event.target.closest('a');
     if(!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if(link.hasAttribute('data-ask')) byId('questionBox').hidden=false;
-    if(link.dataset.choice) selectPlan(link.dataset.choice);
+    if (link.dataset.choice) {
+      // An explicit choice takes precedence over an earlier edit in the form.
+      manual.delete('plan');
+      selectPlan(link.dataset.choice);
+    }
   });
   return {codes,selectShip,selectPlan,selectRoute,initialPlan,shared,get invited(){return invited;}};
 })();

@@ -269,13 +269,14 @@ if (estimate) {
         }
         const crab = isCrab(plan);
         $('#calcPlan').dataset.choice=plan;
+        const cost = id => format(Number(chips.find(chip => chip.dataset.plan === id).dataset.value));
         const note = {
             docs:'Для тех, кто сам нашёл работу. Введите ставку из своей вакансии.',
             start:'Подготовка к первому рейсу. Уже нашли работодателя? Сравните с пакетом «Документы».',
             pro:'Сначала первый рейс, затем повышение. Из дохода за один рейс вычитаем стоимость обоих этапов.',
             upgrade:'Для моряков со стажем. Расчёт за один рейс вахтенным матросом после повышения.',
             crab:'Если у вас уже был рейс, учитываем подготовку к переходу на краболов и доход за одну путину.',
-            'start-crab':'120 000 ₽ за старт и 150 000 ₽ за переход. Доход только за одну путину, без зарплаты за первый рейс на траулере.'
+            'start-crab':cost('start') + ' ₽ за старт и ' + cost('crab') + ' ₽ за переход. Доход только за одну путину, без зарплаты за первый рейс на траулере.'
         }[plan];
         $('#planInfo').hidden = !note;
         setText('planInfo',note || '');
@@ -443,7 +444,7 @@ if(formSubmitBtn){
 
         formSubmitBtn.disabled=true;formSubmitBtn.textContent='Отправка...';
 
-        var now=new Date(),time=now.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),page=window.location.pathname.includes('details')?'details.html':'index.html';
+        var now=new Date(),time=now.toLocaleString('ru-RU',{timeZone:window.CREWPOINT?.office?.timeZone,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),page=window.location.pathname.includes('details')?'details.html':'index.html';
 
         // Keep the existing endpoint contract, including when a package and a role are both selected.
         const position = $('#formRole');
@@ -587,14 +588,37 @@ function initRipple(){var isTouch='ontouchstart' in window&&!window.matchMedia('
 // DYNAMIC ONLINE STATUS
 // ══════════════════════════════════════
 
-function initOnlineStatus(){
-    var statusDot=$('.sheet-status-dot'),statusText=$('.sheet-status-text');if(!statusDot||!statusText)return;
-    var now=new Date(),hour=now.getHours(),minute=now.getMinutes(),day=now.getDay(),isWeekday=day>=1&&day<=5,isSaturday=day===6,isSunday=day===0,online=false,message='';
-    if(isWeekday&&hour>=9&&hour<20){online=true;if(hour<12)message='Онлайн · Ответим за 5–10 минут';else if(hour<17)message='Онлайн · Ответим за 5 минут';else message='Онлайн · Ответим до конца дня';}
-    else if(isSaturday&&hour>=10&&hour<18){online=true;message='Онлайн · Работаем в субботу';}
-    else{online=false;if(isSunday||(isSaturday&&hour>=18))message='Офлайн · Ответим в понедельник в 9:00';else if(isWeekday&&hour<9)message='Офлайн · Ответим сегодня в 9:00';else if(isWeekday&&hour>=20)message='Офлайн · Ответим '+(day===5?'в понедельник':'завтра')+' в 9:00';else message='Офлайн · Скоро будем онлайн';}
-    statusDot.style.background=online?'var(--green)':'var(--text-muted)';statusDot.style.animationPlayState=online?'running':'paused';
-    statusText.innerHTML='<span class="sheet-status-dot" style="background:'+(online?'var(--green)':'var(--text-muted)')+';animation-play-state:'+(online?'running':'paused')+'"></span>'+message;
+function initOnlineStatus() {
+    const status = $('#officeStatus');
+    const office = window.CREWPOINT?.office;
+    if (!status || !office) return;
+    const clock = new Intl.DateTimeFormat('en-GB', {
+        timeZone: office.timeZone, weekday: 'short', hour: '2-digit', hourCycle: 'h23'
+    });
+    const week = [office.weekdays,office.weekdays,office.weekdays,office.weekdays,
+                  office.weekdays,office.saturday,null];
+    const time = hour => String(hour).padStart(2, '0') + ':00 ' + office.label;
+    function refresh() {
+        const parts = Object.fromEntries(clock.formatToParts(new Date()).map(p => [p.type,p.value]));
+        const day = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(parts.weekday);
+        const hours = week[day];
+        const online = !!hours && parts.hour >= hours[0] && parts.hour < hours[1];
+        let message;
+        if (online) {
+            message = 'На связи до ' + time(hours[1]);
+        } else {
+            const offset = hours && parts.hour < hours[0] ? 0 : day === 5 ? 2 : 1;
+            const next = week[(day + offset) % 7];
+            const when = ['сегодня', 'завтра', 'в понедельник'][offset];
+            message = 'Ответим ' + when + ' с ' + time(next[0]);
+        }
+        status.textContent = 'Чат · ' + message;
+        $$('.sheet-status-dot, .contact-trigger-dot').forEach(dot => dot.classList.toggle('closed', !online));
+    }
+    refresh();
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    setInterval(() => { if (!document.hidden) refresh(); }, 60000);
 }
 
 // ══════════════════════════════════════
@@ -602,25 +626,6 @@ function initOnlineStatus(){
 // ══════════════════════════════════════
 
 var calcCtaSheet=$('#calcCtaSheet');if(calcCtaSheet)calcCtaSheet.addEventListener('click',openSheet);
-
-// ══════════════════════════════════════
-// FOR-OWNERS: CALCULATOR
-// ══════════════════════════════════════
-
-(function(){
-  var fleetSelect=$('#calcFleet'),daysRange=$('#calcDays'),daysDisplay=$('#calcDaysDisplay'),lossEl=$('#calcLoss'),costEl=$('#calcCost'),saveEl=$('#calcSave'),ourDaysEl=$('#calcOurDays'),saveInline=$('#calcSaveInline'),costInline=$('#calcCostInline');
-  var costMap={100000:20000,150000:30000,200000:40000,300000:40000};
-  var fmt=function(n){return n>=1000000?(n/1000000).toFixed(1).replace('.',',')+' млн ₽':n.toLocaleString('ru-RU')+' ₽';};
-  var update=function(){
-    var dailyLoss=parseInt(fleetSelect.value,10),days=parseInt(daysRange.value,10),ourDays=12,serviceCost=costMap[dailyLoss]||40000,totalLoss=dailyLoss*days,ourLoss=dailyLoss*ourDays,saved=totalLoss-ourLoss-serviceCost;
-    daysDisplay.textContent=days+' '+(new Intl.PluralRules('ru').select(days)==='one'?'день':new Intl.PluralRules('ru').select(days)==='few'?'дня':'дней');
-    lossEl.textContent=fmt(totalLoss); costEl.textContent='от '+fmt(serviceCost); saveEl.textContent=saved>0?fmt(saved):'0 ₽';
-    if(ourDaysEl)ourDaysEl.textContent=ourDays+' дней';
-    if(saveInline)saveInline.textContent=saved>0?fmt(saved):'0 ₽';
-    if(costInline)costInline.textContent='от '+fmt(serviceCost);
-  };
-  if(fleetSelect&&daysRange){fleetSelect.addEventListener('change',update);daysRange.addEventListener('input',update);update();}
-})();
 
 // ══════════════════════════════════════
 // FOR-OWNERS: TIMELINE REVEAL
@@ -684,16 +689,7 @@ function applyConfig(){
     });
 
     // Telegram
-    if(isOwners){
-        $$('a[href*="t.me/"]').forEach(function(el){
-            var h=el.getAttribute('href')||'';
-            if(h.indexOf('DXBiller')!==-1||h.indexOf('DXLR24')!==-1)el.href=tg;
-        });
-    }else{
-        $$('a[href*="t.me/crewpoint"],a[href*="t.me/CrewPoint"]').forEach(function(el){
-            el.href=tg;
-        });
-    }
+    $$('a[href^="https://t.me/"]').forEach(function(el){ el.href=tg; });
 
     // Динамический год в футере
     var yr=new Date().getFullYear();

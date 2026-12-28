@@ -60,9 +60,9 @@
   .index .p-card.recommended {box-shadow:0 0 0 2px #f4bf7459,0 12px 28px #dca54917}
   .native-drift .hero-copy {animation-name:sail-left}
   .native-drift .logbook {animation-name:sail-right}
-  .native-drift :is(.watch,.tour-entry) {animation-name:sail-up}
+  .native-drift .watch {animation-name:sail-up}
   .native-drift .tide {animation-name:tide-in}
-  .native-drift :is(.hero-copy,.logbook,.watch,.tour-entry,.tide) {
+  .native-drift :is(.hero-copy,.logbook,.watch,.tide) {
     animation-duration:auto;
     animation-timing-function:ease-in-out;
     animation-fill-mode:both;

@@ -478,3 +478,15 @@
   mask-image:linear-gradient(black 80%,transparent);
   -webkit-mask-image:linear-gradient(black 80%,transparent);
 }
+
+.guide-prices .returning-link {margin-top:16px}
+.guide-prices .returning-link svg {transform:rotate(90deg)}
+.guide-rates #returning {
+  padding:36px 0 14px;
+  font:700 clamp(21px,1.85vw,27px)/1.25 var(--font-display);
+  letter-spacing:-.03em;color:var(--gold-light);border-bottom:var(--line)
+}
+.guide-rate-body li strong {white-space:nowrap}
+@media (min-width:961px) and (min-height:720px) {
+  .guide-prices .guide-aside {position:sticky;top:calc(var(--bar) + 32px)}
+}

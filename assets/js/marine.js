@@ -220,7 +220,6 @@
       .from('.enrol',{opacity:0,y:8},.05)
       .from('.pitch h1 span',{opacity:0,y:22,stagger:.09},.12)
       .from('.pitch p,.voyage-actions',{opacity:0,y:12,stagger:.08},.33)
-      .from('.tour-entry',{opacity:0,duration:.55},.78)
       .from('.logbook',{opacity:0,y:18},.31)
       .from('.itinerary details',{opacity:0,x:12,stagger:.1,duration:.5},.47)
       .from('.itinerary details',{'--draw':0,stagger:.12,duration:.55},.54)
@@ -237,7 +236,7 @@
     });
     transition.to('.hero-copy',{x:'-4vw',y:-64,duration:.62},.06)
       .to('.logbook',{x:'4vw',duration:.62},.06)
-      .to('.watch,.tour-entry',{y:'-8vh',duration:.76},.05)
+      .to('.watch',{y:'-8vh',duration:.76},.05)
       .fromTo('.tide',{y:0,yPercent:101,opacity:0},{y:0,yPercent:0,opacity:1,duration:.76},.05);
   }
   let passage, sky;
