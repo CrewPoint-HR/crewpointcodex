@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   const qs = s => document.querySelector(s);
   const all = s => [...document.querySelectorAll(s)];
@@ -147,10 +147,9 @@
   const initial = routes.find(route=>route.getAttribute('aria-controls')===requested);
   if (initial) chooseRoute(initial);
 
-  if (!intro || !window.gsap || !window.ScrollTrigger) return;
+  if (!intro || !window.gsap) return;
   const timelines = CSS.supports('animation-timeline: scroll(root)') &&
     CSS.supports('animation-range: entry 0% entry 100%') && CSS.supports('view-timeline-inset: 0 29%');
-  if (!timelines) gsap.registerPlugin(ScrollTrigger);
   // The same curve drives the painted wake and the vessel. Refit it when a
   // paragraph wraps, without measuring the page during scroll.
   function animatePassage() {
@@ -183,12 +182,9 @@
     fit();
     const observer = new ResizeObserver(fit);
     steps.forEach(step=>observer.observe(step));
-    const list=qs('.voyage-steps');
-    if (timelines) list.classList.add('native-legs');
-    else animateLegs(steps,legs);
+    if (!timelines) animateLegs(steps,legs);
     return () => {
       observer.disconnect();
-      list.classList.remove('native-legs');
       legs.forEach(({lamp,leg})=>{lamp.remove();leg?.remove();});
     };
   }
@@ -244,18 +240,48 @@
       .to('.watch',{y:'-8vh',duration:.76},.05)
       .fromTo('.tide',{y:0,yPercent:101,opacity:0},{y:0,yPercent:0,opacity:1,duration:.76},.05);
   }
-  let passage, sky;
-  function syncSky() {
-    sky?.revert();
-    const enabled = !paused && !mobile.matches && !reduced.matches;
-    document.body.classList.toggle('native-drift',!paused && !reduced.matches && timelines);
-    sky = enabled && !timelines ? gsap.context(parallax) : null;
+  // Loading ScrollTrigger starts its frame loop even without any triggers.
+  // Only older engines need it, and the intro above is independent of it.
+  if (!timelines) {
+    // The local UMD build expects a classic script, not an ES module.
+    await new Promise(resolve=>{
+      const plugin=document.createElement('script');
+      plugin.src='assets/vendor/ScrollTrigger.min.js';
+      plugin.onload=plugin.onerror=resolve;
+      document.head.append(plugin);
+    });
+    if (!window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
   }
+
+  // Retire the scroll timelines as soon as their section is out of range.
+  // In particular, the SVG wake and number colours need paint on WebKit.
+  const horizon=qs('.horizon'), route=qs('.passage');
+  const legs=qs('.voyage-steps');
+  function setLocalMotion(section,active) {
+    section.classList.toggle('native-drift',active);
+    if (section===route) legs.classList.toggle('native-legs',active);
+  }
+  const localMotion = timelines && new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries)
+      setLocalMotion(target,isIntersecting && !paused && !reduced.matches);
+  },{rootMargin:'160px 0px'});
+  let passage, sky;
   function syncMotion() {
-    syncSky();
+    const enabled = !paused && !reduced.matches;
+    if (localMotion) {
+      localMotion.disconnect();
+      for (const section of [horizon,route]) {
+        setLocalMotion(section,false);
+        if (enabled && (section===route || !mobile.matches)) localMotion.observe(section);
+      }
+    } else {
+      sky?.revert();
+      sky = enabled && !mobile.matches ? gsap.context(parallax) : null;
+    }
     passage?.revert();
     passage = null;
-    if (!paused && !reduced.matches && qs('#voyageLeg') && CSS.supports('offset-path','path("M0 0L1 1")')) {
+    if (enabled && qs('#voyageLeg') && CSS.supports('offset-path','path("M0 0L1 1")')) {
       passage = gsap.context(animatePassage);
     }
   }

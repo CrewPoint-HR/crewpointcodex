@@ -17,30 +17,51 @@
   function scene(selector, compose) {
     document.querySelectorAll(selector).forEach(block=>scenes.set(block,compose));
   }
-  // Use native transform and opacity keyframes. The browser can composite
-  // them while the main thread is loading images or starting WebGL.
-  const easeOut = 'cubic-bezier(.165,.84,.44,1)';
-  const easeBoth = 'cubic-bezier(.65,0,.35,1)';
+  // Keep the first frame static until the reading threshold. Pausing an
+  // offscreen animation and resuming it during scroll is expensive in WebKit.
+  const easeOut = () => narrow.matches ? 'cubic-bezier(.165,.84,.44,1)' : 'cubic-bezier(.25,.2,.26,1)';
+  const easeBoth = () => narrow.matches ? 'cubic-bezier(.65,0,.35,1)' : 'cubic-bezier(.45,.04,.28,1)';
   function stage(block) {
     if (running.has(block)) return;
     const group = new Set();
-    function from(el, transform, duration=800, delay=0, opacity=0, easing=easeOut) {
+    function from(el, transform, duration=800, delay=0, opacity=0, easing=easeOut()) {
       if (!el) return;
-      const anim = el.animate([{transform,opacity},{transform:'none',opacity:1}],
-        {duration,delay,easing,fill:'backwards'});
-      anim.pause();
-      group.add(anim);
-      anim.onfinish = () => {
-        group.delete(anim);
-        if (!group.size && running.get(block)===group) running.delete(block);
+      const style=el.style;
+      const saved={transform:style.transform,opacity:style.opacity};
+      const willChange=style.willChange;
+      // Fully transparent layers can skip rasterisation until the first
+      // moving frame. Prepare desktop cards at 1% opacity instead.
+      const start={transform,opacity:narrow.matches ? opacity : Math.max(opacity,.01)};
+      // Prepare only nearby desktop layers. Use a single animation clock
+      // for each element's movement and fade, without writes on every tick.
+      if (!narrow.matches) style.willChange=transform==='none' ? 'opacity' : 'transform, opacity';
+      Object.assign(style,start);
+      let animation;
+      function release() {
+        if (!group.delete(entry)) return;
+        if (!animation) Object.assign(style,saved);
+        style.willChange=willChange;
+        if (!group.size) running.delete(block);
+      }
+      const entry={
+        play() {
+          Object.assign(style,saved);
+          animation=el.animate([start,{transform:'none',opacity:1}],
+            {duration,delay,easing,fill:'backwards'});
+          animation.onfinish=animation.oncancel=release;
+        },
+        cancel() {
+          animation?.cancel();
+          release();
+        }
       };
+      group.add(entry);
     }
     scenes.get(block)(block,from,narrow.matches);
     if (group.size) running.set(block,group);
   }
   function finish(block) {
-    // All final keyframes are the element's natural style.
-    running.get(block)?.forEach(animation=>animation.cancel());
+    running.get(block)?.forEach(entry=>entry.cancel());
     running.delete(block);
   }
   scene('.tour-heading, .atlas-intro, .preparation > div:first-child, #pricing .text-center, #reviews .text-center',
@@ -54,16 +75,16 @@
   scene('.tour-left',(block,from,small)=>{
     from(block.querySelector('.tour-helm'),small?'translateX(-32px)':'translateX(-76px)',680);
     // Keep the leader lines and pins attached to the ship.
-    from(block.querySelector('.tour-figure'),small?'translate(22%,12px) scale(.76) rotate(3deg)':'translate(34%,42px) scale(.76) rotate(3deg)',1150,0,1,easeBoth);
+    from(block.querySelector('.tour-figure'),small?'translate(22%,12px) scale(.76) rotate(3deg)':'translate(34%,42px) scale(.76) rotate(3deg)',1150,0,1,easeBoth());
   });
   scene('.tour-info',(block,from,small)=>{
-    from(block,small?'translateY(54px)':'translate(30%,24px)',840,0,.1,easeBoth);
+    from(block,small?'translateY(54px)':'translate(30%,24px)',840,0,.1,easeBoth());
   });
   scene('.tour-jobs',(block,from)=>{
     block.querySelectorAll('button').forEach((el,i)=>from(el,'translateY(38px)',560,i*65));
   });
   scene('.deckhand',(block,from,small)=>{
-    from(block,small?'translateY(25px) scale(.97)':'translateX(60px) scale(.96)',930,0,.14,easeBoth);
+    from(block,small?'translateY(25px) scale(.97)':'translateX(60px) scale(.96)',930,0,.14,easeBoth());
   });
   scene('.deckhand figcaption',(block,from)=>{
     [...block.children].forEach((el,i)=>from(el,'translateY(18px)',640,i*80));
@@ -88,10 +109,10 @@
   scene('.pricing-panel.active',(block,from)=>{
     if (!wide.matches) return;
     const cards=block.querySelectorAll('.p-card');
-    const spread='cubic-bezier(.44,.03,.18,1)';
-    from(cards[1],'translateY(36px)',750,0,1);
-    from(cards[0],'translate(89%,48px) rotate(-3deg)',1040,45,.18,spread);
-    from(cards[2],'translate(-89%,48px) rotate(3deg)',1040,45,.18,spread);
+    const spread='cubic-bezier(.37,.06,.26,1)';
+    from(cards[1],'translate3d(0,36px,0)',750,0,1);
+    from(cards[0],'translate3d(89%,48px,0) rotate(-3deg)',1040,45,.18,spread);
+    from(cards[2],'translate3d(-89%,48px,0) rotate(3deg)',1040,45,.18,spread);
   });
   scene('.p-card',(block,from)=>{
     if (wide.matches) return;
@@ -114,7 +135,7 @@
   scene('.review-card',(block,from,small)=>{
     if (small) from(block,'translateY(55px) rotate(2deg) scale(.94)',720);
   });
-  scene('.cta-video-bg',(block,from)=>from(block,'none',920,0,.08,easeBoth));
+  scene('.cta-video-bg',(block,from)=>from(block,'none',920,0,.08,easeBoth()));
   scene('.form-intro',(block,from,small)=>{
     from(block,small?'translateX(-36px)':'translateX(-96px)',840);
   });
@@ -141,7 +162,13 @@
         else {
           // A fast anchor jump can cross both margins in a single frame.
           stage(target);
-          running.get(target)?.forEach(animation=>animation.play());
+          const group=running.get(target);
+          if (!group) continue;
+          // Start on a fresh frame, after painting the newly exposed area.
+          // Otherwise WebKit can charge the first paint to the animation.
+          requestAnimationFrame(()=>{
+            if (running.get(target)===group) group.forEach(entry=>entry.play());
+          });
         }
       }
     },{rootMargin:'0px 0px -'+inset+'px'});
@@ -158,10 +185,10 @@
   // The initial translation can push a card back outside the preparation
   // margin. Clear it farther out so it cannot oscillate across that edge.
   const outside = new IntersectionObserver(entries=>{
-    for (const {target,isIntersecting,boundingClientRect:rect} of entries) {
+    for (const {target,isIntersecting} of entries) {
       if (!isIntersecting) {
         finish(target);
-        if (rect.top>innerHeight) played.delete(target);
+        played.delete(target);
       }
     }
   },{rootMargin:'360px 0px'});
