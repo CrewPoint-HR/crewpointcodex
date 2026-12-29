@@ -17,9 +17,10 @@
   const agencyDays = byId('agencyDays');
   const rate = byId('rate');
   const money = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
-  const rub = amount => money.format(amount) + ' ₽';
+  const rub = amount => money.format(amount) + '\u00a0₽';
+  const plural = new Intl.PluralRules('ru');
   const days = value => {
-    const form = new Intl.PluralRules('ru').select(value);
+    const form = plural.select(value);
     return value + ' ' + ({one:'день',few:'дня',many:'дней'})[form];
   };
   const set = (id, text) => { byId(id).textContent = text; };
@@ -38,6 +39,20 @@
     const price = Number(data.fee) * count.valueAsNumber * (urgent.checked ? 100 + surcharge : 100) / 100;
     return {usd, price, formatted:money.format(price) + (usd ? ' $' : ' ₽')};
   }
+  function explainCost(dayGap, fee, diff) {
+    const time = days(Math.abs(dayGap)).replace(' ', '\u00a0');
+    const loss = rub(Math.abs(dayGap) * daily.valueAsNumber);
+    if (!daily.valueAsNumber) return 'При нулевых потерях остаётся только плата за подбор — ' + fee + '.';
+    if (!dayGap) return 'Сроки одинаковые. Разница в расходах — плата за подбор ' + fee + '.';
+    if (dayGap < 0) {
+      return 'С CrewPoint судно простаивает на ' + time + ' дольше. Это ещё ' + loss + ' плюс ' + fee + ' за подбор.';
+    }
+    const shorter = 'С CrewPoint простой на ' + time + ' короче. ';
+    if (!diff) return shorter + 'Экономия на простое точно покрывает подбор за ' + fee + '.';
+    return shorter + (diff > 0
+      ? 'Из ' + loss + ' экономии вычли ' + fee + ' за подбор.'
+      : 'Экономия на простое — ' + loss + ', а подбор стоит ' + fee + '.');
+  }
   function compare() {
     const {usd, price, formatted} = quote();
     byId('exchange').hidden = !usd;
@@ -48,29 +63,41 @@
     set('countLabel', count.validity.valid ? count.valueAsNumber + ' чел. · ' + (urgent.checked ? 'срочно, +' + surcharge + '%' : 'стандарт') : 'Уточните количество');
     const invalid = !count.validity.valid || !daily.validity.valid;
     const needsRate = usd && (!rate.value || !rate.validity.valid);
-    const independent = daily.valueAsNumber * ownDays.valueAsNumber;
-    const downtime = daily.valueAsNumber * agencyDays.valueAsNumber;
-    const fee = price * (usd ? rate.valueAsNumber : 1);
+    const own = ownDays.valueAsNumber;
+    const agency = agencyDays.valueAsNumber;
+    const independent = daily.valueAsNumber * own;
+    const downtime = daily.valueAsNumber * agency;
+    // Round the converted fee once, so both totals and the difference agree to the kopeck.
+    const rateUnits = Math.round(rate.valueAsNumber * 10000);
+    const fee = usd ? Math.round(price * rateUnits / 100) / 100 : price;
     const total = downtime + fee;
     const valid = !invalid && !needsRate;
-    const scale = Math.max(total, independent, 1);
-    byId('ownBar').style.width = (valid ? 100*independent/scale : 0) + '%';
-    byId('agencyBar').style.width = (valid ? 100*total/scale : 0) + '%';
+    const diff = valid ? Math.round((independent - total) * 100) / 100 : 0;
+    byId('costComparison').hidden = invalid;
+    set('ownDuration', days(own));
+    set('agencyDuration', days(agency));
     set('ownTotal', invalid ? '—' : rub(independent));
     set('agencyTotal', invalid ? '—' : needsRate ? rub(downtime) + ' + ' + formatted : rub(total));
-    set('costDetails', invalid ? '' : 'Простой ' + rub(downtime) + ' + подбор от ' + formatted +
-      (valid && usd ? ' (' + rub(fee) + ')' : ''));
+    byId('ownOption').classList.toggle('cheaper', diff < 0);
+    byId('agencyOption').classList.toggle('cheaper', diff > 0);
+    const scale = Math.max(total, independent, 1);
+    byId('ownBar').style.transform = 'scaleX(' + (valid ? independent / scale : 0) + ')';
+    byId('agencyBar').style.transform = 'scaleX(' + (valid ? total / scale : 0) + ')';
+    byId('costComparison').classList.toggle('unpriced', !valid);
     byId('balance').classList.toggle('hint', !valid);
+    byId('balance').classList.toggle('long-amount', valid && (diff === 0 ? total : Math.abs(diff)) >= 100000000);
     if (!valid) {
       set('balanceLabel', 'Для сравнения затрат');
       set('balance', !count.validity.valid ? 'Укажите от 1 до 999 человек в заявке' :
         invalid ? 'Укажите потери от 0 до 1 млрд ₽ в сутки' : 'Введите курс доллара в рублях');
+      set('costDetails', invalid ? '' : 'Подбор стоит от ' + formatted + '. Пересчитаем эту сумму в рубли по вашему курсу.');
       return;
     }
-    const diff = Math.round((independent - total)*100)/100;
-    set('balanceLabel', diff > 0 ? 'Возможная экономия с CrewPoint' :
-      diff < 0 ? 'Самостоятельный поиск дешевле на' : 'Затраты одинаковы');
-    set('balance', rub(Math.abs(diff)));
+    set('balanceLabel', diff > 0 ? 'С CrewPoint дешевле на' :
+      diff < 0 ? 'Самостоятельно дешевле на' : 'Расходы одинаковые');
+    set('balance', diff === 0 ? 'по ' + rub(total) : rub(Math.abs(diff)));
+    const feeText = rub(fee) + (usd ? ' (' + formatted + ')' : '');
+    set('costDetails', explainCost(own - agency, feeText, diff));
   }
   const today = () => {
     const now = new Date();
@@ -97,6 +124,8 @@
     agencyDays.min = urgent.checked ? 1 : 10;
     agencyDays.max = urgent.checked ? 7 : 14;
     agencyDays.value = urgent.checked ? 7 : 12;
+    set('agencyMin', days(agencyDays.min));
+    set('agencyMax', days(agencyDays.max));
     update();
   }
   date.min = today();
