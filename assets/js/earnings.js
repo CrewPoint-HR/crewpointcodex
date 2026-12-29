@@ -14,8 +14,23 @@ window.createEarningsGraph = function(root) {
   const narrow = matchMedia('(max-width: 400px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const money = new Intl.NumberFormat('ru-RU',{signDisplay:'exceptZero'});
-  const state = {base:0,start:0,end:0,progress:1};
-  let values, tween, entered = false, inView = false, selected;
+  const state = {base:0,start:0,end:0};
+  let values, tween, inView = false, selected;
+  // Reveal the precomputed chart once. Only changes to the inputs need
+  // to interpolate SVG coordinates on the main thread.
+  const entrance = [];
+  const endEntrance = ()=>entrance.splice(0).forEach(effect=>effect.cancel());
+  if (!reduced.matches && plot.animate) {
+    entrance.push(plot.querySelector('svg').animate([
+      {clipPath:'inset(-3px 100% -3px -3px)'},
+      {clipPath:'inset(-3px)'}
+    ],{duration:890,easing:'ease-out'}));
+    for (const point of [cross,cursor]) {
+      entrance.push(point.animate([{opacity:0},{opacity:1}],
+        {duration:180,delay:point===cursor?780:540,fill:'backwards'}));
+    }
+    entrance.forEach(effect=>effect.pause());
+  }
   function setTicks(months) {
     const limit = narrow.matches ? 4 : 6;
     const interval = Math.ceil(months/limit);
@@ -48,17 +63,14 @@ window.createEarningsGraph = function(root) {
     const x = selected/values.months;
     cursor.style.left = x*100+'%';
     cursor.style.setProperty('--point',(state.start+(state.end-state.start)*x)+'%');
-    cursor.hidden = x>state.progress;
   }
   function draw() {
-    const {start,end,base,progress} = state;
-    const x = 100*progress;
-    const y = start+(end-start)*progress;
-    const crosses = y<=base+1e-7 && end<start;
-    const cut = crosses ? 100*(start-base)/(start-end) : x;
-    const stop = crosses ? base : y;
+    const {start,end,base} = state;
+    const crosses = end<=base+1e-7 && end<start;
+    const cut = crosses ? 100*(start-base)/(start-end) : 100;
+    const stop = crosses ? base : end;
     const negative = 'M0 '+start+' L'+cut+' '+stop;
-    const positive = 'M'+cut+' '+base+' L'+x+' '+y;
+    const positive = 'M'+cut+' '+base+' L100 '+end;
     below.setAttribute('d',negative);
     debt.setAttribute('d',negative+' V'+base+' H0Z');
     above.setAttribute('d',crosses?positive:'');
@@ -84,6 +96,7 @@ window.createEarningsGraph = function(root) {
     const {salary,months,expense,days} = next;
     const changed = !values || months!==values.months;
     const initial = !values;
+    if (!initial && inView) endEntrance();
     values = next;
     if (changed) {
       slider.max = months;
@@ -99,26 +112,28 @@ window.createEarningsGraph = function(root) {
     const base = 8+high*scale;
     cross.dataset.caption = days+'-й день';
     select(initial || changed ? months : selected);
-    animate({base,start:base+expense*scale,end:base-net*scale,progress:1},.44);
+    animate({base,start:base+expense*scale,end:base-net*scale},.44);
     if (!initial && inView && !reduced.matches) {
       const result = document.querySelector('#calcProfit');
       result.getAnimations().forEach(animation=>animation.cancel());
       result.animate([{opacity:.76,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
     }
   }
-  const finish = ()=>tween?.progress(1);
+  const finish = ()=>{
+    endEntrance();
+    tween?.progress(1);
+  };
   reduced.addEventListener('change',finish);
   narrow.addEventListener('change',()=>{
     if (values) { setTicks(values.months); select(selected); }
   });
   new IntersectionObserver(([entry])=>{
+    if (inView && !entry.isIntersecting) finish();
     inView = entry.isIntersecting;
-    if (!inView) { finish(); return; }
-    if (entered || !values) return;
-    entered = true;
-    state.progress = 0;
-    animate({progress:1},.95);
-  },{threshold:.12}).observe(root);
+    if (entry.intersectionRatio>=.35 && entrance[0]?.playState==='paused')
+      entrance.forEach(effect=>effect.play());
+  },{threshold:[0,.35]}).observe(plot);
+  slider.addEventListener('focus',finish);
   slider.addEventListener('blur',()=>{ if (values) select(values.months); });
   slider.addEventListener('input',()=>{ finish(); select(slider.valueAsNumber); });
   slider.addEventListener('pointermove',event=>{

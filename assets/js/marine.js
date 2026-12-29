@@ -148,7 +148,9 @@
   if (initial) chooseRoute(initial);
 
   if (!intro || !window.gsap || !window.ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
+  const timelines = CSS.supports('animation-timeline: scroll(root)') &&
+    CSS.supports('animation-range: entry 0% entry 100%') && CSS.supports('view-timeline-inset: 0 29%');
+  if (!timelines) gsap.registerPlugin(ScrollTrigger);
   // The same curve drives the painted wake and the vessel. Refit it when a
   // paragraph wraps, without measuring the page during scroll.
   function animatePassage() {
@@ -181,6 +183,17 @@
     fit();
     const observer = new ResizeObserver(fit);
     steps.forEach(step=>observer.observe(step));
+    const list=qs('.voyage-steps');
+    if (timelines) list.classList.add('native-legs');
+    else animateLegs(steps,legs);
+    return () => {
+      observer.disconnect();
+      list.classList.remove('native-legs');
+      legs.forEach(({lamp,leg})=>{lamp.remove();leg?.remove();});
+    };
+  }
+  // Fallback for browsers without view timelines.
+  function animateLegs(steps,legs) {
     const route = gsap.timeline({
       defaults:{ease:'none'},
       scrollTrigger:{trigger:steps[0],endTrigger:steps.at(-1),start:'top 80%',end:'top 61%',scrub:.32}
@@ -198,18 +211,10 @@
         .fromTo(ship,{opacity:0},{opacity:1,duration:.12},at+'+=.17')
         .to(ship,{opacity:0,duration:.12},at+'+=.85');
     });
-    if (!nativeDrift()) gsap.fromTo('.deckhand img',{scale:1.11,yPercent:-3},{
+    gsap.fromTo('.deckhand img',{scale:1.11,yPercent:-3},{
       scale:1.04,yPercent:1.8,ease:'none',
       scrollTrigger:{trigger:'.passage',start:'top bottom',end:'bottom top',scrub:.45}
     });
-    gsap.from('.deckhand figcaption > *',{
-      y:18,opacity:0,stagger:.08,duration:.64,ease:'power3.out',
-      scrollTrigger:{trigger:'.deckhand',start:'bottom 112%',once:true}
-    });
-    return () => {
-      observer.disconnect();
-      legs.forEach(({lamp,leg})=>{lamp.remove();leg?.remove();});
-    };
   }
   // The intro plays once. Rebuilding scroll effects on a preference change
   // should neither replay this sequence nor reset the visitor's scroll position.
@@ -240,13 +245,10 @@
       .fromTo('.tide',{y:0,yPercent:101,opacity:0},{y:0,yPercent:0,opacity:1,duration:.76},.05);
   }
   let passage, sky;
-  const timelines = CSS.supports('animation-timeline: scroll(root)') &&
-    CSS.supports('animation-range: 5vh 66vh') && CSS.supports('view-timeline: --portrait block');
-  const nativeDrift = () => timelines && !mobile.matches;
   function syncSky() {
     sky?.revert();
     const enabled = !paused && !mobile.matches && !reduced.matches;
-    document.body.classList.toggle('native-drift',enabled && timelines);
+    document.body.classList.toggle('native-drift',!paused && !reduced.matches && timelines);
     sky = enabled && !timelines ? gsap.context(parallax) : null;
   }
   function syncMotion() {
@@ -262,9 +264,10 @@
   reduced.addEventListener('change',syncMotion);
   pause?.addEventListener('click',syncMotion);
 
-  // Accordion, package and role changes move the start of later scenes.
+  if (timelines) return;
+  // Accordion and role changes above the passage can shift its start.
   let refit;
-  const above = all('.horizon,#tour,#how,#career,#pricing,#trust,#reviews');
+  const above = all('.horizon,#tour,#how');
   let height = above.reduce((sum,el)=>sum+el.offsetHeight,0);
   const observer = new ResizeObserver(()=>{
     const next = above.reduce((sum,el)=>sum+el.offsetHeight,0);

@@ -308,14 +308,11 @@
     byId('case-studies').querySelector('.case-grid').append(card);
   }
   byId('case-studies').hidden = !cases.length;
-  if (window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
+  if (window.gsap) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from('.bridge-intro > *',{opacity:0,y:14,duration:.55,stagger:.08,ease:'power3.out',clearProps:'transform,opacity'});
       gsap.from('.brief',{opacity:0,y:17,duration:.65,delay:.1,ease:'power3.out',clearProps:'transform,opacity'});
       gsap.from('.bridge-scene img',{scale:1.04,duration:1.8,ease:'power2.out',clearProps:'transform'});
-      gsap.from('.crew-profile',{y:18,duration:.65,stagger:.07,ease:'power2.out',clearProps:'transform',
-        scrollTrigger:{trigger:'.crew-grid',start:'top 94%',once:true}});
     });
   }
 })();

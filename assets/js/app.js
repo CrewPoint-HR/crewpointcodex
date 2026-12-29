@@ -18,10 +18,6 @@ var $=function(sel,ctx){return(ctx||document).querySelector(sel);},$$=function(s
 
 var header=$('#header'),contactTrigger=$('#contactTrigger'),mobileMenu=$('#mobileMenu'),sheet=$('#sheet'),sheetOverlay=$('#sheetOverlay'),stickyBar=$('#stickyBar'),formSection=$('#form');
 
-// ── State ──
-
-var ticking=false;
-
 // ══════════════════════════════════════
 // SCROLL LOCK (ПРЕДОТВРАЩЕНИЕ СДВИГА МАКЕТА)
 // ══════════════════════════════════════
@@ -39,47 +35,49 @@ const smallScreen = matchMedia('(max-width: 768px)');
 const mapFrame = $('.chart-frame');
 const breakdown = $('#breakdown');
 const calculatorInputs = $('.estimate-inputs');
+// Intersection changes drive the mobile bar. Avoid measuring the map,
+// form and estimate on every scroll frame while their contents animate.
+const visibleSections = new Set();
 function updateMobileTotal(){
-    if (!breakdown || !stickyBar || innerWidth>768) return;
-    const editing = calculatorInputs.getBoundingClientRect().top < innerHeight-190
-        && breakdown.getBoundingClientRect().top > innerHeight-205;
-    stickyBar.classList.toggle('show-estimate',editing && !$('#figures').hidden);
+    if (!breakdown || !stickyBar) return;
+    const editing = visibleSections.has(calculatorInputs) && !visibleSections.has(breakdown);
+    stickyBar.classList.toggle('show-estimate',smallScreen.matches && editing && !$('#figures').hidden);
 }
-// Desktop controls only change at the two scroll thresholds.
 let lastZone = -1;
-function updateDesktopControls(y) {
-    const zone = y>400 ? 2 : y>80 ? 1 : 0;
+function updateControls() {
+    const y = window.scrollY;
+    const zone = y>600 ? 3 : y>400 ? 2 : y>80 ? 1 : 0;
     if(zone===lastZone) return;
     lastZone=zone;
     if(header) header.classList.toggle('scrolled',zone>=1);
-    if(contactTrigger) contactTrigger.classList.toggle('visible',zone===2);
+    if(contactTrigger) contactTrigger.classList.toggle('visible',zone>=2);
+    updateSticky();
 }
-function updateControls() {
-    const y = window.scrollY;
-    // Finish viewport reads before changing the fixed header or mobile bar.
-    if(stickyBar && innerWidth<=768) {
-        let show = y>600;
-        if(show && mapFrame) {
-            const rect = mapFrame.getBoundingClientRect();
-            if(rect.top<window.innerHeight && rect.bottom>0) show=false;
-        }
-        if(show && formSection) {
-            const rect=formSection.getBoundingClientRect();
-            if(rect.top<window.innerHeight && rect.bottom>0) show=false;
-        }
-        updateMobileTotal();
-        stickyBar.classList.toggle('visible',show);
-    }
-    updateDesktopControls(y);
-    ticking=false;
+function updateSticky() {
+    const show = smallScreen.matches && lastZone===3 &&
+        !visibleSections.has(mapFrame) && !visibleSections.has(formSection);
+    stickyBar?.classList.toggle('visible',show);
+    updateMobileTotal();
 }
-window.addEventListener('scroll',function(){
-    if(!smallScreen.matches) return updateDesktopControls(window.scrollY);
-    if(ticking)return;
-    ticking=true;
-    requestAnimationFrame(updateControls);
-},{passive:true});
-window.addEventListener('resize',updateControls);
+function observeBarSections(elements,bottom) {
+    const targets=elements.filter(Boolean);
+    if (!targets.length) return;
+    const observer=new IntersectionObserver(entries=>{
+        for (const {target,isIntersecting} of entries) {
+            if (isIntersecting) visibleSections.add(target);
+            else visibleSections.delete(target);
+        }
+        updateSticky();
+    },{rootMargin:'0px 0px '+bottom+'px'});
+    targets.forEach(el=>observer.observe(el));
+}
+if (stickyBar && window.IntersectionObserver) {
+    observeBarSections([mapFrame,formSection],0);
+    observeBarSections([calculatorInputs],-190);
+    observeBarSections([breakdown],-205);
+}
+smallScreen.addEventListener('change',updateSticky);
+window.addEventListener('scroll',updateControls,{passive:true});
 updateControls();
 
 // ══════════════════════════════════════
@@ -475,13 +473,6 @@ function applyPhoneMask(el){if(!el)return;function formatPhone(e){var v=e.target
 applyPhoneMask($('#formPhone'));
 
 // ══════════════════════════════════════
-// SCROLL REVEAL
-// ══════════════════════════════════════
-
-function revealVisibleFallback(){var buffer=140,viewH=window.innerHeight||document.documentElement.clientHeight;$$('.reveal').forEach(function(e){if(e.classList.contains('visible'))return;var rect=e.getBoundingClientRect();if(rect.top<viewH+buffer&&rect.bottom>-buffer)e.classList.add('visible');});}
-function initReveal(){var els=$$('.reveal');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('visible');});return;}var obs=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('visible');obs.unobserve(en.target);}});},{threshold:0.01});els.forEach(function(e){obs.observe(e);});setTimeout(revealVisibleFallback,4000);}
-
-// ══════════════════════════════════════
 // CONTACTS
 // ══════════════════════════════════════
 
@@ -644,7 +635,6 @@ var calcCtaSheet=$('#calcCtaSheet');if(calcCtaSheet)calcCtaSheet.addEventListene
 
 function init(){
     applyConfig();
-    initReveal();
     initOnlineStatus();
     initNavHighlight();
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -653,7 +643,6 @@ function init(){
     }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.addEventListener('load',revealVisibleFallback);
 
 // ══════════════════════════════════════
 // APPLY CONFIG — подставляет контакты из config.js

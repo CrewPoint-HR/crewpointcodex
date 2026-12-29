@@ -19,8 +19,19 @@ button,summary,a{-webkit-tap-highlight-color:transparent;touch-action:manipulati
 :focus-visible{outline:2px solid #ffdc94;outline-offset:4px}
 .header,.header.scrolled{padding:0;border-bottom:1px solid #f1e7d125;background:rgba(5,15,28,.32);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 .header.scrolled{transition:background .3s,border-color .3s;background:#061322f5;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 40px #020b151f}
-.header .container{height:var(--bar);display:flex;justify-content:space-between;align-items:center;transition:height .45s var(--edge)}
+.header .container{height:var(--bar);display:flex;justify-content:space-between;align-items:center}
 .header.scrolled .container{height:70px}
+/* Keep the header box stable while the bar folds up on scroll. */
+:is(.index,.details,.for-owners) .header{
+  --compact:70px;
+  transition:transform .4s var(--edge);
+  will-change:transform;
+  background:#061322f5;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+:is(.index,.details,.for-owners) .header .container{height:var(--bar);transition:transform .4s var(--edge)}
+:is(.index,.details,.for-owners) .header.scrolled{transform:translateY(calc(var(--compact) - var(--bar)))}
+:is(.index,.details,.for-owners) .header.scrolled .container{transform:translateY(calc((var(--bar) - var(--compact)) / 2))}
 .header .nav{gap:clamp(19px,2.4vw,42px);margin:0}
 .header .nav a:not(.btn){color:#f3f5f8;font-size:clamp(13px,1vw,15px);padding:4px 0;letter-spacing:-.12px;transition:none}
 .header .nav a:not(.btn):hover,.header .nav a.nav-active{color:var(--gold-light)}
@@ -182,6 +193,7 @@ summary::-webkit-details-marker{display:none}
 @media(max-width:920px){
   :root{--bar:72px}
   .header.scrolled .container{height:64px}
+  :is(.index,.details,.for-owners) .header{--compact:64px}
   .container{width:89%}
   .forecastle{grid-template-columns:100%;grid-template-rows:auto auto auto}
   .seascape{height:calc(var(--intro-height,730px) + 60px)}

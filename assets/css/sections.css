@@ -33,26 +33,9 @@
 .index .sticky-bar{background:#071423f7}
 .index .p-card{animation:none}
 
-/* Move the header and its contents by opposite offsets so the visible bar
-   still shrinks to 70px without forcing a layout on every frame. */
-@media(min-width:921px) {
-  .index .header,.index .header.scrolled{
-    transition:transform .4s var(--edge);
-    will-change:transform;
-  }
-  .index .header .container{height:var(--bar);transition:transform .4s var(--edge)}
-  .index .header.scrolled{transform:translateY(calc(70px - var(--bar)))}
-  .index .header.scrolled .container{transform:translateY(calc((var(--bar) - 70px) / 2))}
-}
-
 /* No layer hints on distant panels. Chromium can run the first-screen
    drift and the portrait zoom directly from the scroll timeline. */
 @media(min-width:921px) and (prefers-reduced-motion:no-preference) {
-  .tour-layout.in-view :is(.tour-figure,.tour-info),
-  .passage.in-view .deckhand,
-  .chart-frame.in-view :is(.routes button,.paths),
-  .pricing-panel.in-view .p-card,
-  .reviews-grid.in-view .review-card {will-change:transform}
   .index .p-card {transform-origin:50% 12%}
   .index .review-card {transform-origin:50% 100%}
   .index .p-card,.index .review-card {transition:none}
@@ -69,15 +52,17 @@
     animation-timeline:scroll(root);
     animation-range:5vh 66vh;
   }
-  .native-drift .passage {view-timeline:--portrait block}
-  .native-drift .deckhand img {
-    animation:portrait-zoom auto linear both;
-    animation-timeline:--portrait;
-  }
   @keyframes sail-left {from{translate:0 0}to{translate:-4vw -64px}}
   @keyframes sail-right {from{translate:0 0}to{translate:4vw 0}}
   @keyframes sail-up {from{translate:0 0}to{translate:0 -8vh}}
   @keyframes tide-in {from{transform:translateY(101%);opacity:0}to{transform:translateY(0);opacity:1}}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .native-drift .deckhand {view-timeline:--portrait block}
+  .native-drift .deckhand img {
+    animation:portrait-zoom auto linear both;
+    animation-timeline:--portrait;
+  }
   @keyframes portrait-zoom {
     from{transform:translateY(-3%) scale(1.11)}
     to{transform:translateY(1.8%) scale(1.04)}
