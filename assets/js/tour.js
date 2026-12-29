@@ -172,13 +172,14 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js?v=transport1');
+      const {makeScene}=await import('./trawler-scene.js?v=cabin2');
       if(!visible || reduced.matches || document.hidden || failed) return;
       powerSave=shipPlayback.software(gl);
       scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
       scene.size(figure.clientWidth,powerSave);
       present(true);
-      if(cabin.open) enterRoom();
+      if(cabin.open && visit) enableRoom(visit);
+      else warmRoom();
     } catch {
       failed=true;
       present();
@@ -195,108 +196,179 @@
   const hint=cabin.querySelector('.cabin-hint');
   const view=cabin.querySelector('#cabinView');
   const layouts=cabin.querySelectorAll('.cabin-tabs button');
-  let room,visit,roomRAF=0;
+  // Drive the dialog and both camera moves from the same reversible clock.
+  // Only hand over the renderer when the ship is already out of view.
+  let room,preparing,visit,roomRAF=0;
   let inside=false;
-  const approachTime=1050;
   const quad=()=>Number(cabin.dataset.beds==='4');
   const smooth=t=>t*t*(3-2*t);
+  const phase=(t,a,b)=>smooth(Math.max(0,Math.min(1,(t-a)/(b-a))));
+  function prepareRoom() {
+    if(!preparing) {
+      preparing=import('./trawler-cabin.js?v=cabin2').then(({makeCabin})=>{
+        room=makeCabin(scene.renderer);
+        if(!powerSave) room.prepare();
+      }).catch(()=>{preparing=null;});
+    }
+    return preparing;
+  }
+  function warmRoom() {
+    const run=()=>{if(live() && visible && !document.hidden && !cabin.open) prepareRoom();};
+    if(window.requestIdleCallback) requestIdleCallback(run,{timeout:1500});
+    else setTimeout(run,350);
+  }
   function roomSize() {
     const w=stage.clientWidth,h=stage.clientHeight;
     if(!w || !h) return;
-    const ratio=powerSave?Math.min(1,660/w):Math.min(2,Math.max(1.35,devicePixelRatio),1450/w);
-    scene.renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
+    const ratio=powerSave?Math.min(1,660/w):Math.min(1.65,Math.max(1.25,devicePixelRatio),1280/w);
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    if(canvas.width!==width || canvas.height!==height) scene.renderer.setSize(width,height,false);
   }
-  function drawRoom(now) {
-    roomRAF=0;
-    if(!visit || !cabin.open || document.hidden) return;
-    const v=visit;
-    const age=Math.max(0,now-v.start);
-    const duration=constrained() || powerSave?0:approachTime;
-    if(age<duration) {
-      const t=age/duration;
-      scene.approach(t);
-      canvas.style.opacity=String(Math.min(1,(1-t)*10));
-      roomRAF=requestAnimationFrame(drawRoom);
-      return;
-    }
-    const arrival=constrained() || powerSave?1:Math.min(1,(age-duration)/460);
-    canvas.style.opacity=String(Math.min(1,arrival*2.7));
-    const step=(prop,target,ms)=>{
-      const t=constrained() || powerSave?1:Math.min(1,Math.max(0,(now-v[prop+'Time'])/ms));
-      v[prop]=v[prop+'From']+(target-v[prop+'From'])*smooth(t);
-      return t<1;
-    };
-    const folding=step('beds',quad(),850);
-    const moving=step('eye',Number(inside),660);
-    room.draw(v.beds,v.eye,v.turn,isNight(),1-smooth(arrival));
-    if(folding || moving || arrival<1) roomRAF=requestAnimationFrame(drawRoom);
-  }
-  function refreshRoom(prop) {
-    if(!visit) {
-      if(!cabin.open) return;
-      still.src='assets/images/cabin-'+cabin.dataset.beds+(inside?'-inside':'')+(isNight()?'-night':'')+'.webp';
-      still.hidden=false;
-      return;
-    }
-    if(prop) {
-      visit[prop+'From']=visit[prop];
-      // A choice made during the fly-in should still visibly unfold.
-      visit[prop+'Time']=Math.max(performance.now(),visit.start+(powerSave?0:approachTime));
-    }
-    if(!roomRAF) roomRAF=requestAnimationFrame(drawRoom);
-  }
-  function leaveRoom() {
-    cancelAnimationFrame(roomRAF);
-    roomRAF=0;
-    visit=null;
-    hint.hidden=still.hidden=true;
-    canvas.style.removeProperty('opacity');
+  function restoreShip() {
+    if(canvas.parentElement===canvasHome) return;
+    canvasHome.append(canvas);
     canvas.setAttribute('aria-label',shipLabel);
-    if(canvas.parentElement!==canvasHome) canvasHome.append(canvas);
     if(live()) {
       scene.size(figure.clientWidth,powerSave);
       render(0);
-      play();
     }
   }
-  async function enterRoom() {
-    if(!live()) return refreshRoom();
-    try {
-      const {makeCabin}=await import('./trawler-cabin.js');
-      if(!cabin.open || visit || !live()) return;
-      room??=makeCabin(scene.renderer);
-      visit={start:performance.now(),beds:quad(),bedsFrom:quad(),bedsTime:-1000,
-        eye:Number(inside),eyeFrom:Number(inside),eyeTime:-1000,turn:0};
-      const origin=canvas.getBoundingClientRect();
-      stage.append(canvas);
-      still.hidden=true;
-      hint.hidden=false;
-      canvas.setAttribute('aria-label','Каюта. Поверните взгляд стрелками влево и вправо. Home возвращает исходный ракурс.');
-      roomSize();
-      if(!constrained() && cabin.animate) {
-        const end=stage.getBoundingClientRect();
-        const box=cabin.getBoundingClientRect();
-        cabin.style.transformOrigin=(end.x+end.width/2-box.x)+'px '+(end.y+end.height/2-box.y)+'px';
-        const x=origin.x+origin.width/2-end.x-end.width/2;
-        const y=origin.y+origin.height/2-end.y-end.height/2;
-        cabin.animate([{transform:'translate('+x+'px,'+y+'px) scale('+origin.width/end.width+')',opacity:.63},
-          {transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.17,.72,.24,1)'});
-      }
-      drawRoom(performance.now());
-    } catch {
+  function approachWindow(v,t) {
+    if(v.fly) scene.approach(t);
+    const [x,y]=v.fly?scene.project(v.anchor):v.start;
+    const [u,w]=v.start;
+    // Keep the selected window on a continuous path from its actual position
+    // to the centre of the dialog, even if the ship was turned by hand.
+    const scale=1+2.6*t*t;
+    const dx=u+t*(v.target[0]-u)-scale*x;
+    const dy=w+t*(v.target[1]-w)-scale*y;
+    canvasHome.style.transform='translate('+100*dx+'%,'+100*dy+'%) scale('+scale+')';
+  }
+  function drawRoom(now) {
+    roomRAF=0;
+    const v=visit;
+    if(!v || !cabin.open || document.hidden) return;
+    // A cold GPU or returning to the tab must not skip the entire transition.
+    const dt=v.last?Math.min(42,Math.max(0,now-v.last)):0;
+    v.last=now;
+    const end=v.closing?0:1;
+    v.t=constrained()?end:Math.max(0,Math.min(1,v.t+dt*(v.closing?-1/400:1/700)));
+    const t=v.t;
+    if(v.closing && !t) {
+      cabin.close();
       leaveRoom();
-      refreshRoom();
+      return;
     }
+    const panel=phase(t,.26,1);
+    // Fade the labels before the camera passes over adjacent page content.
+    tour.style.setProperty('--tour-labels',1-phase(t,0,.2));
+    cabin.style.transform=t===1?'none':'scale('+(0.76+.24*panel)+')';
+    cabin.style.opacity=String(phase(t,.32,.68));
+    cabin.style.setProperty('--shade',phase(t,0,.68));
+    canvasHome.style.opacity=String(1-phase(t,.32,.5));
+    stage.style.opacity=String(phase(t,.5,.63));
+    if(t<.5) {
+      restoreShip();
+      approachWindow(v,smooth(t*2));
+    } else if(v.model) {
+      const first=canvas.parentElement!==stage;
+      if(first) {
+        stage.append(canvas);
+        canvas.setAttribute('aria-label','Каюта. Поверните взгляд стрелками влево и вправо. Home возвращает исходный ракурс.');
+        roomSize();
+      }
+      const step=(prop,target,ms)=>{
+        const key=prop+'Elapsed';
+        v[key]=constrained() || powerSave?ms:Math.min(ms,v[key]+dt);
+        v[prop]=v[prop+'From']+(target-v[prop+'From'])*smooth(v[key]/ms);
+        return v[key]<ms;
+      };
+      const folding=step('beds',quad(),780);
+      const moving=step('eye',Number(inside),620);
+      if(!powerSave || first || v.dirty) room.draw(v.beds,v.eye,v.turn,isNight(),powerSave?0:1-smooth(t*2-1));
+      v.dirty=false;
+      if(moving || folding) roomRAF=requestAnimationFrame(drawRoom);
+    }
+    if(t!==end && !roomRAF) roomRAF=requestAnimationFrame(drawRoom);
+  }
+  function refreshRoom(prop) {
+    const v=visit;
+    if(!v) return;
+    if(!v.model && (!room || !live())) {
+      still.src='assets/images/cabin-'+cabin.dataset.beds+(inside?'-inside':'')+(isNight()?'-night':'')+'.webp';
+      still.hidden=false;
+    }
+    if(prop) {
+      v[prop+'From']=v[prop];
+      v[prop+'Elapsed']=0;
+    }
+    v.dirty=true;
+    if(!roomRAF) {
+      v.last=0;
+      roomRAF=requestAnimationFrame(drawRoom);
+    }
+  }
+  function leaveRoom() {
+    if(!visit) return;
+    cancelAnimationFrame(roomRAF);
+    roomRAF=0;
+    const fly=visit.fly;
+    visit=null;
+    hint.hidden=still.hidden=true;
+    stage.style.removeProperty('opacity');
+    canvasHome.style.removeProperty('opacity');
+    canvasHome.style.removeProperty('transform');
+    cabin.style.removeProperty('transform');
+    cabin.style.removeProperty('opacity');
+    cabin.style.removeProperty('--shade');
+    tour.classList.remove('visiting');
+    tour.style.removeProperty('--tour-labels');
+    if(canvas.parentElement!==canvasHome) restoreShip();
+    else if(fly && live()) render(0);
+    play();
+  }
+  function enterRoom() {
+    const v=visit={t:0,last:0,turn:0,model:false,closing:false,
+      beds:quad(),bedsFrom:quad(),bedsElapsed:780,eye:Number(inside),eyeFrom:Number(inside),eyeElapsed:620,
+      fly:live() && !powerSave && !constrained()};
+    const layout=shipPlayback.layouts[fleet] || fishing;
+    const index=stations.findIndex(s=>s.key==='cabins');
+    v.anchor=stations[index].anchor;
+    v.start=live() && (!powerSave || yaw)?scene.project(v.anchor):layout.points[chosen][index];
+    const [u,w]=v.start;
+    const box=cabin.getBoundingClientRect();
+    const origin=figure.getBoundingClientRect();
+    v.target=[(box.left+box.width/2-origin.left)/origin.width,(box.top+box.height/2-origin.top)/origin.height];
+    cabin.style.transformOrigin=(origin.left+origin.width*u-box.left)+'px '+(origin.top+origin.height*w-box.top)+'px';
+    tour.classList.add('visiting');
+    refreshRoom();
+    if(live()) enableRoom(v);
+    cabin.style.opacity='0';
+    cabin.style.setProperty('--shade','0');
+  }
+  async function enableRoom(v) {
+    await prepareRoom();
+    if(!room || !live() || visit!==v || v.closing) return;
+    v.model=true;
+    hint.hidden=false;
+    still.hidden=true;
+    refreshRoom();
+  }
+  function closeRoom() {
+    if(!cabin.open || visit?.closing) return;
+    if(!visit) return cabin.close();
+    visit.closing=true;
+    refreshRoom();
   }
   new ResizeObserver(()=>{
-    if(visit && cabin.open) {roomSize();refreshRoom();}
+    if(visit?.model && cabin.open && canvas.parentElement===stage) {roomSize();refreshRoom();}
   }).observe(stage);
   function look(angle) {
     visit.turn=Math.max(-.62,Math.min(.88,angle));
     refreshRoom();
   }
   stage.addEventListener('pointerdown',e=>{
-    if(!visit || !e.isPrimary || e.button!==0) return;
+    if(!visit?.model || !e.isPrimary || e.button!==0) return;
     visit.drag={x:e.clientX,turn:visit.turn};
     stage.setPointerCapture(e.pointerId);
   });
@@ -328,14 +400,16 @@
     openCabin.setAttribute('aria-label',saved?'Каюта на '+saved+' места':'Каюты 3D');
   }
   function saveCabin(value) {
+    if(visit?.closing) return;
     berth.value=value;
     berth.dispatchEvent(new Event('change',{bubbles:true}));
-    cabin.close();
+    closeRoom();
   }
   for(const tab of layouts) tab.addEventListener('click',()=>previewCabin(tab.dataset.beds));
   openCabin.addEventListener('click',()=>{
-    if(visit) leaveRoom();
-    if(live() && !powerSave) {
+    if(cabin.open) return;
+    // The incoming hull already has the selected fleet ID during its fade-in.
+    if(live() && (!powerSave || yaw) && (scene.fleet!==fleet || figure.style.opacity)) {
       scene.setFleet(fleet,true);
       render(0);
     }
@@ -347,7 +421,8 @@
     cabin.scrollTop=0;
     enterRoom();
   });
-  cabin.querySelector('[data-dismiss]').addEventListener('click',()=>cabin.close());
+  cabin.querySelector('[data-dismiss]').addEventListener('click',closeRoom);
+  cabin.addEventListener('cancel',e=>{e.preventDefault();closeRoom();});
   cabin.querySelector('#saveCabin').addEventListener('click',()=>saveCabin(cabin.dataset.beds));
   cabin.querySelector('#clearCabin').addEventListener('click',()=>saveCabin(''));
   cabin.addEventListener('close',()=>{if(!cabin.open) leaveRoom();});

@@ -213,28 +213,15 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     const resolution=Math.round(lowPower?Math.min(width,620):Math.min(1440,Math.max(480,width*ratio)));
     renderer.setSize(resolution,Math.round(resolution*3.98/8.1),false);
   }
-  // Move the existing camera to a window on the accommodation deck.
-  // Leave the selected station and user rotation intact for the return trip.
+  // Turn towards the accommodation deck without changing the saved pose.
+  // The tour tracks its projected window as it enlarges the whole viewport,
+  // so the hull never gets clipped against the edges of the original canvas.
   function approach(t) {
-    const aspect=canvas.width/canvas.height;
-    const [heading,pitch,x,y,zoom]=state;
-    const focus=1-(1-t)**3;
-    const angle=T.MathUtils.clamp(heading+px,-.31,.77)*(1-focus);
-    const tilt=T.MathUtils.clamp(pitch+py,.055,.38)*(1-focus);
-    if(fleet==='world') point.set(3.362,2.825,.821);
-    else if(fleet==='tanker'||fleet==='transport') point.set(4.48,2.047,.986);
-    else point.set(-2.765,2.145,1.27);
-    point.applyMatrix4(vessel.matrixWorld);
-    point.x=T.MathUtils.lerp(x,point.x,focus);
-    point.y=T.MathUtils.lerp(y,point.y,focus);
-    point.z*=focus;
-    camera.top=8.1/aspect;
-    camera.bottom=-camera.top;
-    key.shadow.intensity=1-T.MathUtils.smoothstep(t,.42,.8);
-    camera.zoom=zoom*Math.pow(122,t*t);
-    camera.position.set(point.x-32*Math.sin(angle),point.y+32*Math.tan(tilt),point.z+32*Math.cos(angle));
-    camera.lookAt(point);
-    camera.updateProjectionMatrix();
+    const [heading,pitch,x,y]=state;
+    const angle=T.MathUtils.clamp(heading+px,-.31,.77)*(1-.55*t);
+    const tilt=T.MathUtils.clamp(pitch+py,.055,.38)*(1-.55*t);
+    camera.position.set(x-32*Math.sin(angle),y+32*Math.tan(tilt),32*Math.cos(angle));
+    camera.lookAt(x,y,0);
     drawShip();
   }
   function frame(dt,dx,dy,moving,lowPower) {

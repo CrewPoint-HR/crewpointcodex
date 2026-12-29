@@ -277,5 +277,9 @@ export function makeCabin(renderer) {
     for(const {s,wall} of walls) wall.visible=camera.position.x*s<1.78;
     renderer.render(room,camera);
   }
-  return {draw};
+  // Compile without drawing into the ship's visible framebuffer.
+  function prepare() {
+    renderer.compileAsync?.(room,camera).catch(()=>{});
+  }
+  return {draw,prepare};
 }

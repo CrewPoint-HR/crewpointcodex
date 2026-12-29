@@ -210,7 +210,15 @@ html:has(#cabinDialog[open]) {overflow:hidden;}
   color:var(--text-primary);border-radius:23px;padding:0;
   box-shadow:0 30px 90px #0007;overscroll-behavior:contain;
 }
-#cabinDialog::backdrop {background:#020a15b8;backdrop-filter:blur(7px);}
+/* The cabin camera controls its own entrance and exit, including Escape. */
+#cabinDialog,#cabinDialog::backdrop {transition:none;}
+#cabinDialog::backdrop {background:#020a15ca;opacity:var(--shade,1);}
+.visiting .tour-figure {z-index:1;}
+.visiting .tour-render {transform-origin:0 0;pointer-events:none;}
+.visiting :is(.tour-lines,.tour-points,.tour-helm,.tour-jobs,.tour-info,.tour-heading,.ship-route) {
+  /* ScrollTrigger also writes inline opacity to the controls. */
+  opacity:var(--tour-labels,1)!important;
+}
 #cabinDialog button {cursor:pointer;font-family:inherit;}
 #cabinDialog h2 {font:680 clamp(22px,3vw,29px)/1.2 var(--font-display);letter-spacing:-.035em;margin-right:auto;}
 .cabin-head,.cabin-tools,.cabin-bottom {display:flex;align-items:center;gap:18px;padding:17px var(--gutter);}
