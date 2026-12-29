@@ -1,6 +1,5 @@
-// Kamchatka-style conical pots. Geometry is baked into the same opaque buffer
-// as the rest of the vessel, including the hauling gear and the crane rigging.
-export function rigCrabber({box,ball,tube,cable,rail,shape,T}) {
+// Kamchatka-style pots. The forward trap hangs from the swivelling davit.
+export function rigCrabber({box,ball,tube,cable,rail,shape,part,T}) {
   const yellow=0xf5a523, steel=0x5a7987, dark=0x142e41, white=0xeee9da;
   const teal=0x25736e, orange=0xff5922, silver=0xbacacc;
   const pot=new T.CylinderGeometry(.305,.474,.42,18);
@@ -49,26 +48,30 @@ export function rigCrabber({box,ball,tube,cable,rail,shape,T}) {
   ball(orange,5.93,4.77,0,.065);
 
   // Two hinged hydraulic arms. Three slings meet over the pot being lifted.
-  const base=[3.18,2.2,-.89], elbow=[2.5,4.47,-.57], head=[1.32,3.92,.17];
-  disc(steel,3.18,1.73,-.89,.32,.906);
-  disc(yellow,3.18,2.195,-.89,.38,.27);
+  const base=[3.18,2.2,.01], elbow=[2.5,4.47,.33], head=[1.32,3.92,1.07];
+  disc(steel,3.18,1.73,.01,.32,.906);
+  disc(yellow,3.18,2.195,.01,.38,.27);
+  part('crane',base);
   tube(yellow,.21,base,elbow);
   tube(yellow,.161,elbow,head);
-  tube(steel,.092,[3.4,2.3,-.89],[2.99,3.52,-.72]);
-  tube(silver,.048,[3,3.5,-.72],[2.51,4.4,-.54]);
-  tube(steel,.071,[2.64,4.26,-.44],[2.02,4.09,-.05]);
-  tube(silver,.041,[2.02,4.09,-.05],[1.37,3.91,.24]);
+  tube(steel,.092,[3.4,2.3,.01],[2.99,3.52,.18]);
+  tube(silver,.048,[3,3.5,.18],[2.51,4.4,.36]);
+  tube(steel,.071,[2.64,4.26,.46],[2.02,4.09,.85]);
+  tube(silver,.041,[2.02,4.09,.85],[1.37,3.91,1.14]);
   for(const [x,y,z] of [elbow,head]) {
     tube(dark,.203,[x,y,z-.21],[x,y,z+.21]);
     tube(yellow,.12,[x,y,z+.21],[x,y,z+.24]);
   }
-  const hook=[1.32,3.17,.17];
+  const hook=[head[0],3.17,head[2]];
+  part('falls',head);
   tube(dark,.023,head,hook);
+  part('load',hook);
   ball(orange,...hook,.082,.11,.08);
-  trap(1.32,2.12,.17);
+  trap(hook[0],2.12,hook[2]);
   for(const angle of [0,2.094,4.189]) {
-    tube(0xf1d596,.014,hook,[1.32+.46*Math.cos(angle),2.18,.17+.46*Math.sin(angle)]);
+    tube(0xf1d596,.014,hook,[hook[0]+.46*Math.cos(angle),2.18,hook[2]+.46*Math.sin(angle)]);
   }
+  part('ship');
 
   // Side roller, hydraulic pot hauler and stainless sorting bench.
   rail([-.3,1.255,1.52],[.73,1.255,1.52],.22);
@@ -79,9 +82,9 @@ export function rigCrabber({box,ball,tube,cable,rail,shape,T}) {
   tube(yellow,.257,[2.18,2,1.05],[2.18,2,1.337]);
   tube(dark,.166,[2.18,2,1.337],[2.18,2,1.387]);
   tube(silver,.063,[2.18,2,1.387],[2.18,2,1.405]);
-  for(const x of [2.67,3.44]) box(steel,x,1.47,.66,.07,.387,.873);
-  box(silver,3.05,1.688,.66,.938,.083,1.066);
-  box(steel,3.05,1.735,.66,.8,.019,.92);
+  for(const x of [2.67,3.44]) box(steel,x,1.47,.91,.07,.387,.79);
+  box(silver,3.05,1.688,.91,.938,.083,.9);
+  box(steel,3.05,1.735,.91,.8,.019,.82);
   for(let i=0;i<3;i++) {
     box(0xe06b30,.56+i*.46,1.447,-.98,.424,.331,.733);
     box(dark,.56+i*.46,1.615,-.98,.351,.012,.648);

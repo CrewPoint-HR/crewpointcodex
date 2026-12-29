@@ -119,7 +119,7 @@
     raf=0;
     if(!live() || !visible || document.hidden || paused || cabin.open) return;
     const period=last ? now-last : 34;
-    if(period>=31) {
+    if(scene.switching || period>=31) {
       // Preserve direct manipulation on slow GPUs, drop background movement.
       if(samples<14) {
         samples++;
@@ -163,7 +163,7 @@
       connect(false);
       return;
     }
-    render(0);
+    if(instant || paused || powerSave) render(0);
     play();
   }
   async function load() {
@@ -172,10 +172,13 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) { failed=true; present(); return; }
-      const {makeScene}=await import('./trawler-scene.js?v=cabin2');
+      const {makeScene}=await import('./trawler-scene.js?v=gear1');
       if(!visible || reduced.matches || document.hidden || failed) return;
       powerSave=shipPlayback.software(gl);
-      scene=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
+      const next=makeScene(canvas,gl,{tour:true,fleet,viewport:figure,background:tour,lowPower:powerSave});
+      while(!powerSave && !next.ready(fleet)) await next.prepare(fleet);
+      if(failed) return;
+      scene=next;
       scene.size(figure.clientWidth,powerSave);
       present(true);
       if(cabin.open && visit) enableRoom(visit);

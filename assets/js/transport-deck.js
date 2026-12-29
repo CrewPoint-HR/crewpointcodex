@@ -22,6 +22,7 @@ export function buildTransportDeck({box,tube,rail,ball,part}) {
     // Turntable with a railed maintenance platform and an offset glazed cab.
     tube(yellow,.305,[x,1.26,0],[x,2.57,0]);
     tube(dark,.323,[x,2.42,0],[x,2.49,0]);
+    if(x<-1) part('crane',[x,2.49,0]);
     box(amber,x,2.55,0,.96,.08,1.1);
     for(const s of [-1,1]) {
       rail([x-.47,2.585,s*.54],[x+.47,2.585,s*.54],.21,.33);
@@ -41,10 +42,12 @@ export function buildTransportDeck({box,tube,rail,ball,part}) {
     for (const s of [-1,1]) {
       tube(cable,.017,[x,4.375,s*.181],[tip,3.52,s*.112]);
       tube(cable,.012,[x-.17,4.33,s*.155],[tip-.14,3.5,s*.106]);
-      tube(cable,.012,[tip,3.51,s*.088],[tip,2.91,s*.051]);
       tube(dark,.113,[x-.044,4.35,s*.14],[x-.044,4.35,s*.265]);
     }
     tube(amber,.117,[tip,3.47,-.19],[tip,3.47,.19]);
+    if(x<-1) part('falls',[tip,3.51,0]);
+    for(const s of [-1,1]) tube(cable,.012,[tip,3.51,s*.088],[tip,2.91,s*.051]);
+    if(x<-1) part('load',[tip,2.91,0]);
     box(yellow,tip,2.88,0,.132,.195,.18);
     box(dark,tip,2.885,0,.14,.061,.19);
     tube(cable,.023,[tip,2.79,0],[tip,2.67,0]);
@@ -59,7 +62,7 @@ export function buildTransportDeck({box,tube,rail,ball,part}) {
       }
     }
     part('lights');
-    ball(0xffda73,x+.31,3.73,0,.068);
+    if(x>-1) ball(0xffda73,x+.31,3.73,0,.068);
     ball(0xffe6ba,x,1.965,.808,.05);
     part('ship');
   }

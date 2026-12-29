@@ -81,7 +81,7 @@
     if(!visible || !active || document.hidden || !scene || failed || reduced.matches || paused) return;
     if(!last) last=now-34;
     const interval=now-last;
-    if(interval>=31) {
+    if(scene.switching || interval>=31) {
       // On slow renderers keep 3D interaction but drop continuous bobbing.
       if (budgetSamples<14) {
         budgetSamples++;
@@ -135,7 +135,7 @@
       hero.style.setProperty('--dusk',night?'1':'0');
       shipPlayback.picture(still,fleet.value,profile.name,night,!instant && !paused && !reduced.matches);
       mark(profile.photo);
-    } else render(0);
+    } else if(instant || paused || lowPower) render(0);
     schedule();
   }
   function resize() {
@@ -155,10 +155,14 @@
     try {
       const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(!gl) return fallback();
-      const {makeScene}=await import('./trawler-scene.js?v=transport1');
+      const {makeScene}=await import('./trawler-scene.js?v=gear1');
       if(!active || !visible || document.hidden || reduced.matches || failed) return;
       lowPower=shipPlayback.software(gl);
-      scene=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
+      const next=makeScene(canvas,gl,{fleet:fleet.value,viewport:view,background:hero,lowPower});
+      while(active && !lowPower && !next.ready(fleet.value)) await next.prepare(fleet.value);
+      if(failed) return;
+      scene=next;
+      if(!active) return;
       scene.size(width,lowPower);
       showPose(true);
     } catch {

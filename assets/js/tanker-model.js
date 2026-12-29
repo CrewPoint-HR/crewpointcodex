@@ -1,6 +1,6 @@
-import { shipBuilder } from './ship-builder.js?v=world1';
-import { buildTransportDeck } from './transport-deck.js';
-import * as T from '../vendor/three/three.module.min.js';
+import { shipBuilder } from './ship-builder.js?v=gear1';
+import { buildTransportDeck } from './transport-deck.js?v=gear1';
+import * as T from '../vendor/three/three.core.min.js';
 
 // Product tanker. X increases towards the stern, Y=0 is the waterline.
 const ink=0x0a2333, red=0xbd4029, rust=0x873323;
@@ -273,13 +273,21 @@ function fitPipes({box,ball,tube,rail,cable,shape,part}) {
     const boom=(c,r,a,b)=>tube(c,r,p(...a),p(...b));
     boom(ivory,.152,[0,1.27],[0,2.15]);
     boom(ochre,.18,[0,2.11],[0,2.39]);
+    if(s===1) part('crane',p(0,2.32));
     boom(gold,.102,[-.055,2.32],[.32,2.77]);
     boom(ochre,.088,[.32,2.77],[1.67,2.47]);
     boom(steel,.032,[.08,2.38],[1.3,2.53]);
     boom(dark,.019,[.31,2.77],[.4,3.02]);
     boom(ink,.014,[.4,3.02],[1.72,2.47]);
+    if(s===1) part('falls',p(1.68,2.49));
     boom(ink,.012,[1.68,2.49],[1.68,2.2]);
+    if(s===1) part('load',p(1.68,2.2));
     ball(orange,...p(1.68,2.18),.059);
+    if(s===1) {
+      tube(steel,.018,p(1.68,2.18),p(1.68,2.083));
+      tube(steel,.018,p(1.68,2.083),p(1.74,2.107));
+      part('ship');
+    }
   }
   // Isolated pump platform and vent risers along the cargo deck.
   for (const x of [-4.63,-1.96,2.66]) {

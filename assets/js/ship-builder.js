@@ -1,12 +1,12 @@
 // Static ship fittings share a vertex-coloured buffer per moving or lit part.
-import * as T from '../vendor/three/three.module.min.js';
+import * as T from '../vendor/three/three.core.min.js';
 const ivory=0xeee9d9, lead=0x77919a, rope=0x354752;
 const v = xyz => new T.Vector3(...xyz);
 const up = new T.Vector3(0,1,0);
 
 export function shipBuilder() {
-  const vessel = new T.Group();
   const batches = new Map();
+  const pivots = new Map();
   let part = 'ship';
   const cube = new T.BoxGeometry();
   const sphere = new T.SphereGeometry(1,12,8);
@@ -76,20 +76,41 @@ export function shipBuilder() {
   }
 
   return {box,ball,tube,face,rail,cable,shape,
-    part(name) { part=name; },
-    finish(label) { return assemble(vessel,batches,label); }
+    part(name,pivot) {
+      part=name;
+      if(pivot) pivots.set(name,pivot);
+    },
+    // Pure data. Transfer these buffers to the renderer without serialising
+    // thousands of fittings or copying the vertex arrays a second time.
+    finish(label) {
+      const parts=[];
+      for(const [name,{p,n,c,i}] of batches) {
+        const pivot=pivots.get(name);
+        if(pivot) {
+          for(let j=0;j<p.length;j++) p[j]-=pivot[j%3];
+        }
+        const sphere=new T.Box3().setFromArray(p).getBoundingSphere(new T.Sphere());
+        parts.push({name,pivot,center:sphere.center.toArray(),radius:sphere.radius,
+          p:new Float32Array(p),n:new Float32Array(n),c:new Float32Array(c),
+          i:p.length/3>=65535?new Uint32Array(i):new Uint16Array(i)});
+      }
+      return {parts,label};
+    }
   };
 }
 
-function assemble(vessel,batches,{x=-3.25,y=.676,z=1.571,width=1.56,yaw=-.065}={}) {
+export function assemble({parts,label:mark}) {
+  const vessel=new T.Group();
+  const {x=-3.25,y=.676,z=1.571,width=1.56,yaw=-.065}=mark || {};
   const elements = {};
-  for(const [name,{p,n,c,i}] of batches) {
+  for(const {name,pivot,center,radius,p,n,c,i} of parts) {
     const geometry=new T.BufferGeometry();
     for(const [key,values] of [['position',p],['normal',n],['color',c]]) {
-      geometry.setAttribute(key,new T.Float32BufferAttribute(values,3));
+      geometry.setAttribute(key,new T.BufferAttribute(values,3));
     }
-    geometry.setIndex(i);
-    const solid=name==='ship'||name==='deck';
+    geometry.setIndex(new T.BufferAttribute(i,1));
+    geometry.boundingSphere=new T.Sphere(new T.Vector3(...center),radius);
+    const solid=!!pivot||name==='ship'||name==='deck';
     const mat=new T.MeshPhongMaterial({
       vertexColors:true,side:T.DoubleSide,specular:0x233440,shininess:27,
       transparent:!solid,depthWrite:solid||name.endsWith('Lid'),forceSinglePass:true
@@ -99,6 +120,7 @@ function assemble(vessel,batches,{x=-3.25,y=.676,z=1.571,width=1.56,yaw=-.065}={
       mat.blending=T.AdditiveBlending;
     }
     const mesh=new T.Mesh(geometry,mat);
+    if(pivot) mesh.position.fromArray(pivot);
     mesh.castShadow=name==='ship';
     mesh.receiveShadow=solid;
     mesh.name=name;
@@ -107,7 +129,17 @@ function assemble(vessel,batches,{x=-3.25,y=.676,z=1.571,width=1.56,yaw=-.065}={
     elements[name]=mesh;
   }
 
-  // Painted lettering on the port bow.
+  const paintName=new T.Mesh(new T.PlaneGeometry(width,width*.186),lettering());
+  paintName.position.set(x,y,z);
+  paintName.rotation.y=yaw;
+  vessel.add(paintName);
+  return {vessel,elements};
+}
+
+// All five hulls carry the same wordmark. Rasterise and upload it once.
+let paint;
+function lettering() {
+  if(paint) return paint;
   const label=document.createElement('canvas');
   label.width=512;
   label.height=96;
@@ -119,9 +151,6 @@ function assemble(vessel,batches,{x=-3.25,y=.676,z=1.571,width=1.56,yaw=-.065}={
   const texture=new T.CanvasTexture(label);
   texture.colorSpace=T.SRGBColorSpace;
   texture.anisotropy=4;
-  const paintName=new T.Mesh(new T.PlaneGeometry(width,width*.186),new T.MeshBasicMaterial({map:texture,transparent:true,opacity:.94}));
-  paintName.position.set(x,y,z);
-  paintName.rotation.y=yaw;
-  vessel.add(paintName);
-  return {vessel,elements};
+  paint=new T.MeshBasicMaterial({map:texture,transparent:true,opacity:.94});
+  return paint;
 }

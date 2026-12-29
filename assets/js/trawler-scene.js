@@ -1,7 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js';
-import { buildTrawler } from './trawler-model.js?v=bridge2';
-import { buildTanker, buildTransport } from './tanker-model.js?v=transport1';
-import { buildContainer } from './container-model.js';
+import { fleetCache, order } from './ship-fleet.js?v=gear1';
 import { makeWater } from './trawler-water.js';
 
 // Churning water follows the actual shape of the bow at the waterline.
@@ -106,17 +104,13 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   renderer.setClearColor(0,0);
   const scene=new T.Scene();
   const camera=new T.OrthographicCamera(-8.1,8.1,3.98,-3.98,.1,95);
-  const models=new Map();
-  function model(kind) {
-    if(!models.has(kind)) {
-      const build={fish:buildTrawler,transport:buildTransport,crab:buildTrawler,tanker:buildTanker,world:buildContainer}[kind];
-      models.set(kind,build(tour,kind==='crab'));
-    }
-    return models.get(kind);
-  }
-  // Delay hull construction until the first frame. In software mode a
-  // visitor can read every job or visit the cabin without building a ship.
-  let vessel,elements;
+  // Only the instanced container stacks need a different shader program.
+  // Compile it against the current lights without drawing a second hull.
+  const models=fleetCache(tour,cargo=>{
+    if(vessel && !gl.isContextLost()) renderer.compileAsync?.(cargo,camera,scene).catch(()=>{});
+  });
+  // Software mode keeps the still until the first drag.
+  let vessel,elements,work,workTime=0;
   const wash=foam();
   const water=makeWater();
   scene.add(water,wash);
@@ -154,16 +148,19 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
   // Exchange hulls in the middle of a short fade. A new selection during
   // travel replaces the pending hull without visiting any intermediate fleet.
   let wanted=fleet, travel=0, direction=1, snap=false;
-  const order=['fish','transport','crab','tanker','world'];
   function setFleet(kind,instant=false) {
     wanted=kind;
+    if(!instant && kind!==fleet) models.prepare(kind);
     if(instant) travel=0;
     snap=instant;
     if(kind!==fleet && !travel) direction=Math.sign(order.indexOf(kind)-order.indexOf(fleet));
   }
   function changeHull(dt,instant) {
-    if(wanted!==fleet) travel=Math.min(1,travel+dt/.41);
-    else travel=Math.max(0,travel-dt/.41);
+    // Keep the outgoing hull in motion until its replacement is available.
+    // A slow frame at the GPU upload must not skip the incoming fade.
+    const step=Math.min(.05,dt)/.34;
+    if(wanted!==fleet && models.ready(wanted)) travel=Math.min(1,travel+step);
+    else travel=Math.max(0,travel-step);
     if(instant) travel=0;
     if(!vessel || (wanted!==fleet && (instant || travel===1))) {
       if(vessel) {
@@ -172,7 +169,8 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
         progress=1;
       }
       fleet=wanted;
-      ({vessel,elements}=model(fleet));
+      ({vessel,elements,work}=models.get(fleet));
+      workTime=0;
       vessel.add(key,key.target);
       scene.add(vessel);
       renderer.shadowMap.needsUpdate=true;
@@ -232,6 +230,8 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     wash.material.uniforms.time.value=water.material.uniforms.time.value=elapsed;
     changeHull(dt,snap || !moving || lowPower);
     snap=false;
+    if(moving && !lowPower) workTime+=Math.min(.08,dt);
+    work(workTime);
     if(wanted===fleet) progress=Math.min(1,progress+dt/.82);
     const u=progress*progress*(3-2*progress);
     for(let i=0;i<state.length;i++) state[i]=T.MathUtils.lerp(from[i],to[i],u);
@@ -286,5 +286,9 @@ export function makeScene(canvas,gl,{tour=false,fleet='fish',viewport,background
     point.set(...coords).applyMatrix4(vessel.matrixWorld).project(camera);
     return [(1+point.x)*.5,(1-point.y)*.5];
   }
-  return {pose,size,frame,project,setFleet,approach,renderer,get fleet(){return fleet;},get darkness(){return dark;}};
+  return {pose,size,frame,project,setFleet,approach,renderer,
+    prepare:models.prepare,ready:models.ready,
+    get switching(){return travel>0 || (wanted!==fleet && models.ready(wanted));},
+    get fleet(){return fleet;},get darkness(){return dark;}
+  };
 }

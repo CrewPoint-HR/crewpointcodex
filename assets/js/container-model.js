@@ -1,5 +1,5 @@
-import * as T from '../vendor/three/three.module.min.js';
-import { shipBuilder } from './ship-builder.js?v=world1';
+import * as T from '../vendor/three/three.core.min.js';
+import { shipBuilder } from './ship-builder.js?v=gear1';
 
 const ink=0x0b2032, navy=0x13365a, belt=0x214e72, oxide=0xc04630;
 const glass=0x123b50, pearl=0xfffcf3, ivory=0xe1e6e4, steel=0x7995a4, dark=0x334654;
@@ -9,36 +9,51 @@ const bays=[-4.85,-3.49,-2.13,-.77,.59,1.95,4.78,6.14];
 
 // One material and a single instanced draw for the whole load. Corrugation,
 // door rods, stencils and roof seams are baked once into a small atlas.
-function containers() {
-  const texture=document.createElement('canvas');
-  texture.width=512;
-  texture.height=256;
-  const pen=texture.getContext('2d');
-  const fill=(color,...rect)=>{pen.fillStyle=color;pen.fillRect(...rect);};
-  fill('#929292',0,0,512,256);
-  for(const y of [0,128]) {
-    fill('#ededed',4,y+4,376,120);
-    for(let i=0;i<30;i++) {
-      const x=12+i*12;
-      fill('#ababab',x,y+10,5,106);
-      fill('#cdcdcd',x+2,y+10,4,106);
-      fill('#ffffff',x+6,y+10,2,106);
-    }
-    for(const x of [5,371]) for(const v of [5,115]) fill('#747474',x,y+v,8,8);
-    for(const x of [388,449]) {
-      fill('#d0d0d0',x,y+4,59,120);
-      for(let j=0;j<5;j++) fill('#999999',x+2,y+11+22*j,55,13);
-      for(const dx of [9,43]) {
-        fill('#737373',x+dx,y+3,7,122);
-        fill('#ffffff',x+dx,y+3,3,122);
-        fill('#fcfcfc',x+dx-4,y+79,13,4);
+function cargoAtlas() {
+  const pixels=new Uint8Array(512*256*4);
+  // Greyscale pattern tinted per instance. Write in texture coordinates
+  // so the worker can produce the atlas without a canvas or a GPU context.
+  function fill(shade,x,y,w,h) {
+    for(let row=y;row<y+h;row++) {
+      let i=((255-row)*512+x)*4;
+      for(let j=0;j<w;j++,i+=4) {
+        pixels[i]=pixels[i+1]=pixels[i+2]=shade;
+        pixels[i+3]=255;
       }
     }
   }
-  for(let i=0;i<3;i++) fill('#ffffff',308,18+i*7,i===0?47:26,4);
-  fill('#f7f7f7',32,83,28,20);
-  fill('#828282',35,86,22,13);
-  const map=new T.CanvasTexture(texture);
+  fill(0x92,0,0,512,256);
+  for(const y of [0,128]) {
+    fill(0xed,4,y+4,376,120);
+    for(let i=0;i<30;i++) {
+      const x=12+i*12;
+      fill(0xab,x,y+10,5,106);
+      fill(0xcd,x+2,y+10,4,106);
+      fill(0xff,x+6,y+10,2,106);
+    }
+    for(const x of [5,371]) for(const v of [5,115]) fill(0x74,x,y+v,8,8);
+    for(const x of [388,449]) {
+      fill(0xd0,x,y+4,59,120);
+      for(let j=0;j<5;j++) fill(0x99,x+2,y+11+22*j,55,13);
+      for(const dx of [9,43]) {
+        fill(0x73,x+dx,y+3,7,122);
+        fill(0xff,x+dx,y+3,3,122);
+        fill(0xfc,x+dx-4,y+79,13,4);
+      }
+    }
+  }
+  for(let i=0;i<3;i++) fill(0xff,308,18+i*7,i===0?47:26,4);
+  fill(0xf7,32,83,28,20);
+  fill(0x82,35,86,22,13);
+  return pixels;
+}
+
+export function containers(pixels) {
+  const map=new T.DataTexture(pixels,512,256);
+  map.generateMipmaps=true;
+  map.magFilter=T.LinearFilter;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.needsUpdate=true;
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
   const geo=new T.BoxGeometry(1.24,.405,.384),uv=geo.attributes.uv;
@@ -224,7 +239,11 @@ export function buildContainer(tour) {
     ball(pearl,2.964,4.781,.806*s,.165,.187,.165);
     cable([2.59,4.45,1.25*s],[3.37,5.43,0],.056);
     tube(ivory,.022,[3.81,4.46,.646*s],[3.81,5.023,.646*s]);
-    box(pearl,3.81,5.056,.646*s,.68,.053,.088,0,0,.43);
+    // Separate scanner bars above the bridge. The deck cargo stays lashed.
+    part(s===1?'radar':'radarAft',[3.81,5.056,.646*s]);
+    box(pearl,3.81,5.056,.646*s,.76,.072,.088);
+    for(const side of sides) box(gold,3.81+side*.4,5.056,.646*s,.046,.078,.093);
+    part('ship');
   }
   tube(pearl,.046,[3.37,4.45,0],[3.37,5.524,0]);
   tube(ivory,.019,[3.37,5.52,0],[3.37,5.913,0]);
@@ -290,6 +309,6 @@ export function buildContainer(tour) {
   ball(0xffe0a4,-7.02,3.92,0,.05);
   ball(0xff6325,3.37,5.91,0,.061);
   const model=finish({x:-1.14,y:.827,z:1.277,width:2.224,yaw:0});
-  model.vessel.add(containers());
+  model.atlas=cargoAtlas();
   return model;
 }

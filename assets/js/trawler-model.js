@@ -1,9 +1,9 @@
 // CrewPoint stern trawler. X runs from bow to stern. Y = 0 is the waterline.
 // Bake fixed details into vertex-coloured buffers, rather than drawing each
 // individual rail post, window and cable as a separate object every frame.
-import { shipBuilder } from './ship-builder.js?v=world1';
-import { rigCrabber } from './crab-deck.js';
-import * as T from '../vendor/three/three.module.min.js';
+import { shipBuilder } from './ship-builder.js?v=gear1';
+import { rigCrabber } from './crab-deck.js?v=gear1';
+import * as T from '../vendor/three/three.core.min.js';
 
 const navy = 0x143a5c, dark = 0x0b2238, steel = 0x48677a, lead = 0x77919a;
 const ivory = 0xeee9d9, white = 0xf8f8ed, amber = 0xe89939, orange = 0xdd5220;
@@ -182,7 +182,7 @@ export function buildTrawler(tour=false,crab=false) {
   box(0x38545f,3.54,1.256,0,6.11,.04,2.77);
   part('ship');
   if(crab) {
-    rigCrabber({box,ball,tube,cable,rail,shape,T});
+    rigCrabber({box,ball,tube,cable,rail,shape,part,T});
   } else {
     // Trawl winches, hanging floats, hydraulic crane and stern gantry.
     for (const s of [1,-1]) {
@@ -222,6 +222,8 @@ export function buildTrawler(tour=false,crab=false) {
       tube(rope,.018,[5.91,3.18,z],[6.68,1.31,z]);
     }
     box(steel,6.35,1.32,0,.92,.16,1.56);
+    const drum=[4.39,1.62,0];
+    part('drum',drum);
     tube(0x247578,.326,[4.39,1.62,-.91],[4.39,1.62,.91]);
     for(let j=0;j<23;j++){
       const z=-.9+.08*j;
@@ -229,8 +231,37 @@ export function buildTrawler(tour=false,crab=false) {
     }
     for(const s of [-1,1]) {
       tube(lead,.42,[4.39,1.62,s*.91],[4.39,1.62,s*1.01]);
-      box(amber,4.39,1.46,s*1.038,.42,.41,.12);
+      for(const a of [0,2.094,4.189]) {
+        box(amber,4.39+.29*Math.cos(a),1.62+.29*Math.sin(a),s*1.02,.198,.064,.03,a);
+      }
     }
+    part('ship');
+    for(const s of [-1,1]) {
+      box(amber,4.39,1.46,s*1.09,.42,.41,.11);
+    }
+    // The top sheet runs over the stern roller. Only the free end pays
+    // out with the winch, keeping both edges attached at the transom.
+    const roller=[6.84,1.46,0];
+    tube(steel,.083,[6.81,1.39,-.66],[6.81,1.39,.66]);
+    for(let i=-4;i<=4;i++) tube(i%4?mint:rope,.02,[4.43,1.946,i*.17],[6.84,1.46,i*.142]);
+    for(let i=1;i<9;i++) {
+      const t=i/9,x=4.43+2.41*t,y=1.946-.486*t,z=.68-.112*t;
+      tube(mint,.015,[x,y,-z],[x,y,z]);
+    }
+    part('floats',[4.62,1.98,0]);
+    for(let i=-3;i<=3;i++) ball(i%2?orange:gold,4.62,1.98,i*.171,.082);
+    part('net',roller);
+    for(let i=-4;i<=4;i++) {
+      tube(i%4?mint:rope,.021,[6.84,1.46,i*.142],[7.38,.19,i*.158]);
+    }
+    for(let i=1;i<8;i++) {
+      const t=i/8,x=6.84+.54*t,y=1.46-1.27*t,z=.568+.064*t;
+      tube(mint,.016,[x,y,-z],[x,y,z]);
+    }
+    part('footrope',roller);
+    tube(rope,.03,[6.84,1.46,-.632],[6.84,1.46,.632]);
+    for(let i=-3;i<=3;i++) ball(i%2?orange:gold,6.84,1.46,i*.196,.076);
+    part('ship');
     // Articulated crane on the far side of the working deck.
     tube(steel,.25,[2.8,1.27,-1.03],[2.8,2.25,-1.03]);
     tube(amber,.31,[2.8,2.16,-1.03],[2.8,2.42,-1.03]);
