@@ -4,10 +4,10 @@
   z-index:1;
   width:var(--diameter);
   height:var(--diameter);
-  color:var(--ink,var(--gold-light));
+  color:var(--gold-light);
   border-color:#eac78380;
 }
-.voyage-steps li:has(.voyage-leg)::after {display:none}
+.voyage-steps.tracing li::after {display:none}
 .voyage-steps h3 {color:#fffcf6}
 .voyage-steps li div span {
   border:1px solid #dfbc732e;
@@ -36,39 +36,22 @@
   pointer-events:none;
 }
 .voyage-leg svg {position:absolute;inset:0;overflow:visible}
-.voyage-leg > svg:first-child {fill:none;stroke-linecap:round;stroke-width:1.6}
+.leg-course,.leg-wake {fill:none;stroke-linecap:round;stroke-width:1.6}
 .leg-course {stroke:#adcbe25e}
 .leg-wake {stroke:#f9cb79}
-.leg-ship {offset-rotate:auto -90deg}
 @media (max-width:920px) {
   .voyage-steps li {--diameter:34px}
   .voyage-steps li div span {padding:2px 8px;font-size:12px}
 }
 
-/* The same local path drives the marker and wake. Each step reaches the
-   reading line independently, even when the previous paragraph wraps. */
-.native-legs li {view-timeline:--leg block;view-timeline-inset:0 29%}
-.native-legs .port-light {animation-name:reach-port}
-.native-legs li::before {animation-name:port-number}
-.native-legs li div span {animation-name:step-time}
-.native-legs .leg-wake {animation-name:trace-course}
-.native-legs .leg-ship {animation-name:follow-course}
-.native-legs li::before,.native-legs li div span,.native-legs :is(.port-light,.leg-wake,.leg-ship) {
-  animation-duration:auto;
-  animation-timing-function:linear;
-  animation-fill-mode:both;
-  animation-timeline:--leg;
-  animation-range:entry 0% entry 100%;
+/* Only the port changes state. The boat and its wake share one SVG. */
+.tracing .port-light,.tracing li div span {
+  transition:transform .22s var(--edge),opacity .18s;
 }
-@keyframes reach-port {0%{opacity:0;transform:scale(.48)} 22%,100%{opacity:1;transform:none}}
-@keyframes port-number {0%{color:#ffe2ae} 16%,100%{color:#152336}}
-@keyframes step-time {0%{transform:translateX(-9px);opacity:.7} 30%,100%{transform:none;opacity:1}}
-@keyframes trace-course {0%,14%{clip-path:inset(0 -3px 100%)} 100%{clip-path:inset(0 -3px 0)}}
-@keyframes follow-course {
-  0%,14%{offset-distance:0%;opacity:0}
-  29%,85%{opacity:1}
-  100%{offset-distance:100%;opacity:0}
-}
+.tracing li:not(.reached) .port-light {opacity:0;transform:scale(.48)}
+.tracing li:not(.reached) div span {opacity:.7;transform:translateX(-9px)}
+.tracing li::before {transition:color .16s}
+.tracing li.reached::before {color:#152336}
 
 /* Package views use the same columns and choice controls. */
 #pricing .assistance {gap:clamp(12px,2vw,30px);flex-wrap:wrap}

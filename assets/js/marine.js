@@ -150,63 +150,125 @@
   if (!intro || !window.gsap) return;
   const timelines = CSS.supports('animation-timeline: scroll(root)') &&
     CSS.supports('animation-range: entry 0% entry 100%') && CSS.supports('view-timeline-inset: 0 29%');
-  // The same curve drives the painted wake and the vessel. Refit it when a
-  // paragraph wraps, without measuring the page during scroll.
+  // Draw the part of the cubic already travelled. Its Y coordinate is
+  // linear in t, and its endpoint and tangent place the boat in the same
+  // SVG. No separate CSS motion path or clip timeline to get out of sync.
+  function course(bend,height,t) {
+    const y = height*t;
+    const x = 22+3*bend*t*(1-t)*(1-2*t);
+    const dx = 3*bend*(1-6*t+6*t*t);
+    const angle = -Math.atan2(dx,height)*180/Math.PI;
+    const d = `M22 0 C${22+bend*t} ${y/3} ${22+bend*t*(2-3*t)} ${2*y/3} ${x} ${y}`;
+    return {d,x,y,angle};
+  }
   function animatePassage() {
+    const list = qs('.voyage-steps');
     const steps = all('.voyage-steps li');
     const template = qs('#voyageLeg');
+    list.classList.add('tracing');
     const legs = steps.map((step,i) => {
       const lamp = document.createElement('i');
       lamp.className = 'port-light';
       lamp.setAttribute('aria-hidden','true');
       step.prepend(lamp);
-      if (i===steps.length-1) return {lamp};
+      if (i===steps.length-1) return {step,lamp};
       const leg = template.content.firstElementChild.cloneNode(true);
       const ship = leg.querySelector('.leg-ship');
       const wake = leg.querySelector('.leg-wake');
+      const path = leg.querySelector('.leg-course');
       step.append(leg);
-      return {lamp,leg,ship,wake};
+      return {step,lamp,leg,ship,wake,path,bend:i%2 ? 24 : -24};
     });
-    const fit = () => {
-      const heights = legs.map(({leg})=>leg?.offsetHeight);
-      legs.forEach(({leg,ship},i)=>{
-        if (!leg) return;
-        const h = heights[i];
-        const bend = i%2 ? 24 : -24;
-        const d = 'M22 0 C'+(22+bend)+' '+h*.34+' '+(22-bend)+' '+h*.66+' 22 '+h;
-        leg.querySelector('.leg-course').setAttribute('d',d);
-        leg.querySelector('.leg-wake').setAttribute('d',d);
-        ship.style.offsetPath = 'path("'+d+'")';
+    function draw(position) {
+      for (const part of legs) {
+        const {step,top,span,leg,ship,wake,bend,height} = part;
+        const reached = position>=top;
+        if (part.reached!==reached) {
+          step.classList.toggle('reached',reached);
+          part.reached = reached;
+        }
+        if (!leg) continue;
+        // Leave the first part of each step for the numbered light.
+        const t = span>0 ? Math.max(0,Math.min(1,((position-top)/span-.14)/.86)) : 0;
+        if (part.progress===t) continue;
+        part.progress = t;
+        const {d,x,y,angle} = course(bend,height,t);
+        wake.setAttribute('d',t ? d : '');
+        ship.setAttribute('transform',`translate(${x} ${y}) rotate(${angle}) translate(-10 -16)`);
+        ship.setAttribute('opacity',Math.min(1,y/16,(height-y)/16));
+      }
+    }
+
+    // Follow wheel jumps briefly, then sleep. Read the list position only
+    // on scroll/resize, never between updates to the SVG elements.
+    let visible=false, frame=0, dirty=false, position, target, lastTime;
+    function tick(time) {
+      frame=0;
+      if (dirty) {
+        target=innerHeight*.71-list.getBoundingClientRect().top;
+        dirty=false;
+      }
+      const dt=lastTime==null ? 16 : Math.min(64,Math.max(0,time-lastTime));
+      lastTime=time;
+      if (position==null || Math.abs(target-position)<.2) position=target;
+      else position+=(target-position)*(1-Math.exp(-dt/55));
+      draw(position);
+      if (position!==target) frame=requestAnimationFrame(tick);
+    }
+    function schedule() {
+      dirty=true;
+      if (visible && !frame) {
+        lastTime=null;
+        frame=requestAnimationFrame(tick);
+      }
+    }
+    function fit() {
+      const tops=steps.map(step=>step.offsetTop);
+      const heights=legs.map(({leg})=>leg?.offsetHeight);
+      legs.forEach((part,i)=>{
+        part.top=tops[i];
+        if (!part.leg) return;
+        part.span=tops[i+1]-tops[i];
+        part.height=heights[i];
+        part.progress=null;
+        part.path.setAttribute('d',course(part.bend,part.height,1).d);
+      });
+      position=null;
+      schedule();
+    }
+    function track(active) {
+      visible=active;
+      if (active) {
+        window.addEventListener('scroll',schedule,{passive:true});
+        window.addEventListener('resize',schedule);
+        fit();
+      } else {
+        window.removeEventListener('scroll',schedule);
+        window.removeEventListener('resize',schedule);
+        cancelAnimationFrame(frame);
+        frame=0;
+      }
+    }
+    const observer = new ResizeObserver(()=>{ if (visible) fit(); });
+    steps.forEach(step=>observer.observe(step));
+    const nearby = new IntersectionObserver(entries=>{
+      if (legs[0].lamp.isConnected) track(entries[entries.length-1].isIntersecting);
+    },{rootMargin:'160px 0px'});
+    nearby.observe(list);
+    if (!timelines) portrait();
+    return () => {
+      track(false);
+      nearby.disconnect();
+      observer.disconnect();
+      list.classList.remove('tracing');
+      legs.forEach(({step,lamp,leg})=>{
+        step.classList.remove('reached');
+        lamp.remove();
+        leg?.remove();
       });
     };
-    fit();
-    const observer = new ResizeObserver(fit);
-    steps.forEach(step=>observer.observe(step));
-    if (!timelines) animateLegs(steps,legs);
-    return () => {
-      observer.disconnect();
-      legs.forEach(({lamp,leg})=>{lamp.remove();leg?.remove();});
-    };
   }
-  // Fallback for browsers without view timelines.
-  function animateLegs(steps,legs) {
-    const route = gsap.timeline({
-      defaults:{ease:'none'},
-      scrollTrigger:{trigger:steps[0],endTrigger:steps.at(-1),start:'top 80%',end:'top 61%',scrub:.32}
-    });
-    steps.forEach((step,i)=>{
-      const {lamp,leg,ship,wake} = legs[i];
-      const at = 'port'+i;
-      route.addLabel(at,i)
-        .from(lamp,{opacity:0,scale:.48,duration:.22,ease:'power2.out'},at)
-        .fromTo(step,{'--ink':'#ffe2ae'},{'--ink':'#152336',duration:.16},at)
-        .from(step.querySelector('div span'),{x:-9,opacity:.7,duration:.3},at);
-      if (!leg) return;
-      route.fromTo(wake,{strokeDashoffset:1},{strokeDashoffset:0,duration:.86},at+'+=.14')
-        .fromTo(ship,{offsetDistance:'0%'},{offsetDistance:'100%',duration:.86},at+'+=.14')
-        .fromTo(ship,{opacity:0},{opacity:1,duration:.12},at+'+=.17')
-        .to(ship,{opacity:0,duration:.12},at+'+=.85');
-    });
+  function portrait() {
     gsap.fromTo('.deckhand img',{scale:1.11,yPercent:-3},{
       scale:1.04,yPercent:1.8,ease:'none',
       scrollTrigger:{trigger:'.passage',start:'top bottom',end:'bottom top',scrub:.45}
@@ -254,17 +316,11 @@
     gsap.registerPlugin(ScrollTrigger);
   }
 
-  // Retire the scroll timelines as soon as their section is out of range.
-  // In particular, the SVG wake and number colours need paint on WebKit.
+  // Retire the hero and portrait timelines outside the viewport.
   const horizon=qs('.horizon'), route=qs('.passage');
-  const legs=qs('.voyage-steps');
-  function setLocalMotion(section,active) {
-    section.classList.toggle('native-drift',active);
-    if (section===route) legs.classList.toggle('native-legs',active);
-  }
   const localMotion = timelines && new IntersectionObserver(entries=>{
     for (const {target,isIntersecting} of entries)
-      setLocalMotion(target,isIntersecting && !paused && !reduced.matches);
+      target.classList.toggle('native-drift',isIntersecting && !paused && !reduced.matches);
   },{rootMargin:'160px 0px'});
   let passage, sky;
   function syncMotion() {
@@ -272,7 +328,7 @@
     if (localMotion) {
       localMotion.disconnect();
       for (const section of [horizon,route]) {
-        setLocalMotion(section,false);
+        section.classList.remove('native-drift');
         if (enabled && (section===route || !mobile.matches)) localMotion.observe(section);
       }
     } else {
@@ -281,7 +337,7 @@
     }
     passage?.revert();
     passage = null;
-    if (enabled && qs('#voyageLeg') && CSS.supports('offset-path','path("M0 0L1 1")')) {
+    if (enabled && qs('#voyageLeg')) {
       passage = gsap.context(animatePassage);
     }
   }
