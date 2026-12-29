@@ -1,5 +1,4 @@
-// Stage only nearby entrances. Their transforms run on the browser's
-// animation clock, independent of wheel cadence and the main thread.
+// Stage only nearby entrances. All browsers share the same keyframes and triggers.
 (() => {
   'use strict';
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
@@ -14,16 +13,40 @@
   const observers = [];
   let viewportHeight, resizeTimer;
 
+  // Desktop WebKit can skip a large portion of a timed entrance while
+  // painting newly exposed content. Sample the same keyframes on each
+  // rendered frame there. Keep native playback on phones and other engines.
+  const desktopWebKit = navigator.vendor === 'Apple Computer, Inc.' &&
+    matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    typeof KeyframeEffect === 'function' && typeof Animation === 'function';
+  const playing = new Map();
+  let frame = 0;
+  function advance(now) {
+    frame = 0;
+    for (const [block, clock] of playing) {
+      // Bound the distance travelled after a stall, not the frame rate.
+      // Settle even after prolonged overload or returning from a hidden tab.
+      clock.elapsed += Math.min(34, now - clock.last);
+      clock.last = now;
+      if (clock.elapsed >= clock.duration || now - clock.start > clock.duration + 900) {
+        finish(block);
+        continue;
+      }
+      clock.group.forEach(entry=>entry.sample(clock.elapsed));
+    }
+    if (playing.size) frame = requestAnimationFrame(advance);
+  }
   function scene(selector, compose) {
     document.querySelectorAll(selector).forEach(block=>scenes.set(block,compose));
   }
-  // Keep the first frame static until the reading threshold. Pausing an
-  // offscreen animation and resuming it during scroll is expensive in WebKit.
+  // Keep the first frame static until the reading threshold. Desktop
+  // WebKit can prepare its effect in advance without starting its clock.
   const easeOut = () => narrow.matches ? 'cubic-bezier(.165,.84,.44,1)' : 'cubic-bezier(.25,.2,.26,1)';
   const easeBoth = () => narrow.matches ? 'cubic-bezier(.65,0,.35,1)' : 'cubic-bezier(.45,.04,.28,1)';
   function stage(block) {
     if (running.has(block)) return;
     const group = new Set();
+    const manual=desktopWebKit && !narrow.matches;
     function from(el, transform, duration=800, delay=0, opacity=0, easing=easeOut()) {
       if (!el) return;
       const style=el.style;
@@ -32,11 +55,16 @@
       // Fully transparent layers can skip rasterisation until the first
       // moving frame. Prepare desktop cards at 1% opacity instead.
       const start={transform,opacity:narrow.matches ? opacity : Math.max(opacity,.01)};
-      // Prepare only nearby desktop layers. Use a single animation clock
-      // for each element's movement and fade, without writes on every tick.
+      // Prepare only nearby desktop layers. Movement and fade share
+      // one effect so they always reach the end together.
       if (!narrow.matches) style.willChange=transform==='none' ? 'opacity' : 'transform, opacity';
-      Object.assign(style,start);
-      let animation;
+      const frames=[start,{transform:'none',opacity:1}];
+      const timing={duration,delay,easing,fill:'backwards'};
+      let animation, done=false;
+      if (manual) {
+        animation=new Animation(new KeyframeEffect(el,frames,timing),document.timeline);
+        animation.currentTime=0;
+      } else Object.assign(style,start);
       function release() {
         if (!group.delete(entry)) return;
         if (!animation) Object.assign(style,saved);
@@ -44,11 +72,16 @@
         if (!group.size) running.delete(block);
       }
       const entry={
+        end:duration+delay,
         play() {
           Object.assign(style,saved);
-          animation=el.animate([start,{transform:'none',opacity:1}],
-            {duration,delay,easing,fill:'backwards'});
+          animation=el.animate(frames,timing);
           animation.onfinish=animation.oncancel=release;
+        },
+        sample(elapsed) {
+          if (done || elapsed<=delay) return;
+          done=elapsed>=entry.end;
+          animation.currentTime=done ? entry.end : elapsed;
         },
         cancel() {
           animation?.cancel();
@@ -58,10 +91,15 @@
       group.add(entry);
     }
     scenes.get(block)(block,from,narrow.matches);
-    if (group.size) running.set(block,group);
+    if (group.size) running.set(block,{group,manual});
   }
   function finish(block) {
-    running.get(block)?.forEach(entry=>entry.cancel());
+    playing.delete(block);
+    if (!playing.size && frame) {
+      cancelAnimationFrame(frame);
+      frame=0;
+    }
+    running.get(block)?.group.forEach(entry=>entry.cancel());
     running.delete(block);
   }
   scene('.tour-heading, .atlas-intro, .preparation > div:first-child, #pricing .text-center, #reviews .text-center',
@@ -162,12 +200,19 @@
         else {
           // A fast anchor jump can cross both margins in a single frame.
           stage(target);
-          const group=running.get(target);
-          if (!group) continue;
+          const staged=running.get(target);
+          if (!staged) continue;
           // Start on a fresh frame, after painting the newly exposed area.
           // Otherwise WebKit can charge the first paint to the animation.
-          requestAnimationFrame(()=>{
-            if (running.get(target)===group) group.forEach(entry=>entry.play());
+          requestAnimationFrame(now=>{
+            if (running.get(target)!==staged) return;
+            const {group,manual}=staged;
+            if (!manual) group.forEach(entry=>entry.play());
+            else {
+              const duration=Math.max(...Array.from(group,entry=>entry.end));
+              playing.set(target,{group,duration,start:now,last:now,elapsed:0});
+              if (!frame) frame=requestAnimationFrame(advance);
+            }
           });
         }
       }
